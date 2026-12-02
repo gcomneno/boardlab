@@ -393,6 +393,12 @@ if(CHRONO_ENABLE_3D)
 
     add_executable(chrono-oops-3d
         graphics3d.c
+        graphics3d_m002.c
+        mission002_3d.c
+        mission002.c
+        replay3d.c
+        replay_progress.c
+        replay_store.c
         score3d.c
         hall3d.c
         hall_store3d.c
@@ -443,3 +449,25 @@ endif()
 chrono_warnings(chrono-test-3d-viewport)
 chrono_test_assertions(chrono-test-3d-viewport)
 add_test(NAME chrono-3d-viewport COMMAND chrono-test-3d-viewport)
+
+add_executable(chrono-test-3d-m002
+    mission002.c mission002_3d.c replay3d.c replay_progress.c replay_store.c
+    test_mission002_3d.c)
+chrono_warnings(chrono-test-3d-m002)
+chrono_test_assertions(chrono-test-3d-m002)
+add_test(NAME chrono-3d-m002 COMMAND chrono-test-3d-m002)
+
+if(CHRONO_ENABLE_3D)
+    # Use raylib's public types, with inert draw calls supplied by the test.
+    add_executable(chrono-test-3d-m002-frontend
+        graphics3d_m002.c mission002.c mission002_3d.c replay3d.c
+        replay_progress.c replay_store.c test_graphics3d_m002.c)
+    target_include_directories(chrono-test-3d-m002-frontend PRIVATE
+        $<TARGET_PROPERTY:raylib,INTERFACE_INCLUDE_DIRECTORIES>)
+    if(NOT MSVC)
+        target_link_libraries(chrono-test-3d-m002-frontend PRIVATE m)
+    endif()
+    chrono_warnings(chrono-test-3d-m002-frontend)
+    chrono_test_assertions(chrono-test-3d-m002-frontend)
+    add_test(NAME chrono-3d-m002-frontend COMMAND chrono-test-3d-m002-frontend)
+endif()
