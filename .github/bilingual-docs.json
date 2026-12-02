@@ -83,6 +83,7 @@
         "src/boardlab/cli/README.md",
         "src/boardlab/engine/README.md",
         "src/boardlab/games/README.md",
+        "src/chrono_oops/P4-VERIFICA.md",
         "tests/README.md",
         "web/dado-goal/docs/design/m034-v4-dice-contract.md"
     ],
