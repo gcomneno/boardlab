@@ -434,3 +434,12 @@ if(CHRONO_ENABLE_3D)
     endforeach()
     chrono_warnings(chrono-oops-3d)
 endif()
+
+# P4: logical 3D canvas and pointer mapping, independent of a display server.
+add_executable(chrono-test-3d-viewport test_viewport3d.c)
+if(NOT MSVC)
+    target_link_libraries(chrono-test-3d-viewport PRIVATE m)
+endif()
+chrono_warnings(chrono-test-3d-viewport)
+chrono_test_assertions(chrono-test-3d-viewport)
+add_test(NAME chrono-3d-viewport COMMAND chrono-test-3d-viewport)

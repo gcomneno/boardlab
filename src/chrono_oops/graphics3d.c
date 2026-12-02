@@ -5,7 +5,12 @@
 #include "input3d.h"
 #include <math.h>
 #include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include "viewport3d.h"
 #include "raylib.h"
+#include "rlgl.h"
+#include "raymath.h"
 #include "chrono.h"
 #include "presentation3d.h"
 
@@ -60,7 +65,7 @@ static void draw_building_label(
     Camera3D camera, Vector3 anchor, const char *name
 )
 {
-    const Vector2 pos = GetWorldToScreen(anchor, camera);
+    const Vector2 pos = GetWorldToScreenEx(anchor, camera, 1280, 720);
     const int font_size = 17;
     const int text_width = MeasureText(name, font_size);
     const int width = text_width + 18;
@@ -1338,11 +1343,36 @@ static void apply_diorama_lighting(Model *model, Shader shader)
         model->materials[i].shader = shader;
 }
 
+/* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
+ * Bounded batches, split on resize; deliberately not GPU timing. */
+#define FRAME_SAMPLES 600
+static int compare_frame_ms(const void *a, const void *b)
+{
+    double x = *(const double *)a, y = *(const double *)b;
+    return (x > y) - (x < y);
+}
+
+static void report_frames(double *samples, unsigned count, int w, int h, int rw, int rh)
+{
+    if (!count) return;
+    qsort(samples, count, sizeof(*samples), compare_frame_ms);
+    double median = count % 2 ? samples[count / 2]
+        : (samples[count / 2 - 1] + samples[count / 2]) / 2.0;
+    fprintf(stdout, "CHRONO_FRAME_TIME samples=%u median_ms=%.3f p95_ms=%.3f "
+        "window=%dx%d framebuffer=%dx%d limit_fps=60 limiter_wait=included "
+        "metric=wall_clock_not_gpu\n", count, median,
+        samples[(95u * count + 99u) / 100u - 1u], w, h,
+        rw, rh);
+    fflush(stdout);
+}
+
 int main(int argc, char **argv)
 {
     const bool screenshot_mode = argc == 3 &&
         strcmp(argv[1], "--screenshot") == 0;
-    if (argc != 1 && !screenshot_mode) return 2;
+    const bool frame_time_mode = argc == 2 &&
+        strcmp(argv[1], "--frame-times") == 0;
+    if (argc != 1 && !screenshot_mode && !frame_time_mode) return 2;
     ChronoState state;
     Chrono3DScene scene;
 
@@ -1352,7 +1382,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    SetConfigFlags(FLAG_MSAA_4X_HINT);
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(1280, 720, "ChronoOops! - Temporal Diorama P2");
 
     if (!IsWindowReady()) {
@@ -1547,7 +1577,34 @@ int main(int argc, char **argv)
     ChronoPlayer character_player = CHRONO_PLAYER_A;
     ChronoLocation previous_location_b = CHRONO_LOCATION_WEST_BANK;
 
+    double frame_samples[FRAME_SAMPLES];
+    unsigned sample_count = 0;
+    int sample_width = GetScreenWidth(), sample_height = GetScreenHeight();
+    int sample_render_width = GetRenderWidth(), sample_render_height = GetRenderHeight();
     while (!WindowShouldClose()) {
+        const int window_width = GetScreenWidth();
+        const int window_height = GetScreenHeight();
+        if (frame_time_mode && (sample_width != window_width ||
+                               sample_height != window_height ||
+                               sample_render_width != GetRenderWidth() ||
+                               sample_render_height != GetRenderHeight())) {
+            report_frames(frame_samples, sample_count, sample_width, sample_height,
+                          sample_render_width, sample_render_height);
+            sample_count = 0;
+            sample_width = window_width;
+            sample_height = window_height;
+            sample_render_width = GetRenderWidth();
+            sample_render_height = GetRenderHeight();
+        }
+        const double frame_start = frame_time_mode ? GetTime() : 0.0;
+        const ChronoViewport3D viewport =
+            chrono_viewport3d(window_width, window_height);
+        Vector2 mouse = GetMousePosition();
+        float mouse_x, mouse_y;
+        const bool mouse_inside = chrono_viewport3d_pointer(
+            viewport, mouse.x, mouse.y, &mouse_x, &mouse_y);
+        const int mouse_action = mouse_inside
+            ? chrono_viewport3d_action(mouse_x, mouse_y) : -1;
         if (state.finished && !result_processed) {
             result_processed = true;
             unsigned final_score = chrono_score3d(
@@ -1707,7 +1764,10 @@ int main(int argc, char **argv)
             if (IsKeyPressed(KEY_RIGHT) && selected_action < 13) {
                 selected_action += 13;
             }
-            if (IsKeyPressed(KEY_ENTER)) {
+            const bool clicked_action = mouse_action >= 0 &&
+                IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+            if (clicked_action) selected_action = mouse_action;
+            if (IsKeyPressed(KEY_ENTER) || clicked_action) {
                 const Chrono3DActionEntry *actions = chrono_3d_actions();
                 ChronoAction action = actions[selected_action].id;
                 const bool is_decoy =
@@ -1872,7 +1932,19 @@ int main(int argc, char **argv)
         BeginDrawing();
         ClearBackground((Color){34, 48, 67, 255});
 
+        /* Draw directly into the MSAA window framebuffer, preserving P3.
+         * Round physical viewport edges once; HUD uses the same logical fit. */
+        const float dpi_x = (float)GetRenderWidth() / (float)(window_width > 0 ? window_width : 1);
+        const float dpi_y = (float)GetRenderHeight() / (float)(window_height > 0 ? window_height : 1);
+        rlViewport((int)roundf(viewport.x * dpi_x),
+                   (int)roundf(viewport.y * dpi_y),
+                   (int)roundf(viewport.width * dpi_x),
+                   (int)roundf(viewport.height * dpi_y));
         BeginMode3D(camera);
+        const double half_height = camera.fovy / 2.0;
+        rlSetMatrixProjection(MatrixOrtho(
+            -half_height * 1280.0 / 720.0, half_height * 1280.0 / 720.0,
+            -half_height, half_height, 0.01, 1000.0));
         if (lighting_ready) BeginShaderMode(lighting);
         float clerk_x = scene.location_a == CHRONO_LOCATION_ARCHIVE
             ? -5.5f : -10.5f;
@@ -1981,6 +2053,12 @@ int main(int argc, char **argv)
         }
 
         EndMode3D();
+        rlViewport(0, 0, GetRenderWidth(), GetRenderHeight());
+        BeginScissorMode((int)ceilf(viewport.x), (int)ceilf(viewport.y),
+                         (int)floorf(viewport.width), (int)floorf(viewport.height));
+        BeginMode2D((Camera2D){
+            .offset = {viewport.x, viewport.y}, .zoom = viewport.scale
+        });
 
         /* Screen-space labels anchored above the actual buildings. */
         draw_building_label(
@@ -2007,7 +2085,7 @@ int main(int argc, char **argv)
             Vector3 above = {
                 x, 2.0f + 0.12f * sinf(t * 3.0f * PI), z
             };
-            Vector2 pos = GetWorldToScreen(above, camera);
+            Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
 
             DrawRectangleRounded(
                 (Rectangle){pos.x - 39.0f, pos.y - 27.0f,
@@ -2407,7 +2485,17 @@ int main(int argc, char **argv)
             }
         }
 
+        EndMode2D();
+        EndScissorMode();
         EndDrawing();
+        if (frame_time_mode) {
+            frame_samples[sample_count++] = (GetTime() - frame_start) * 1000.0;
+            if (sample_count == FRAME_SAMPLES) {
+                report_frames(frame_samples, sample_count, sample_width, sample_height,
+                          sample_render_width, sample_render_height);
+                sample_count = 0;
+            }
+        }
 
         if (screenshot_mode) {
             TakeScreenshot(argv[2]);
@@ -2415,6 +2503,8 @@ int main(int argc, char **argv)
         }
     }
 
+    if (frame_time_mode) report_frames(frame_samples, sample_count, sample_width, sample_height,
+                          sample_render_width, sample_render_height);
     if (heading_owned) UnloadFont(heading);
     if (regular_owned) UnloadFont(regular);
     if (kenney_bush.meshCount > 0) UnloadModel(kenney_bush);
