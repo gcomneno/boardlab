@@ -410,3 +410,62 @@ Prefer explicit rules, precise names, small functions,
 focused tests, and comments that explain design decisions.
 
 A game may be absurd. Its implementation must be explainable.
+
+## Optional 3D frontend: Missions 001 and 002
+
+Build with raylib 5.5 (downloaded by CMake if unavailable):
+
+```sh
+cmake -S src/chrono_oops -B build/chrono-3d -DCHRONO_ENABLE_3D=ON
+cmake --build build/chrono-3d -j
+./build/chrono-3d/chrono-oops-3d
+```
+
+Choose I/E for language, then 1/2 for mission. Mission 001 retains its difficulty
+selection, Hall of Fame and existing saves. Mission 002 uses the C11 rules and
+shares SDL2's REPLAY progress file, without modifying Mission 001's records.
+
+Mission 002 controls: TAB toggles actions; arrows select; ENTER or left click
+executes; SPACE ends the turn; R starts a fresh attempt; ESC returns to missions.
+The HUD shows action points, borrowed/installed module, pending production,
+historical origin and debt. Orange links show an outstanding origin; green links
+show historical propagation settling the debt. Gray actions are unavailable;
+a red action would cause a paradox and is rejected without spending points.
+
+For a complete manual check, follow the six-turn sequence in
+[Mission 002](../../docs/games/chrono-oops/mission-002.md). After borrowing,
+try destroying the design on turn 3: state and points must remain unchanged.
+Approval must leave the debt open until SPACE propagates it. Complete turn 6,
+check the result, press R and win again: victories increase once per attempt,
+the best turn remains 6, and the next launch reloads the record. Check both
+languages and resize the window before clicking actions.
+
+```sh
+ctest --test-dir build/chrono-3d --output-on-failure -R 'chrono-(3d|replay|mission-00[12])'
+```
+
+The frontend test drives the actual Mission 002 input and HUD code with inert
+rendering calls. It checks the complete route, causal feedback, scaled mouse
+coordinates and replay, but does not replace a graphical check on an X11/display
+session. Engine qualification also covers the Mission 001 bridge and duck routes.
+
+### Shared animations: 001 → 002
+
+The procedural clips in `graphics3d.c` share M001's 2.4-second duration,
+poses and interpolation:
+
+| M001 clip | M002 actions |
+| --- | --- |
+| Archive walk | Consult archive |
+| Folder and turning pages | Identify design |
+| Approval stamp | Record origin, Approve production |
+| Checklist and magnifier | Verify documentation |
+| Inspection approach, bend and return | Inspect Cronophone, Borrow module, Install module, Reactivate Cronophone, Confirm stability, Complete mission |
+| Waiting bubble | Wait, for either character |
+
+Inspection targets the borrowed module or the Cronophone's front panel.
+Only `CHRONO_M002_OK` starts presentation; rejection leaves its cursor
+unchanged. Execution and end-turn input wait until the clip finishes;
+restart clears presentation. Destroy design uses its state-driven visual
+outcome without inventing a new clip. Bridge and duck effects remain M001
+only. Animation data never enters C11 mission state or REPLAY.

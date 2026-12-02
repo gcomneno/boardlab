@@ -414,3 +414,67 @@ Preferisci regole esplicite, nomi precisi, funzioni piccole,
 test mirati e commenti che spieghino le decisioni progettuali.
 
 Un gioco può essere assurdo. La sua implementazione deve essere spiegabile.
+
+## Frontend 3D opzionale: Missioni 001 e 002
+
+Compila con raylib 5.5 (scaricata da CMake se non disponibile):
+
+```sh
+cmake -S src/chrono_oops -B build/chrono-3d -DCHRONO_ENABLE_3D=ON
+cmake --build build/chrono-3d -j
+./build/chrono-3d/chrono-oops-3d
+```
+
+Scegli I/E per la lingua, poi 1/2 per la missione. La Missione 001 conserva la
+scelta della difficolta', la Hall of Fame e i salvataggi esistenti. La Missione 002
+usa le regole C11 e condivide il file di progresso REPLAY di SDL2, senza modificare
+i record della Missione 001.
+
+Controlli della Missione 002: TAB apre/chiude le azioni; le frecce selezionano;
+INVIO o clic sinistro esegue; SPAZIO termina il turno; R avvia un nuovo tentativo;
+ESC torna alle missioni. Lo HUD mostra punti azione, modulo anticipato/installato,
+produzione in attesa, origine storica e debito. I legami arancioni indicano
+un'origine dovuta; quelli verdi la propagazione storica che estingue il debito.
+Le azioni grigie non sono disponibili; un'azione rossa causerebbe un paradosso e
+viene rifiutata senza spendere punti.
+
+Per un collaudo manuale completo, segui la sequenza di sei turni della
+[Missione 002](../../docs/games/chrono-oops/mission-002.it.md). Dopo il prestito,
+tenta di distruggere il progetto al turno 3: stato e punti devono restare invariati.
+L'approvazione deve lasciare aperto il debito fino alla propagazione con SPAZIO.
+Completa il turno 6, verifica l'esito, premi R e vinci ancora: le vittorie aumentano
+una volta per tentativo, il miglior turno resta 6 e l'avvio successivo ricarica il
+record. Controlla entrambe le lingue e ridimensiona la finestra prima dei clic.
+
+```sh
+ctest --test-dir build/chrono-3d --output-on-failure -R 'chrono-(3d|replay|mission-00[12])'
+```
+
+Il test del frontend esercita il vero codice di input e HUD della Missione 002 con
+chiamate di disegno inerti. Verifica percorso completo, feedback causale,
+coordinate del mouse scalate e replay, ma non sostituisce un collaudo grafico in
+una sessione X11/display. La qualificazione del motore copre anche i percorsi
+ponte e papera della Missione 001.
+
+### Animazioni condivise 001 → 002
+
+Le sequenze procedurali di `graphics3d.c` sono condivise, con durata di
+2,4 secondi, pose e interpolazione della 001:
+
+| Sequenza della 001 | Azioni della 002 |
+| --- | --- |
+| Camminata verso l'archivio | Consulta archivio |
+| Cartella con pagine in sequenza | Individua progetto |
+| Timbro di approvazione | Registra origine, Approva produzione |
+| Checklist con lente | Verifica documentazione |
+| Avvicinamento, inchino e ritorno dell'ispezione | Esamina Cronofono, Anticipa modulo, Installa modulo, Riattiva Cronofono, Conferma stabilita', Completa missione |
+| Nuvoletta di attesa | Attendi, con entrambi i personaggi |
+
+L'ispezione punta al modulo anticipato oppure al pannello frontale del
+Cronofono. Le animazioni partono soltanto dopo `CHRONO_M002_OK`; i rifiuti
+non modificano il cursore visivo. Durante la sequenza, nuovi comandi di
+esecuzione e fine turno attendono il completamento. Riavvio azzera la
+presentazione. Distruggi progetto usa il solo esito visivo dello stato,
+senza inventare una clip non presente nella 001. Gli effetti di ponte e
+papera restano esclusivi della 001. Nessun dato animato entra nello stato
+C11 o nel REPLAY.

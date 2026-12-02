@@ -1,4 +1,5 @@
 #include "action_menu3d.h"
+#include "graphics3d_m002.h"
 #include "score3d.h"
 #include "hall_runtime3d.h"
 #include "effects3d.h"
@@ -16,6 +17,117 @@
 
 
 
+
+static void archive_walk_pose(float elapsed, float start, float destination,
+                              float *x, float *bob, float *yaw)
+{
+    const float t = elapsed / 2.4f;
+
+    /* Turn toward the archive before walking. */
+    float turn_in = fminf(t / 0.16f, 1.0f);
+    turn_in = turn_in * turn_in *
+        (3.0f - 2.0f * turn_in);
+
+    /* Face forward again after reaching the archive. */
+    float turn_out = fminf(
+        fmaxf((t - 0.83f) / 0.17f, 0.0f), 1.0f
+    );
+    turn_out = turn_out * turn_out *
+        (3.0f - 2.0f * turn_out);
+
+    *yaw = 90.0f * turn_in * (1.0f - turn_out);
+
+    const float walk = fminf(
+        fmaxf((t - 0.16f) / 0.67f, 0.0f), 1.0f
+    );
+    const float eased = walk * walk *
+        (3.0f - 2.0f * walk);
+
+    *x = start + (destination - start) * eased;
+    *bob =
+        0.075f * fabsf(sinf(walk * 14.0f * PI)) *
+        sinf(walk * PI);
+}
+
+static void inspection_pose(float progress, Vector3 home, Vector3 target,
+                            float *x, float *z, float *pitch)
+{
+    const float t = progress;
+
+    /* Approach the ruins, inspect them, then return. */
+    float approach = fminf(
+        fmaxf((t - 0.08f) / 0.38f, 0.0f), 1.0f
+    );
+    approach = approach * approach *
+        (3.0f - 2.0f * approach);
+
+    float retreat = fminf(
+        fmaxf((t - 0.77f) / 0.23f, 0.0f), 1.0f
+    );
+    retreat = retreat * retreat *
+        (3.0f - 2.0f * retreat);
+
+    const float proximity = approach * (1.0f - retreat);
+
+    *x = home.x + (target.x - home.x) * proximity;
+    *z = home.z + (target.z - home.z) * proximity;
+
+    float bend = fminf(
+        fmaxf((t - 0.46f) / 0.13f, 0.0f), 1.0f
+    );
+    bend = bend * bend * (3.0f - 2.0f * bend);
+
+    float straighten = fminf(
+        fmaxf((t - 0.69f) / 0.08f, 0.0f), 1.0f
+    );
+    straighten = straighten * straighten *
+        (3.0f - 2.0f * straighten);
+
+    *pitch = 28.0f * bend * (1.0f - straighten);
+}
+
+static void draw_plan_pages(float elapsed, float base_x)
+{
+    const float t = elapsed / 2.4f;
+    const float envelope = sinf(t * PI);
+
+    /* A folder opens and three pages turn in sequence. */
+    DrawCubeV(
+        (Vector3){base_x, 1.02f + envelope * 0.25f, 1.45f},
+        (Vector3){0.82f, 0.065f, 0.57f},
+        (Color){126, 82, 48, 255}
+    );
+
+    for (int page = 0; page < 3; ++page) {
+        const float phase = t * 3.0f - (float)page * 0.55f;
+        const float lift = fmaxf(0.0f, sinf(phase * PI));
+        const float offset = (float)page * 0.055f;
+
+        DrawCubeV(
+            (Vector3){
+                base_x + offset,
+                1.11f + envelope * 0.25f + lift * 0.42f,
+                1.45f - lift * 0.24f
+            },
+            (Vector3){0.72f, 0.025f, 0.48f},
+            (Color){247, 235, 193, 255}
+        );
+    }
+}
+
+static void draw_wait_bubble(Font font, Vector2 pos)
+{
+    DrawRectangleRounded(
+        (Rectangle){pos.x - 39.0f, pos.y - 27.0f,
+                    103.0f, 45.0f},
+        0.38f, 8, (Color){249, 245, 224, 245}
+    );
+    DrawTextEx(
+        font, "ZzZzZ...",
+        (Vector2){pos.x - 28.0f, pos.y - 17.0f},
+        17.0f, 0.3f, (Color){57, 75, 108, 255}
+    );
+}
 
 static void village_tree(float x, float z, float scale)
 {
@@ -865,38 +977,10 @@ static void diorama_2025(
 
     if (inspect_progress >= 0.0f &&
         inspect_progress < 1.0f) {
-        const float t = inspect_progress;
-
-        /* Approach the ruins, inspect them, then return. */
-        float approach = fminf(
-            fmaxf((t - 0.08f) / 0.38f, 0.0f), 1.0f
-        );
-        approach = approach * approach *
-            (3.0f - 2.0f * approach);
-
-        float retreat = fminf(
-            fmaxf((t - 0.77f) / 0.23f, 0.0f), 1.0f
-        );
-        retreat = retreat * retreat *
-            (3.0f - 2.0f * retreat);
-
-        const float proximity = approach * (1.0f - retreat);
-
-        explorer_x = player_x + 1.45f * proximity;
-        explorer_z = 2.6f - 3.15f * proximity;
-
-        float bend = fminf(
-            fmaxf((t - 0.46f) / 0.13f, 0.0f), 1.0f
-        );
-        bend = bend * bend * (3.0f - 2.0f * bend);
-
-        float straighten = fminf(
-            fmaxf((t - 0.69f) / 0.08f, 0.0f), 1.0f
-        );
-        straighten = straighten * straighten *
-            (3.0f - 2.0f * straighten);
-
-        explorer_pitch = 28.0f * bend * (1.0f - straighten);
+        inspection_pose(inspect_progress,
+            (Vector3){player_x, 0, 2.6f},
+            (Vector3){player_x + 1.45f, 0, -0.55f},
+            &explorer_x, &explorer_z, &explorer_pitch);
     }
 
     /* Locomotion turns the model; inspection retains its pitch. */
@@ -1343,6 +1427,133 @@ static void apply_diorama_lighting(Model *model, Shader shader)
         model->materials[i].shader = shader;
 }
 
+/* Mission 002 borrows the approved miniature language and GPU resources.
+ * Only C11 state is read here; visual props never advance the mission. */
+typedef struct {
+    Model *municipality, *archive, *clerk, *tower, *explorer, *oak, *bush;
+    Shader lighting;
+    bool lit;
+} M002DioramaAssets;
+
+static void m002_sign(Font font, Camera3D camera, Vector3 anchor,
+                      int panel, const char *label)
+{
+    Vector2 p = GetWorldToScreenEx(anchor, camera, 640, 260);
+    (void)font;
+    float width = (float)MeasureText(label, 17);
+    p.x += panel * 640 - width / 2;
+    p.y += 70;
+    DrawRectangle((int)p.x-7, (int)p.y-3, (int)width+14, 23,
+                  (Color){27,40,54,235});
+    DrawText(label, (int)p.x, (int)p.y, 17, (Color){246,236,204,255});
+}
+
+static void m002_diorama(const ChronoM002Session *session, bool en, Font font, bool overlay, void *ctx)
+{
+    const ChronoM002State *s = &session->state;
+    const bool playing = session->animation_elapsed < 2.4f;
+    const float elapsed = session->animation_elapsed;
+    const ChronoM002Action action = session->animation_action;
+    M002DioramaAssets *a = ctx;
+    Camera3D cameras[2];
+    for (int panel=0; panel<2; ++panel) {
+        float x = panel ? 8 : -8;
+        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
+            .up={0,1,0}, .fovy=12, .projection=CAMERA_ORTHOGRAPHIC};
+        cameras[panel] = camera;
+        if (overlay) continue;
+        BeginMode3D(camera);
+        rlViewport(panel*640,0,640,260);
+        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,-6,6,0.01,1000));
+        if (a->lit) BeginShaderMode(a->lighting);
+        if (!panel) {
+            float cx = s->archive_consulted ? -5.5f : -10.5f;
+            float bob = 0, yaw = 0;
+            if (playing && session->animation_player == CHRONO_PLAYER_A) {
+                if (action == CHRONO_M002_CONSULT_ARCHIVE)
+                    archive_walk_pose(elapsed, -10.5f, -5.5f, &cx, &bob, &yaw);
+                else if (action == CHRONO_M002_IDENTIFY_DESIGN)
+                    draw_plan_pages(elapsed, cx);
+                else if (action == CHRONO_M002_RECORD_ORIGIN ||
+                         action == CHRONO_M002_APPROVE_PRODUCTION)
+                    draw_1985_action_props(CHRONO_ACTION_APPROVE_BRIDGE, elapsed, cx);
+                else if (action == CHRONO_M002_VERIFY_DOCUMENTATION)
+                    draw_1985_action_props(CHRONO_ACTION_VERIFY_PLAN, elapsed, cx);
+            }
+            diorama_1985(a->municipality,a->archive,a->clerk,a->oak,a->bush,
+                         cx,bob,yaw);
+            /* Archive desk, design sheets and registered provenance seal. */
+            DrawCube((Vector3){-5.3f,0.6f,2},1.7f,1.2f,0.8f,(Color){126,82,48,255});
+            if (s->design_identified && !s->design_destroyed)
+                DrawCube((Vector3){-5.3f,1.23f,2},1.4f,0.04f,0.7f,
+                         s->production_approved ? (Color){112,156,106,255} : (Color){202,221,224,255});
+            if (s->origin_recorded)
+                DrawCylinder((Vector3){-4.8f,1.28f,2},0.12f,0.12f,0.08f,8,GOLD);
+        } else {
+            DrawCube((Vector3){x,-0.52f,0},12.2f,0.36f,10.2f,(Color){82,89,91,255});
+            DrawCube((Vector3){x,-0.28f,0},12,0.5f,10,(Color){112,153,105,255});
+            DrawCube((Vector3){x,0.02f,1.25f},9.7f,0.06f,3.3f,(Color){187,177,159,255});
+            DrawModel(*a->tower,(Vector3){x+3.75f,0,-1.5f},1,WHITE);
+            village_tree(x-4.9f,-3.25f,0.85f);
+            village_tree(x+5,3.65f,0.77f);
+            village_lamp(x-4.35f,0.9f);
+            float ex = x-2.6f, ez = 1.05f, pitch = 0;
+            if (playing && session->animation_player == CHRONO_PLAYER_B &&
+                action != CHRONO_M002_WAIT) {
+                /* Stand beside the borrowed module, or in front of the socket.
+                 * Retarget M001 inspection; retain every timing and bend key. */
+                Vector3 target = action == CHRONO_M002_BORROW_MODULE
+                    ? (Vector3){x-1.6f,0,2.4f}
+                    : (Vector3){x,0,3.0f};
+                inspection_pose(elapsed / 2.4f,
+                    (Vector3){x-2.6f,0,1.05f}, target, &ex,&ez,&pitch);
+            }
+            DrawModelEx(*a->explorer,(Vector3){ex,0,ez},
+                        (Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
+            /* Cronophone: brass chassis, twin acoustic horns, glass core,
+             * and an exposed module socket that closes only after install. */
+            Color brass = {165,133,76,255}, iron = {48,55,59,255};
+            Color core = s->cronophone_active ? (Color){102,235,213,255} : (Color){63,88,103,255};
+            DrawCube((Vector3){x,0.18f,1.7f},2.4f,0.36f,1.6f,iron);
+            DrawCube((Vector3){x,1.2f,1.7f},1.5f,1.8f,1.1f,brass);
+            DrawCylinder((Vector3){x,2.25f,1.7f},0.5f,0.5f,0.6f,16,core);
+            DrawCylinder((Vector3){x,2.6f,1.7f},0.6f,0.6f,0.12f,16,brass);
+            for (int side=-1; side<=1; side+=2)
+                DrawCylinderEx((Vector3){x+side*0.65f,2.1f,1.7f},
+                    (Vector3){x+side*1.25f,2.8f,1.7f},0.12f,0.5f,12,brass);
+            DrawCube((Vector3){x,1.15f,2.28f},0.85f,0.65f,0.08f,iron);
+            if (s->module_borrowed) {
+                Vector3 module = s->module_installed ? (Vector3){x,1.15f,2.37f} : (Vector3){x-1.6f,0.5f,2.4f};
+                DrawCube(module,0.7f,0.48f,0.3f,s->debt_open ? ORANGE : SKYBLUE);
+                DrawCube((Vector3){module.x,module.y,module.z+0.17f},0.42f,0.12f,0.05f,core);
+            }
+            if (s->cronophone_active)
+                for (int i=0;i<3;++i)
+                    DrawSphereWires((Vector3){x,2.25f,1.7f},0.7f+i*0.23f,8,16,Fade(core,0.6f-i*0.15f));
+        }
+        if (a->lit) EndShaderMode();
+        EndMode3D();
+    }
+    if (!overlay) return;
+    if (playing && action == CHRONO_M002_WAIT) {
+        const int panel = session->animation_player == CHRONO_PLAYER_B;
+        const float cx = panel ? 5.4f : s->archive_consulted ? -5.5f : -10.5f;
+        Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
+        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, 260);
+        pos.x += panel * 640;
+        pos.y += 70;
+        draw_wait_bubble(font, pos);
+    }
+    m002_sign(font,cameras[0],(Vector3){-10.5f,4.2f,-1.4f},0,en?"Town hall":"Municipio");
+    m002_sign(font,cameras[0],(Vector3){-5.5f,3.6f,-1.4f},0,en?"Archive / Design":"Archivio / Progetto");
+    m002_sign(font,cameras[1],(Vector3){11.75f,5.4f,-1.5f},1,en?"Research tower":"Torre di ricerca");
+    m002_sign(font,cameras[1],(Vector3){8,3.1f,1.7f},1,en?"Cronophone":"Cronofono");
+    DrawTextEx(font,"1985 / A",(Vector2){28,78},20,0.3f,
+               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
+    DrawTextEx(font,"2025 / B",(Vector2){668,78},20,0.3f,
+               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+}
+
 /* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
  * Bounded batches, split on resize; deliberately not GPU timing. */
 #define FRAME_SAMPLES 600
@@ -1383,7 +1594,7 @@ int main(int argc, char **argv)
     }
 
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
-    InitWindow(1280, 720, "ChronoOops! - Temporal Diorama P2");
+    InitWindow(1280, 720, "ChronoOops! - Temporal Diorama");
 
     if (!IsWindowReady()) {
         return 1;
@@ -1556,6 +1767,16 @@ int main(int argc, char **argv)
         "Throw stone into river",
         "Knock on tower door",
     };
+    RenderTexture2D mission_canvas = LoadRenderTexture(1280, 720);
+    RenderTexture2D mission_scene = LoadRenderTexture(1280, 260);
+    M002DioramaAssets m002_assets = {&municipality,&archive,&clerk,&tower,
+        &explorer,&kenney_oak,&kenney_bush,lighting,lighting_ready};
+    chrono_m002_3d_renderer(m002_diorama, &m002_assets);
+    SetExitKey(KEY_NULL);
+    bool choosing_mission = !screenshot_mode;
+    bool mission002_active = false;
+    bool mission002_opened = false;
+    ChronoM002Session mission002;
     bool menu_open = false;
     bool choosing_language = !screenshot_mode;
     bool choosing_difficulty = !screenshot_mode;
@@ -1597,6 +1818,51 @@ int main(int argc, char **argv)
             sample_render_height = GetRenderHeight();
         }
         const double frame_start = frame_time_mode ? GetTime() : 0.0;
+        if (mission002_active) {
+            if (chrono_m002_3d_frame(&mission002, english, regular, heading, mission_canvas, mission_scene)) {
+                mission002_active = false;
+                choosing_mission = true;
+            }
+            continue;
+        }
+        if (choosing_mission && !choosing_language) {
+            if (IsKeyPressed(KEY_ESCAPE)) break;
+            if (IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_KP_1)) {
+                choosing_mission = false;
+                chrono_m002_3d_present(mission_canvas);
+                continue;
+            }
+            if (IsKeyPressed(KEY_TWO) || IsKeyPressed(KEY_KP_2)) {
+                if (!mission002_opened) {
+                    chrono_m002_3d_open(&mission002);
+                    mission002_opened = true;
+                } else chrono_m002_3d_restart(&mission002);
+                mission002_active = true;
+                chrono_m002_3d_present(mission_canvas);
+                continue;
+            }
+            BeginTextureMode(mission_canvas);
+            ClearBackground((Color){19,29,43,255});
+            DrawTextEx(heading, english ? "Choose mission" : "Scegli missione",
+                       (Vector2){180,170}, 36, 0.3f, RAYWHITE);
+            DrawTextEx(regular, english ? "1 - Mission 001: the time capsule" : "1 - Missione 001: la capsula temporale",
+                       (Vector2){180,280}, 28, 0.3f, GOLD);
+            DrawTextEx(regular, english ? "2 - Mission 002: Borrowing from Tomorrow" : "2 - Missione 002: Il prestito di domani",
+                       (Vector2){180,360}, 28, 0.3f, SKYBLUE);
+            DrawTextEx(regular, english ? "1 / 2: choose | ESC: exit" : "1 / 2: scegli | ESC: esci",
+                       (Vector2){180,470}, 22, 0.3f, LIGHTGRAY);
+            EndTextureMode();
+            chrono_m002_3d_present(mission_canvas);
+            continue;
+        }
+        if (IsKeyPressed(KEY_ESCAPE)) {
+            if (state.finished && !initials_pending) {
+                choosing_mission = true;
+                chrono_m002_3d_present(mission_canvas);
+                continue;
+            }
+            break;
+        }
         const ChronoViewport3D viewport =
             chrono_viewport3d(window_width, window_height);
         Vector2 mouse = GetMousePosition();
@@ -1667,6 +1933,7 @@ int main(int argc, char **argv)
                 TraceLog(LOG_ERROR, "P2 restart projection failed");
                 break;
             }
+            choosing_mission = true;
             choosing_language = true;
             choosing_difficulty = true;
             english = false;
@@ -1954,32 +2221,8 @@ int main(int argc, char **argv)
         if (character_animating &&
             character_action == CHRONO_ACTION_MOVE_ARCHIVE &&
             character_player == CHRONO_PLAYER_A) {
-            const float t = character_elapsed / 2.4f;
-
-            /* Turn toward the archive before walking. */
-            float turn_in = fminf(t / 0.16f, 1.0f);
-            turn_in = turn_in * turn_in *
-                (3.0f - 2.0f * turn_in);
-
-            /* Face forward again after reaching the archive. */
-            float turn_out = fminf(
-                fmaxf((t - 0.83f) / 0.17f, 0.0f), 1.0f
-            );
-            turn_out = turn_out * turn_out *
-                (3.0f - 2.0f * turn_out);
-
-            clerk_yaw = 90.0f * turn_in * (1.0f - turn_out);
-
-            const float walk = fminf(
-                fmaxf((t - 0.16f) / 0.67f, 0.0f), 1.0f
-            );
-            const float eased = walk * walk *
-                (3.0f - 2.0f * walk);
-
-            clerk_x = -10.5f + 5.0f * eased;
-            clerk_bob =
-                0.075f * fabsf(sinf(walk * 14.0f * PI)) *
-                sinf(walk * PI);
+            archive_walk_pose(character_elapsed, -10.5f, -5.5f,
+                              &clerk_x, &clerk_bob, &clerk_yaw);
         }
 
         diorama_1985(
@@ -2017,32 +2260,7 @@ int main(int argc, char **argv)
 
         if (character_animating &&
             character_action == CHRONO_ACTION_READ_PLANS) {
-            const float t = character_elapsed / 2.4f;
-            const float envelope = sinf(t * PI);
-            const float base_x = -5.5f;
-
-            /* A folder opens and three pages turn in sequence. */
-            DrawCubeV(
-                (Vector3){base_x, 1.02f + envelope * 0.25f, 1.45f},
-                (Vector3){0.82f, 0.065f, 0.57f},
-                (Color){126, 82, 48, 255}
-            );
-
-            for (int page = 0; page < 3; ++page) {
-                const float phase = t * 3.0f - (float)page * 0.55f;
-                const float lift = fmaxf(0.0f, sinf(phase * PI));
-                const float offset = (float)page * 0.055f;
-
-                DrawCubeV(
-                    (Vector3){
-                        base_x + offset,
-                        1.11f + envelope * 0.25f + lift * 0.42f,
-                        1.45f - lift * 0.24f
-                    },
-                    (Vector3){0.72f, 0.025f, 0.48f},
-                    (Color){247, 235, 193, 255}
-                );
-            }
+            draw_plan_pages(character_elapsed, -5.5f);
         }
 
         if (character_animating &&
@@ -2087,16 +2305,7 @@ int main(int argc, char **argv)
             };
             Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
 
-            DrawRectangleRounded(
-                (Rectangle){pos.x - 39.0f, pos.y - 27.0f,
-                            103.0f, 45.0f},
-                0.38f, 8, (Color){249, 245, 224, 245}
-            );
-            DrawTextEx(
-                heading, "ZzZzZ...",
-                (Vector2){pos.x - 28.0f, pos.y - 17.0f},
-                17.0f, 0.3f, (Color){57, 75, 108, 255}
-            );
+            draw_wait_bubble(heading, pos);
         }
 
         DrawTextEx(
@@ -2505,6 +2714,8 @@ int main(int argc, char **argv)
 
     if (frame_time_mode) report_frames(frame_samples, sample_count, sample_width, sample_height,
                           sample_render_width, sample_render_height);
+    UnloadRenderTexture(mission_scene);
+    UnloadRenderTexture(mission_canvas);
     if (heading_owned) UnloadFont(heading);
     if (regular_owned) UnloadFont(regular);
     if (kenney_bush.meshCount > 0) UnloadModel(kenney_bush);
