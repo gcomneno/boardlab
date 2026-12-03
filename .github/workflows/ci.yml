@@ -10,7 +10,28 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Select CI jobs
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.select.outputs.android }}
+      kotlin: ${{ steps.select.outputs.kotlin }}
+      dado: ${{ steps.select.outputs.dado }}
+    steps:
+      - name: Check out full history for PR diff
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Select jobs from complete PR diff
+        id: select
+        run: python3 scripts/select-ci-jobs.py
+
   android-ui-test:
+    needs: changes
+    # Only an explicit false from a successful selector may skip this check.
+    if: >-
+      ${{ always() && (github.event_name != 'pull_request' ||
+      needs.changes.result != 'success' || needs.changes.outputs.android != 'false') }}
     name: Android UI Test M1
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -82,6 +103,11 @@ jobs:
         run: scripts/check-repository.sh
 
   kotlin-parity:
+    needs: changes
+    # Only an explicit false from a successful selector may skip this check.
+    if: >-
+      ${{ always() && (github.event_name != 'pull_request' ||
+      needs.changes.result != 'success' || needs.changes.outputs.kotlin != 'false') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -107,6 +133,11 @@ jobs:
         run: KOTLINC=kotlinc python3 scripts/check-kotlin-parity.py
 
   android-debug-apk:
+    needs: changes
+    # Only an explicit false from a successful selector may skip this check.
+    if: >-
+      ${{ always() && (github.event_name != 'pull_request' ||
+      needs.changes.result != 'success' || needs.changes.outputs.android != 'false') }}
     name: Build Android debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -140,6 +171,11 @@ jobs:
           retention-days: 7
 
   android-release-unsigned:
+    needs: changes
+    # Only an explicit false from a successful selector may skip this check.
+    if: >-
+      ${{ always() && (github.event_name != 'pull_request' ||
+      needs.changes.result != 'success' || needs.changes.outputs.android != 'false') }}
     name: Build Android unsigned release APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -173,6 +209,11 @@ jobs:
           retention-days: 7
 
   dado-goal-browser-smoke:
+    needs: changes
+    # Only an explicit false from a successful selector may skip this check.
+    if: >-
+      ${{ always() && (github.event_name != 'pull_request' ||
+      needs.changes.result != 'success' || needs.changes.outputs.dado != 'false') }}
     name: Dado Goal browser smoke
     runs-on: ubuntu-24.04
     timeout-minutes: 10
