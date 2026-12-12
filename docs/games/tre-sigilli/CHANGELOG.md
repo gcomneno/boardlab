@@ -6,6 +6,22 @@ Format: https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Fixed — Browser AI (#151)
+
+- Keep independent Random and MCTS streams for both computer players
+  throughout a match. Seed zero now starts a reproducible nonzero stream.
+- Alpha-Beta prefers another equally valued move over reversing its own
+  last slide. A stronger reversal remains available. The tutor and
+  standalone searches without move history retain their original ordering.
+
+### Added — Browser boards and match feedback (#146, #148)
+
+- Optional territory overlay, last-move markers and score changes.
+- Experimental 5×5 and 6×6 boards alongside the default 4×4 game.
+- Updated English and Italian instructions for the active board.
+
+References: PR #147 and PR #149.
+
 ### Added — AI vs AI (#35)
 
 - Autonomous computer-versus-computer matches.

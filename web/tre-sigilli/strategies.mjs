@@ -22,7 +22,8 @@ function integer(value, min, max, name) {
 }
 
 function seedRandom(seed) {
-  let x = seed >>> 0;
+  // Xorshift32 never leaves the all-zero state.
+  let x = (seed >>> 0) || 0x9e3779b9;
   return () => {
     x ^= x << 13;
     x ^= x >>> 17;
@@ -225,7 +226,7 @@ export function createStrategy(config) {
   return Object.freeze({
     config: effective,
 
-    choose(state) {
+    choose(state, previousMove = null) {
       const moves = legalMoves(state);
       if (!moves.length) throw new Error("No legal moves");
 
@@ -235,7 +236,7 @@ export function createStrategy(config) {
         case "minimax":
           return minimax(state, parameters.depth);
         case "alpha_beta":
-          return chooseMove(state, parameters.depth);
+          return chooseMove(state, parameters.depth, previousMove);
         case "mcts":
           return mcts(
             state, parameters.simulations,

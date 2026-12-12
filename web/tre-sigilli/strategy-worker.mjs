@@ -1,9 +1,10 @@
+import { player } from "./engine.mjs";
 import { createStrategy } from "./strategies.mjs";
 import {
   analyzeMove, explainMoveItalian
 } from "./guided-analysis.mjs";
-
-let strategy = null;
+let strategies = null;
+let previousMoves;
 
 // The tutor is independent from the configured opponent.
 // It has no mutable random state.
@@ -21,21 +22,26 @@ self.onmessage = ({ data }) => {
     }
 
     if (data.type === "configure") {
-      strategy = createStrategy(data.config);
+      const south = createStrategy(data.config);
+      const north = data.northConfig == null ? south : createStrategy(data.northConfig);
+      strategies = { north, south };
+      previousMoves = { north: null, south: null };
       self.postMessage({
         id,
         type: "configured",
-        config: strategy.config
+        config: south.config
       });
       return;
     }
 
     if (data.type === "choose") {
-      if (strategy === null) {
+      if (strategies === null) {
         throw new Error("Strategy not configured");
       }
 
-      const move = strategy.choose(data.state);
+      const side = player(data.state);
+      const move = strategies[side].choose(data.state, previousMoves[side]);
+      previousMoves[side] = move;
       self.postMessage({ id, type: "move", move });
       return;
     }

@@ -10,6 +10,21 @@ assert.deepEqual(
   strategyNames, ["random", "minimax", "alpha_beta", "mcts"]
 );
 
+// An equally good alternative beats immediate backtracking, but a strictly
+// better reversal remains legal and must still win the search.
+const slide = (origin, destination) => ({ type: "slide", origin, destination });
+const position = (turn, north, south) => {
+  const cells = Array(16).fill(null);
+  for (const i of north) cells[i] = "north";
+  for (const i of south) cells[i] = "south";
+  return { cells, turn };
+};
+const tie = position(14, [2, 6, 8], [7, 9, 10]);
+assert.deepEqual(chooseMove(tie, 2), slide(2, 1));
+assert.deepEqual(chooseMove(tie, 2, slide(1, 2)), slide(8, 4));
+const best = position(11, [5, 7, 8], [2, 4, 10]);
+assert.deepEqual(chooseMove(best, 2, slide(6, 2)), slide(2, 6));
+
 const configurations = [
   { algorithm: "random", parameters: { seed: 42 } },
   { algorithm: "minimax", parameters: { depth: 2 } },
