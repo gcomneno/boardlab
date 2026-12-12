@@ -644,3 +644,81 @@ body {
     transform: none;
   }
 }
+
+/* Territory marks leave the centre free for seals and legal move dots. */
+.board.show-territory .cell[data-control="north"] {
+  background: linear-gradient(135deg, #fff2c4, #eac975);
+}
+
+.board.show-territory .cell[data-control="south"] {
+  background: linear-gradient(135deg, #fad0ba, #da9074);
+}
+
+.board.show-territory .cell[data-control="contested"] {
+  background-image: repeating-linear-gradient(
+    135deg, #ead7b6 0 6px, #bba07b 6px 8px
+  );
+}
+
+.show-territory .cell[data-control="north"]::before,
+.show-territory .cell[data-control="south"]::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  left: 4px;
+  width: clamp(8px, 2.4vw, 13px);
+  aspect-ratio: 1;
+  background: var(--ts-azure);
+  border: 1px solid #fff4dc;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.show-territory .cell[data-control="south"]::before,
+.legend.south {
+  background: var(--ts-terracotta);
+  border-radius: 2px;
+}
+
+.last-origin,
+.last-destination {
+  position: absolute;
+  inset: 5px;
+  border: 2px solid #513524;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.last-origin { border-style: dashed; }
+
+.scores small {
+  min-width: 2em;
+  font-variant-numeric: tabular-nums;
+  color: #644833;
+}
+
+.territory-toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 44px;
+  margin: 4px auto 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+#territory {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ts-azure);
+}
+
+.territory-toggle + .hint { margin-top: 0; }
+
+@media (max-width: 540px) {
+  .scores { gap: 6px; margin-top: 18px; }
+  .scores > div { gap: 4px; padding: 6px 7px; }
+}
