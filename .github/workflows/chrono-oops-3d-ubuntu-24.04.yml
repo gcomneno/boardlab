@@ -38,6 +38,7 @@ jobs:
           bash scripts/package-chrono-3d.sh "$BUILD" "$OUT" 2>&1 | tee "$OUT/package.log"
       - name: Verify packaged executable and graphical asset loading outside repository
         run: |
+          set -o pipefail
           python3 scripts/check-chrono-3d-ubuntu.py "$OUT" "$RUNNER_TEMP/chrono-3d-extracted" | tee "$OUT/verification.txt"
       - name: Store verified ZIP and checksum
         uses: actions/upload-artifact@v4
