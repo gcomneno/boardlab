@@ -394,6 +394,12 @@ if(CHRONO_ENABLE_3D)
     add_executable(chrono-oops-3d
         graphics3d.c
         graphics3d_m002.c
+        graphics3d_m004.c
+        graphics3d_m005.c
+        mission004_3d.c
+        mission005_3d.c
+        mission004.c
+        mission005.c
         graphics3d_m003.c
         mission003_3d.c
         mission003.c
@@ -494,4 +500,32 @@ if(CHRONO_ENABLE_3D)
     chrono_warnings(chrono-test-3d-m003-frontend)
     chrono_test_assertions(chrono-test-3d-m003-frontend)
     add_test(NAME chrono-3d-m003-frontend COMMAND chrono-test-3d-m003-frontend)
+endif()
+
+if(CHRONO_ENABLE_3D)
+    add_executable(chrono-test-3d-m004-frontend
+        graphics3d_m004.c mission004.c mission004_3d.c replay3d.c
+        replay_progress.c replay_store.c test_graphics3d_m004.c)
+    target_include_directories(chrono-test-3d-m004-frontend PRIVATE
+        $<TARGET_PROPERTY:raylib,INTERFACE_INCLUDE_DIRECTORIES>)
+    if(NOT MSVC)
+        target_link_libraries(chrono-test-3d-m004-frontend PRIVATE m)
+    endif()
+    chrono_warnings(chrono-test-3d-m004-frontend)
+    chrono_test_assertions(chrono-test-3d-m004-frontend)
+    add_test(NAME chrono-3d-m004-frontend COMMAND chrono-test-3d-m004-frontend)
+endif()
+
+if(CHRONO_ENABLE_3D)
+    add_executable(chrono-test-3d-m005-frontend
+        graphics3d_m005.c mission005.c mission005_3d.c replay3d.c
+        replay_progress.c replay_store.c test_graphics3d_m005.c)
+    target_include_directories(chrono-test-3d-m005-frontend PRIVATE
+        $<TARGET_PROPERTY:raylib,INTERFACE_INCLUDE_DIRECTORIES>)
+    if(NOT MSVC)
+        target_link_libraries(chrono-test-3d-m005-frontend PRIVATE m)
+    endif()
+    chrono_warnings(chrono-test-3d-m005-frontend)
+    chrono_test_assertions(chrono-test-3d-m005-frontend)
+    add_test(NAME chrono-3d-m005-frontend COMMAND chrono-test-3d-m005-frontend)
 endif()

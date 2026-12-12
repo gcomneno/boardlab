@@ -1,6 +1,8 @@
 #include "action_menu3d.h"
 #include "graphics3d_m002.h"
 #include "graphics3d_m003.h"
+#include "graphics3d_m004.h"
+#include "graphics3d_m005.h"
 #include "score3d.h"
 #include "hall_runtime3d.h"
 #include "effects3d.h"
@@ -1656,6 +1658,172 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
 /* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
  * Bounded batches, split on resize; deliberately not GPU timing. */
 #define FRAME_SAMPLES 600
+static void m005_diorama(const ChronoM005Session *session, bool en, Font font, bool overlay, void *ctx)
+{
+    const ChronoM005State *s = &session->state;
+    const bool playing = session->animation_elapsed < 2.4f;
+    const float elapsed = session->animation_elapsed;
+    const ChronoM005Action action = session->animation_action;
+    M002DioramaAssets *a = ctx;
+    Camera3D cameras[2];
+    for (int panel=0; panel<2; ++panel) {
+        float x = panel ? 8 : -8;
+        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
+            .up={0,1,0}, .fovy=12, .projection=CAMERA_ORTHOGRAPHIC};
+        cameras[panel] = camera;
+        if (overlay) continue;
+        BeginMode3D(camera);
+        rlViewport(panel*640,0,640,260);
+        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,-6,6,0.01,1000));
+        if (a->lit) BeginShaderMode(a->lighting);
+        if (!panel) {
+            float cx = s->clock_inspected ? -5.5f : -10.5f;
+            float bob=0, yaw=0;
+            if (playing && session->animation_player==CHRONO_PLAYER_A) {
+                if (action==CHRONO_M005_INSPECT_CLOCK)
+                    archive_walk_pose(elapsed,-10.5f,-5.5f,&cx,&bob,&yaw);
+                else if (action==CHRONO_M005_PRESERVE_EVIDENCE)
+                    draw_plan_pages(elapsed,cx);
+                else if (action!=CHRONO_M005_WAIT)
+                    draw_1985_action_props(CHRONO_ACTION_VERIFY_PLAN,elapsed,cx);
+            }
+            diorama_1985(a->municipality,a->archive,a->clerk,a->oak,a->bush,cx,bob,yaw);
+        } else {
+            DrawCube((Vector3){x,-0.52f,0},12.2f,0.36f,10.2f,(Color){82,89,91,255});
+            DrawCube((Vector3){x,-0.28f,0},12,0.5f,10,(Color){112,153,105,255});
+            DrawModel(*a->tower,(Vector3){x+3.75f,0,-1.5f},1,WHITE);
+            village_tree(x-4.9f,-3.25f,0.85f);
+            float ex=x-2.6f, ez=1.05f, pitch=0;
+            if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M005_WAIT)
+                inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
+            DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
+        }
+        DrawCube((Vector3){x,0.6f,1.7f},2.4f,1.2f,1.4f,BROWN);
+        if (!panel) {
+            DrawCylinderEx((Vector3){x,2,1.5f},(Vector3){x,2,1.8f},0.85f,0.85f,32,RAYWHITE);
+            DrawCylinderEx((Vector3){x,2,1.85f},(Vector3){x+0.5f,2.4f,1.85f},0.04f,0.04f,8,RED);
+            if(s->independent_evidence_preserved) DrawCube((Vector3){x+1.5f,1.4f,1.7f},0.8f,0.12f,0.7f,GOLD);
+        } else {
+            DrawCube((Vector3){x,1.3f,1.7f},1.6f,0.12f,0.9f,s->independent_evidence_available?GOLD:GRAY);
+            DrawSphere((Vector3){x-1,2,1.7f},0.25f,s->real_order_reconstructed?GREEN:ORANGE);
+            DrawSphere((Vector3){x+1,2,1.7f},0.25f,s->chronology_validated?GREEN:ORANGE);
+        }
+        if (panel && s->independent_evidence_available) {
+            DrawCylinderEx((Vector3){x-1,2,1.7f},(Vector3){x+1,2,1.7f},0.04f,0.04f,8,SKYBLUE);
+            DrawCylinderEx((Vector3){x+0.6f,2,1.7f},(Vector3){x+1,2,1.7f},0.18f,0,8,SKYBLUE);
+            if(playing && session->causal_animation)
+                DrawSphere((Vector3){x-1+2*elapsed/2.4f,2,1.7f},0.13f,GOLD);
+        }
+        if (a->lit) EndShaderMode();
+        EndMode3D();
+    }
+    if (!overlay) return;
+    if (playing && action == CHRONO_M005_WAIT) {
+        const int panel = session->animation_player == CHRONO_PLAYER_B;
+        const float cx = panel ? 5.4f : s->clock_inspected ? -5.5f : -10.5f;
+        Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
+        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, 260);
+        pos.x += panel * 640;
+        pos.y += 70;
+        draw_wait_bubble(font, pos);
+    }
+    m003_sign(font,cameras[0],(Vector3){-8,3.8f,1.7f},0,en?"Clock: -60 seconds":"Orologio: -60 secondi");
+    m003_sign(font,cameras[1],(Vector3){8,3.8f,1.7f},1,en?"Signal -> response / evidence":"Segnale -> risposta / prova");
+    DrawTextEx(font,"1985 / A",(Vector2){28,78},20,0.3f,
+               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
+    DrawTextEx(font,"2025 / B",(Vector2){668,78},20,0.3f,
+               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+}
+
+/* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
+ * Bounded batches, split on resize; deliberately not GPU timing. */
+#define FRAME_SAMPLES 600
+static void m004_diorama(const ChronoM004Session *session, bool en, Font font, bool overlay, void *ctx)
+{
+    const ChronoM004State *s = &session->state;
+    const bool playing = session->animation_elapsed < 2.4f;
+    const float elapsed = session->animation_elapsed;
+    const ChronoM004Action action = session->animation_action;
+    M002DioramaAssets *a = ctx;
+    Camera3D cameras[2];
+    for (int panel=0; panel<2; ++panel) {
+        float x = panel ? 8 : -8;
+        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
+            .up={0,1,0}, .fovy=12, .projection=CAMERA_ORTHOGRAPHIC};
+        cameras[panel] = camera;
+        if (overlay) continue;
+        BeginMode3D(camera);
+        rlViewport(panel*640,0,640,260);
+        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,-6,6,0.01,1000));
+        if (a->lit) BeginShaderMode(a->lighting);
+        if (!panel) {
+            float cx = s->distributor_inspected ? -5.5f : -10.5f;
+            float bob=0, yaw=0;
+            if (playing && session->animation_player==CHRONO_PLAYER_A) {
+                if (action==CHRONO_M004_INSPECT_DISTRIBUTOR)
+                    archive_walk_pose(elapsed,-10.5f,-5.5f,&cx,&bob,&yaw);
+                else if (action==CHRONO_M004_RECORD_COMMON_ORIGIN)
+                    draw_plan_pages(elapsed,cx);
+                else if (action!=CHRONO_M004_WAIT)
+                    draw_1985_action_props(CHRONO_ACTION_VERIFY_PLAN,elapsed,cx);
+            }
+            diorama_1985(a->municipality,a->archive,a->clerk,a->oak,a->bush,cx,bob,yaw);
+        } else {
+            DrawCube((Vector3){x,-0.52f,0},12.2f,0.36f,10.2f,(Color){82,89,91,255});
+            DrawCube((Vector3){x,-0.28f,0},12,0.5f,10,(Color){112,153,105,255});
+            DrawModel(*a->tower,(Vector3){x+3.75f,0,-1.5f},1,WHITE);
+            village_tree(x-4.9f,-3.25f,0.85f);
+            float ex=x-2.6f, ez=1.05f, pitch=0;
+            if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M004_WAIT)
+                inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
+            DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
+        }
+        /* Future outputs use propagated flags, never the pending selection. */
+        DrawCube((Vector3){x,0.6f,1.7f},2.4f,1.2f,1.4f,BROWN);
+        if (!panel) {
+            DrawCylinder((Vector3){x,1.8f,1.7f},0.5f,0.5f,1.2f,16,GOLD);
+            for(int i=0;i<2;++i) DrawCube((Vector3){x-0.8f+i*1.6f,1.4f,1.7f},0.4f,0.2f,0.4f,
+                (s->configuration==CHRONO_M004_CONFIG_DUAL || s->configuration==(ChronoM004Config)(i+1))?GREEN:GRAY);
+        } else {
+            DrawCylinder((Vector3){x-1,2,1.7f},0.4f,0.2f,2,16,s->beacon_active?GOLD:GRAY);
+            if(s->beacon_active) DrawSphereWires((Vector3){x-1,3,1.7f},0.6f,8,16,GOLD);
+            DrawCube((Vector3){x+1,1.3f,1.7f},1,0.15f,0.8f,s->register_active?RAYWHITE:GRAY);
+            if(s->coherence_validated) DrawSphere((Vector3){x,2,1.7f},0.2f,GREEN);
+        }
+        /* A single confirmed pulse branches into the two future effects. */
+        if (panel) {
+            for(int output=0;output<2;++output) {
+                bool enabled=output?s->register_active:s->beacon_active;
+                Vector3 target={x+(output?1:-1),2,1.7f};
+                DrawCylinderEx((Vector3){x,1.3f,1.7f},target,0.04f,0.04f,8,enabled?SKYBLUE:GRAY);
+                if(enabled && playing && session->causal_animation)
+                    DrawSphere((Vector3){x+(output?1:-1)*elapsed/2.4f,1.3f+0.7f*elapsed/2.4f,1.7f},0.12f,GOLD);
+            }
+        }
+        if (a->lit) EndShaderMode();
+        EndMode3D();
+    }
+    if (!overlay) return;
+    if (playing && action == CHRONO_M004_WAIT) {
+        const int panel = session->animation_player == CHRONO_PLAYER_B;
+        const float cx = panel ? 5.4f : s->distributor_inspected ? -5.5f : -10.5f;
+        Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
+        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, 260);
+        pos.x += panel * 640;
+        pos.y += 70;
+        draw_wait_bubble(font, pos);
+    }
+    m003_sign(font,cameras[0],(Vector3){-8,3.8f,1.7f},0,en?"Distributor / dual pulse":"Distributore / impulso doppio");
+    m003_sign(font,cameras[1],(Vector3){8,3.8f,1.7f},1,en?"Beacon + register":"Faro + registro");
+    DrawTextEx(font,"1985 / A",(Vector2){28,78},20,0.3f,
+               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
+    DrawTextEx(font,"2025 / B",(Vector2){668,78},20,0.3f,
+               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+}
+
+/* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
+ * Bounded batches, split on resize; deliberately not GPU timing. */
+#define FRAME_SAMPLES 600
 static int compare_frame_ms(const void *a, const void *b)
 {
     double x = *(const double *)a, y = *(const double *)b;
@@ -1873,6 +2041,12 @@ int main(int argc, char **argv)
     chrono_m002_3d_renderer(m002_diorama, &m002_assets);
     SetExitKey(KEY_NULL);
     bool choosing_mission = !screenshot_mode;
+    bool mission004_active = false;
+    ChronoM004Session mission004;
+    chrono_m004_3d_renderer(m004_diorama, &m002_assets);
+    bool mission005_active = false;
+    ChronoM005Session mission005;
+    chrono_m005_3d_renderer(m005_diorama, &m002_assets);
     bool mission003_active = false;
     ChronoM003Session mission003;
     chrono_m003_3d_renderer(m003_diorama, &m002_assets);
@@ -1919,6 +2093,18 @@ int main(int argc, char **argv)
             sample_render_height = GetRenderHeight();
         }
         const double frame_start = frame_time_mode ? GetTime() : 0.0;
+        if (mission004_active) {
+            if (chrono_m004_3d_frame(&mission004, english, regular, heading, mission_canvas, mission_scene)) {
+                mission004_active=false; choosing_mission=true;
+            }
+            continue;
+        }
+        if (mission005_active) {
+            if (chrono_m005_3d_frame(&mission005, english, regular, heading, mission_canvas, mission_scene)) {
+                mission005_active=false; choosing_mission=true;
+            }
+            continue;
+        }
         if (mission003_active) {
             if (chrono_m003_3d_frame(&mission003, english, regular, heading, mission_canvas, mission_scene)) {
                 mission003_active=false; choosing_mission=true;
@@ -1952,6 +2138,18 @@ int main(int argc, char **argv)
                 chrono_m002_3d_present(mission_canvas);
                 continue;
             }
+            if (IsKeyPressed(KEY_FOUR) || IsKeyPressed(KEY_KP_4)) {
+                chrono_m004_3d_open(&mission004);
+                mission004_active=true;
+                chrono_m002_3d_present(mission_canvas);
+                continue;
+            }
+            if (IsKeyPressed(KEY_FIVE) || IsKeyPressed(KEY_KP_5)) {
+                chrono_m005_3d_open(&mission005);
+                mission005_active=true;
+                chrono_m002_3d_present(mission_canvas);
+                continue;
+            }
             BeginTextureMode(mission_canvas);
             ClearBackground((Color){19,29,43,255});
             DrawTextEx(heading, english ? "Choose mission" : "Scegli missione",
@@ -1962,8 +2160,10 @@ int main(int argc, char **argv)
                        (Vector2){180,360}, 28, 0.3f, SKYBLUE);
             DrawTextEx(regular, english ? "3 - Mission 003: The message" : "3 - Missione 003: Il messaggio",
                        (Vector2){180,420},28,0.3f,GREEN);
-            DrawTextEx(regular, english ? "1 / 2 / 3: choose | ESC: exit" : "1 / 2 / 3: scegli | ESC: esci",
-                       (Vector2){180,470}, 22, 0.3f, LIGHTGRAY);
+            DrawTextEx(regular, english ? "1 / 2 / 3 / 4 / 5: choose | ESC: exit" : "1 / 2 / 3 / 4 / 5: scegli | ESC: esci",
+                       (Vector2){180,630}, 22, 0.3f, LIGHTGRAY);
+            DrawTextEx(regular, english ? "4 - Two Events, One Cause" : "4 - Due eventi, una causa",(Vector2){180,490},28,0.3f,GOLD);
+            DrawTextEx(regular, english ? "5 - The Minute That Never Existed" : "5 - Il minuto mai esistito",(Vector2){180,560},28,0.3f,SKYBLUE);
             EndTextureMode();
             chrono_m002_3d_present(mission_canvas);
             continue;
