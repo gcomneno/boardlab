@@ -2,7 +2,7 @@ import {
   initial, player, legalMoves, applyMove, territoryScore, outcome
 } from "./engine.mjs";
 import { validateStrategy } from "./strategies.mjs";
-import { analyzeMove } from "./guided-analysis.mjs";
+import { analyzeMove, cellControl } from "./guided-analysis.mjs";
 
 import { initializeLocale, translate, formatMessage, explainAnalysis } from "./i18n.mjs";
 
@@ -27,7 +27,7 @@ let suggestion = null;
 let suggestionRequestId = null;
 let suggestionPosition = null;
 let explanationVisible = false;
-let lastAiAnalysis = null;
+let lastAnalysis = null;
 
 function clearSuggestion() {
   suggestion = null;
@@ -96,8 +96,8 @@ function updateGuide() {
 
   if (!active) return;
 
-  $("guided-ai-explanation").textContent = lastAiAnalysis
-    ? `${translate("aiMoveLabel")} ${explainAnalysis(lastAiAnalysis)}`
+  $("guided-ai-explanation").textContent = lastAnalysis?.player === "south"
+    ? `${translate("aiMoveLabel")} ${explainAnalysis(lastAnalysis)}`
     : "";
 
   const finished = legalMoves(state).length === 0;
@@ -279,11 +279,7 @@ function bindWorker(worker) {
           throw new Error("Risposta IA fuori turno");
         }
 
-        const analysis = guidedEnabled
-          ? analyzeMove(state, data.move)
-          : null;
-        state = applyMove(state, data.move);
-        lastAiAnalysis = analysis;
+        playMove(data.move);
         aiPending = false;
 
         if (mode === "ai_vs_ai" && legalMoves(state).length > 0) {
@@ -352,12 +348,24 @@ function bindWorker(worker) {
   };
 }
 
+function playMove(move) {
+  const analysis = analyzeMove(state, move);
+  state = applyMove(state, move);
+  lastAnalysis = analysis;
+}
+
 function render() {
   const moves = legalMoves(state);
   const result = outcome(state);
-  const score = territoryScore(state);
+  const score = lastAnalysis?.scoreAfter ?? territoryScore(state);
   $("north-score").textContent = score.north;
   $("south-score").textContent = score.south;
+
+  for (const side of ["north", "south"]) {
+    const delta = lastAnalysis?.scoreDelta[side];
+    $(`${side}-delta`).textContent =
+      delta === undefined ? "" : delta > 0 ? `+${delta}` : String(delta);
+  }
 
   const playerName = side =>
     translate(side === "north" ? "ivory" : "terracotta");
@@ -388,6 +396,8 @@ function render() {
   );
 
   updateGuide();
+  const focused = Array.from(board.children).indexOf(document.activeElement);
+  const last = lastAnalysis?.move;
   board.replaceChildren();
   for (let i = 0; i < 16; i++) {
     const cell = document.createElement("button");
@@ -410,11 +420,22 @@ function render() {
     cell.disabled = aiPending || mode === "ai_vs_ai";
 
     const occupant = state.cells[i];
-    cell.setAttribute("aria-label", formatMessage("cell", {
+    const control = cellControl(state, i);
+    cell.dataset.control = control;
+    const label = formatMessage("cell", {
       row: Math.floor(i / 4) + 1,
       column: i % 4 + 1,
       occupant: occupant === null ? translate("free") : playerName(occupant)
-    }));
+    });
+    const details = [label, translate(`control_${control}`)];
+    if (last && (i === last.origin || i === (last.cell ?? last.destination))) {
+      const marker = document.createElement("span");
+      marker.className = i === last.origin ? "last-origin" : "last-destination";
+      marker.setAttribute("aria-hidden", "true");
+      cell.append(marker);
+      details.push(translate(marker.className));
+    }
+    cell.setAttribute("aria-label", details.join(", "));
     cell.setAttribute("aria-pressed", String(i === selected));
 
     if (occupant !== null) {
@@ -427,6 +448,7 @@ function render() {
     cell.addEventListener("click", () => tap(i));
     board.append(cell);
   }
+  if (focused >= 0) board.children[focused].focus({ preventScroll: true });
 }
 
 function tap(cell) {
@@ -451,8 +473,7 @@ function tap(cell) {
 
   if (!move) return;
   clearSuggestion();
-  lastAiAnalysis = null;
-  state = applyMove(state, move);
+  playMove(move);
   selected = null;
 
   if (mode === "ai" && legalMoves(state).length > 0) {
@@ -515,7 +536,7 @@ function reset() {
   aiPending = false;
   pendingAiRequest = false;
   clearSuggestion();
-  lastAiAnalysis = null;
+  lastAnalysis = null;
   $("guided-ai-explanation").textContent = "";
   mode = nextMode;
   activeConfig = nextConfig;
@@ -560,6 +581,12 @@ $("guided-explain").addEventListener("click", () => {
 
 $("guided-accept").addEventListener("click", acceptSuggestion);
 
+function showTerritory() {
+  board.classList.toggle("show-territory", $("territory").checked);
+}
+
+$("territory").addEventListener("change", showTerritory);
+showTerritory();
 $("new").addEventListener("click", reset);
 $("mode").addEventListener("change", () => {
   if ($("mode").value !== "ai") guidedEnabled = false;

@@ -12,6 +12,11 @@ function ownerOf(counts) {
   return null;
 }
 
+export function cellControl(state, cell) {
+  const counts = influence(state, cell);
+  return ownerOf(counts) ?? (counts.north > 0 ? "contested" : "neutral");
+}
+
 function sameMove(a, b) {
   if (a?.type !== b?.type) return false;
 

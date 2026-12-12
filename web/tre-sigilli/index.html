@@ -116,10 +116,14 @@
     <section class="game" aria-label="Partita">
       <div class="status" id="status" role="status" aria-live="polite"></div>
       <div class="board" id="board" role="group" aria-label="Scacchiera 4 per 4"></div>
-      <div class="scores">
-        <div><span class="legend north"></span> Avorio <strong id="north-score">0</strong></div>
-        <div><span class="legend south"></span> Terracotta <strong id="south-score">0</strong></div>
+      <div class="scores" aria-live="polite" aria-atomic="true">
+        <div><span class="legend north"></span> Avorio <strong id="north-score">0</strong><small id="north-delta"></small></div>
+        <div><span class="legend south"></span> Terracotta <strong id="south-score">0</strong><small id="south-delta"></small></div>
       </div>
+      <label class="territory-toggle">
+        <input id="territory" type="checkbox" checked aria-controls="board">
+        <span id="territory-label">Mostra territorio</span>
+      </label>
       <p class="hint" id="hint"></p>
     </section>
 

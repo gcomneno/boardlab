@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Tre Sigilli — territory regression</title>
+<!-- Serve the repository root over HTTP and open this page. -->
+<pre id="result">Running…</pre>
+<iframe title="Tre Sigilli" width="375" height="812" src="../../web/tre-sigilli/"></iframe>
+<script type="module">
+const frame = document.querySelector("iframe");
+const output = document.querySelector("#result");
+function check(value, message) {
+  if (!value) throw new Error(message);
+}
+
+window.addEventListener("load", () => {
+  const doc = frame.contentDocument;
+  const get = id => doc.getElementById(id);
+  const cell = number => get("board").children[number - 1];
+  function scores(north, south, dn, ds) {
+    for (const [side, score, delta] of [["north", north, dn], ["south", south, ds]]) {
+      check(get(side + "-score").textContent === String(score), side + " score");
+      check(get(side + "-delta").textContent === delta, side + " delta");
+      check(doc.querySelectorAll(`[data-control="${side}"]`).length === score, side + " territory");
+    }
+  }
+  try {
+    get("mode").value = "local";
+    get("mode").dispatchEvent(new Event("change"));
+    check(get("territory").checked, "initial toggle");
+    cell(6).click();
+    scores(5, 0, "+5", "0");
+    cell(7).click();
+    scores(3, 3, "-2", "+3");
+    for (const i of [6, 7]) check(cell(i).dataset.control === "contested", "contested");
+    check(cell(1).dataset.control === "neutral", "neutral");
+    for (const i of [8, 5, 9, 10, 6]) cell(i).click();
+    check(cell(10).querySelector(".last-destination"), "selection retains marker");
+    cell(2).click();
+    get("territory").click();
+    check(!get("board").classList.contains("show-territory"), "hide territory");
+    get("language").value = "en";
+    get("language").dispatchEvent(new Event("change"));
+    scores(4, 4, "-3", "-2");
+    check(cell(6).querySelector(".last-origin"), "slide origin");
+    check(cell(2).querySelector(".last-destination"), "slide destination");
+    check(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, "horizontal overflow");
+    get("new").click();
+    scores(0, 0, "", "");
+    check(!doc.querySelector(".last-origin, .last-destination"), "reset markers");
+    output.textContent = "PASS";
+  } catch (error) {
+    output.textContent = "FAIL " + error.message;
+    throw error;
+  }
+});
+</script>
+</html>
