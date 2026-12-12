@@ -14,7 +14,7 @@
     <header>
       <p class="eyebrow">GIADAWARE · BOARDLAB</p>
       <h1>Tre Sigilli</h1>
-      <p class="subtitle">Tre sigilli a testa. Sedici caselle. La strategia decide.</p>
+      <p class="subtitle" id="subtitle">Tre sigilli a testa. Sedici caselle. La strategia decide.</p>
     </header>
 
     <section class="panel" aria-label="Impostazioni partita">
@@ -28,6 +28,12 @@
         <option value="ai">Contro il computer</option>
         <option value="local">Due giocatori</option>
         <option value="ai_vs_ai">Computer contro computer</option>
+      </select>
+      <label for="board-size">Scacchiera per la prossima partita</label>
+      <select id="board-size">
+        <option value="4" selected>4×4 · Classica</option>
+        <option value="5">5×5 · Sperimentale</option>
+        <option value="6">6×6 · Sperimentale</option>
       </select>
       <button id="new" type="button">Nuova partita</button>
     </section>
@@ -129,9 +135,9 @@
 
     <details>
       <summary>Come si gioca?</summary>
-      <p>Si alternano i giocatori. Nei primi sei turni ciascuno colloca tre sigilli nelle caselle libere.</p>
+      <p id="rules-intro">Si alternano i giocatori. Nei primi sei turni ciascuno colloca tre sigilli nelle caselle libere.</p>
       <p>Poi ogni turno permette di spostare un proprio sigillo di una casella in orizzontale o verticale, senza occupare una casella già piena.</p>
-      <p>La partita termina dopo 18 mosse complessive o quando il giocatore di turno non può muovere.</p>
+      <p id="rules-end">La partita termina dopo 18 mosse complessive o quando il giocatore di turno non può muovere.</p>
       <h3>Come si conquistano i punti?</h3>
       <p>Ogni casella vale <strong>1 punto</strong> per il giocatore
       che la controlla, anche quando è vuota.</p>

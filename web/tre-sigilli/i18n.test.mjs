@@ -12,9 +12,20 @@ for (const locale of supportedLocales) {
   for (const key of Object.keys(messages.en)) {
     assert.notEqual(translate(key), key, `Missing ${locale} translation: ${key}`);
   }
-  assert.match(formatMessage("gameTurn", {
-    turn: 3, player: translate("ivory")
-  }), /3/);
+  for (const [size, seals, turns] of [[4, 3, 18], [5, 4, 24], [6, 5, 30]]) {
+    const values = { size, seals, turns, placements: 2 * seals, turn: 3, player: translate("ivory") };
+    for (const [key, numbers] of [
+      ["board", [size, size]],
+      ["subtitle", [size, size, seals, turns]],
+      ["rulesIntro", [2 * seals, seals]],
+      ["rulesEnd", [turns]],
+      ["gameTurn", [3, turns]]
+    ]) {
+      const text = formatMessage(key, values);
+      assert.doesNotMatch(text, /[{}]/);
+      assert.deepEqual(text.match(/\d+/g).map(Number), numbers);
+    }
+  }
 }
 
 setLocale("it");

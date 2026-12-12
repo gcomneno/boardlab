@@ -34,7 +34,11 @@ export const messages = Object.freeze({
 
     title: "Tre Sigilli — Play free",
     description: "Tre Sigilli: a free browser strategy game.",
-    subtitle: "Three seals each. Sixteen squares. Strategy decides.",
+    subtitle: "{size}×{size} · {seals} seals each · Up to {turns} turns",
+    boardSize: "Board for the next game",
+    classicBoard: "4×4 · Classic",
+    experimentalFive: "5×5 · Experimental",
+    experimentalSix: "6×6 · Experimental",
     settings: "Game settings",
     language: "Language",
     mode: "Mode",
@@ -56,10 +60,10 @@ export const messages = Object.freeze({
     explain: "Why this move?",
     accept: "Play suggested move",
     game: "Game",
-    board: "4 by 4 board",
+    board: "{size} by {size} board",
     ivory: "Ivory",
     terracotta: "Terracotta",
-    gameTurn: "Turn {turn} of 18 · {player}",
+    gameTurn: "Turn {turn} of {turns} · {player}",
     gameDraw: "Game over · Draw",
     gameWin: "Game over · {player} wins!",
     gameAgain: "Press New game to play again.",
@@ -76,9 +80,9 @@ export const messages = Object.freeze({
     "last-destination": "last move destination",
     cell: "Row {row}, column {column}, {occupant}",
     free: "empty",
-    rulesIntro: "Players alternate turns. During the first six turns, each player places three seals on empty squares.",
+    rulesIntro: "Players alternate turns. During the first {placements} turns, each player places {seals} seals on empty squares.",
     rulesMoves: "After placement, move one of your seals to an adjacent empty square horizontally or vertically.",
-    rulesEnd: "The game ends after 18 total moves or when the current player cannot move.",
+    rulesEnd: "The game ends after {turns} total moves or when the current player cannot move.",
     rulesHeading: "How are points scored?",
     rulesPoints: "Each square is worth 1 point to the player controlling it, even when empty.",
     rulesInfluence: "Count the seals on that square and its four orthogonal neighbors. Diagonals do not count.",
@@ -121,7 +125,11 @@ export const messages = Object.freeze({
 
     title: "Tre Sigilli — Gioca gratis",
     description: "Tre Sigilli: gioco strategico gratuito, direttamente nel browser.",
-    subtitle: "Tre sigilli a testa. Sedici caselle. La strategia decide.",
+    subtitle: "{size}×{size} · {seals} sigilli a testa · Fino a {turns} turni",
+    boardSize: "Scacchiera per la prossima partita",
+    classicBoard: "4×4 · Classica",
+    experimentalFive: "5×5 · Sperimentale",
+    experimentalSix: "6×6 · Sperimentale",
     settings: "Impostazioni partita",
     language: "Lingua",
     mode: "Modalità",
@@ -143,10 +151,10 @@ export const messages = Object.freeze({
     explain: "Perché questa mossa?",
     accept: "Gioca la mossa suggerita",
     game: "Partita",
-    board: "Scacchiera 4 per 4",
+    board: "Scacchiera {size} per {size}",
     ivory: "Avorio",
     terracotta: "Terracotta",
-    gameTurn: "Turno {turn} di 18 · {player}",
+    gameTurn: "Turno {turn} di {turns} · {player}",
     gameDraw: "Partita terminata · Pareggio",
     gameWin: "Partita terminata · Vince {player}!",
     gameAgain: "Premi Nuova partita per giocare ancora.",
@@ -163,9 +171,9 @@ export const messages = Object.freeze({
     "last-destination": "arrivo ultima mossa",
     cell: "Riga {row}, colonna {column}, {occupant}",
     free: "libera",
-    rulesIntro: "Si alternano i giocatori. Nei primi sei turni ciascuno colloca tre sigilli nelle caselle libere.",
+    rulesIntro: "Si alternano i giocatori. Nei primi {placements} turni ciascuno colloca {seals} sigilli nelle caselle libere.",
     rulesMoves: "Poi ogni turno permette di spostare un proprio sigillo di una casella in orizzontale o verticale, senza occupare una casella già piena.",
-    rulesEnd: "La partita termina dopo 18 mosse complessive o quando il giocatore di turno non può muovere.",
+    rulesEnd: "La partita termina dopo {turns} mosse complessive o quando il giocatore di turno non può muovere.",
     rulesHeading: "Come si conquistano i punti?",
     rulesPoints: "Ogni casella vale 1 punto per il giocatore che la controlla, anche quando è vuota.",
     rulesInfluence: "Per stabilire chi la controlla, conta i sigilli nella casella stessa e nelle caselle immediatamente sopra, sotto, a destra e a sinistra. Le diagonali non contano.",
@@ -234,7 +242,10 @@ export function setLocale(value) {
 }
 
 const bindings = Object.freeze([
-  [".subtitle", "subtitle"],
+  ['label[for="board-size"]', "boardSize"],
+  ['#board-size option[value="4"]', "classicBoard"],
+  ['#board-size option[value="5"]', "experimentalFive"],
+  ['#board-size option[value="6"]', "experimentalSix"],
   ['label[for="language"]', "language"],
   ['label[for="mode"]', "mode"],
   ['#mode option[value="ai"]', "aiMode"],
@@ -256,7 +267,7 @@ const bindings = Object.freeze([
   ["#guided-explain", "explain"],
   ["#guided-accept", "accept"],
   ...[
-    "rulesIntro", "rulesMoves", "rulesEnd", "rulesPoints",
+    null, "rulesMoves", null, "rulesPoints",
     "rulesInfluence", "rulesExample", "rulesCurrent", "rulesWinner"
   ].map((key, index) => [
     `main.shell > details:last-of-type > p:nth-of-type(${index + 1})`,
@@ -286,8 +297,7 @@ export function applyLocale() {
   for (const [selector, key] of [
     [".panel", "settings"],
     [".guided-panel", "guided"],
-    [".game", "game"],
-    ["#board", "board"]
+    [".game", "game"]
   ]) {
     const element = document.querySelector(selector);
     if (!element) throw new Error(`Missing i18n target: ${selector}`);

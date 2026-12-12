@@ -26,6 +26,7 @@ window.addEventListener("load", () => {
   try {
     get("mode").value = "local";
     get("mode").dispatchEvent(new Event("change"));
+    check(get("board-size").value === "4", "Classic by default");
     check(get("territory").checked, "initial toggle");
     cell(6).click();
     scores(5, 0, "+5", "0");
@@ -47,6 +48,32 @@ window.addEventListener("load", () => {
     get("new").click();
     scores(0, 0, "", "");
     check(!doc.querySelector(".last-origin, .last-destination"), "reset markers");
+
+    for (const [size, turns] of [[5, 24], [6, 30], [4, 18]]) {
+      const previous = get("board").childElementCount;
+      cell(previous).click();
+      get("board-size").value = String(size);
+      get("board-size").dispatchEvent(new Event("change"));
+      check(get("board").childElementCount === previous, "size waits for New game");
+      scores(3, 0, "+3", "0");
+      check(cell(previous).querySelector(".last-destination"), "pending size retains move");
+      get("new").click();
+      const last = size * size;
+      check(get("board").childElementCount === last, "board size " + size);
+      scores(0, 0, "", "");
+      check(!doc.querySelector(".last-origin, .last-destination"), "preset clears markers");
+      for (const lang of ["it", "en"]) {
+        get("language").value = lang;
+        get("language").dispatchEvent(new Event("change"));
+        check(get("status").textContent.includes(String(turns)), "turn count " + turns);
+        const label = cell(last).getAttribute("aria-label");
+        const prefix = lang === "en" ? `Row ${size}, column ${size}` : `Riga ${size}, colonna ${size}`;
+        check(label.includes(prefix), "coordinates " + prefix);
+        check(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, "overflow " + size);
+      }
+      check(cell(size).offsetTop === cell(1).offsetTop, "first row " + size);
+      check(cell(size + 1).offsetTop > cell(1).offsetTop, "second row " + size);
+    }
     output.textContent = "PASS";
   } catch (error) {
     output.textContent = "FAIL " + error.message;
