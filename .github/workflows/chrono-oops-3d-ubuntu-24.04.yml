@@ -1,0 +1,59 @@
+name: ChronoOops 3D Ubuntu 24.04 ZIP
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/chrono_oops/**'
+      - 'packaging/chrono-oops/**'
+      - 'scripts/*chrono*'
+      - '.github/workflows/chrono-oops-3d-ubuntu-24.04.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BUILD: build/chrono-3d-ubuntu-24.04
+      OUT: dist/ubuntu-24.04
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies on isolated runner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake git python3 binutils fonts-dejavu-core libasound2-dev libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libgl1-mesa-dri xvfb xauth
+      - name: Configure separate Release build
+        run: |
+          mkdir -p "$OUT"
+          cat /etc/os-release | tee "$OUT/environment.txt"
+          ldd --version | head -1 | tee -a "$OUT/environment.txt"
+          cmake -S src/chrono_oops -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCHRONO_ENABLE_3D=ON -DBUILD_SHARED_LIBS=OFF
+      - name: Build, test and package using existing packaging
+        run: |
+          set -o pipefail
+          bash scripts/package-chrono-3d.sh "$BUILD" "$OUT" 2>&1 | tee "$OUT/package.log"
+      - name: Verify packaged executable and graphical asset loading outside repository
+        run: |
+          python3 scripts/check-chrono-3d-ubuntu.py "$OUT" "$RUNNER_TEMP/chrono-3d-extracted" | tee "$OUT/verification.txt"
+      - name: Store verified ZIP and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrono-oops-3d-1.4.0-ubuntu-24.04-x86_64
+          path: |
+            dist/ubuntu-24.04/*.zip
+            dist/ubuntu-24.04/*.sha256
+          if-no-files-found: error
+      - name: Store verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrono-oops-3d-ubuntu-24.04-evidence
+          path: |
+            dist/ubuntu-24.04/*.txt
+            dist/ubuntu-24.04/*.log
+            build/chrono-3d-ubuntu-24.04/Testing/Temporary/LastTest.log
+          if-no-files-found: warn
