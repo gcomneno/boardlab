@@ -14,7 +14,7 @@
     <header>
       <p class="eyebrow">GIADAWARE · BOARDLAB</p>
       <h1>Tre Sigilli</h1>
-      <p class="subtitle">Tre sigilli a testa. Sedici caselle. La strategia decide.</p>
+      <p class="subtitle" id="subtitle">Tre sigilli a testa. Sedici caselle. La strategia decide.</p>
     </header>
 
     <section class="panel" aria-label="Impostazioni partita">
@@ -28,6 +28,12 @@
         <option value="ai">Contro il computer</option>
         <option value="local">Due giocatori</option>
         <option value="ai_vs_ai">Computer contro computer</option>
+      </select>
+      <label for="board-size">Scacchiera per la prossima partita</label>
+      <select id="board-size">
+        <option value="4" selected>4×4 · Classica</option>
+        <option value="5">5×5 · Sperimentale</option>
+        <option value="6">6×6 · Sperimentale</option>
       </select>
       <button id="new" type="button">Nuova partita</button>
     </section>
@@ -129,23 +135,21 @@
 
     <details>
       <summary>Come si gioca?</summary>
-      <p>Si alternano i giocatori. Nei primi sei turni ciascuno colloca tre sigilli nelle caselle libere.</p>
-      <p>Poi ogni turno permette di spostare un proprio sigillo di una casella in orizzontale o verticale, senza occupare una casella già piena.</p>
-      <p>La partita termina dopo 18 mosse complessive o quando il giocatore di turno non può muovere.</p>
-      <h3>Come si conquistano i punti?</h3>
-      <p>Ogni casella vale <strong>1 punto</strong> per il giocatore
-      che la controlla, anche quando è vuota.</p>
-      <p>Per stabilire chi la controlla, conta i sigilli nella casella
-      stessa e nelle caselle immediatamente sopra, sotto, a destra
-      e a sinistra. Le diagonali non contano.</p>
-      <p><strong>Esempio:</strong> se una casella riceve influenza
-      da 2 sigilli Avorio e 1 Terracotta, assegna 1 punto ad Avorio.
-      Se le influenze sono uguali, non assegna punti a nessuno.</p>
-      <p>I punteggi mostrano il territorio controllato in quel momento:
-      possono aumentare o diminuire dopo ogni mossa.
-      Non sono punti cumulativi.</p>
-      <p>Alla fine vince chi controlla più caselle.
-      In caso di parità, la partita termina in pareggio.</p>
+      <p id="rules-setup">Scegli la scacchiera classica 4×4 o una delle due sperimentali, 5×5 e 6×6. La scelta si applica quando premi «Nuova partita».</p>
+      <p id="rules-intro">Inizia Avorio. Nei primi 6 turni alternatevi e posate un sigillo su una casella libera fino a collocarne 3 a testa.</p>
+      <p id="rules-moves">Poi seleziona un tuo sigillo e spostalo di una casella in orizzontale o verticale. La destinazione deve essere libera.</p>
+      <h3 id="rules-heading">Chi controlla una casella?</h3>
+      <p id="rules-points">Ogni casella controllata vale 1 punto, anche se è vuota.</p>
+      <p id="rules-influence">Conta i sigilli sulla casella e sulle vicine in alto, in basso, a destra e a sinistra. Chi ne ha di più la controlla. Le diagonali sono escluse.</p>
+      <p id="rules-example">Con due sigilli Avorio e uno Terracotta, il punto va ad Avorio. A parità di influenza nessuno segna.</p>
+      <h3 id="rules-legend">Come si legge la scacchiera?</h3>
+      <p id="rules-control">Attiva «Mostra territorio». Guarda l’angolo in alto a sinistra di ogni casella. Il cerchio indica Avorio, il quadrato Terracotta. Le caselle a righe sono contese. Quelle senza simbolo nell’angolo né righe sono neutrali.</p>
+      <p id="rules-last">Il bordo continuo indica dove è arrivato l’ultimo sigillo giocato. Se è stato spostato, il bordo tratteggiato indica da dove è partito.</p>
+      <p id="rules-current">Il punteggio mostra quante caselle controlli ora. Il numero accanto indica la variazione dopo l’ultima mossa. Se leggi 5 con +2, prima ne controllavi 3.</p>
+      <h3 id="rules-finish">Come si vince?</h3>
+      <p id="rules-end">La partita finisce dopo 18 turni complessivi o quando chi è di turno non può muovere.</p>
+      <p id="rules-winner">Vince chi controlla più caselle, anche se è rimasto bloccato. A parità di punti si pareggia.</p>
+      <p id="rules-guide">Per fare pratica, «Prova il gioco» avvia una nuova partita contro il computer. Chiedi un suggerimento e premi «Perché questa mossa?» per scoprirne gli effetti.</p>
     </details>
 
     <footer>Gratuito · Offline dopo il caricamento · Nessun account · GiadaWare</footer>

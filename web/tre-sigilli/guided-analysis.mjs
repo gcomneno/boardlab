@@ -46,7 +46,7 @@ export function analyzeMove(state, move) {
 
   const changes = [];
 
-  for (let cell = 0; cell < 16; cell++) {
+  for (let cell = 0; cell < state.cells.length; cell++) {
     const previousInfluence = influence(state, cell);
     const nextInfluence = influence(next, cell);
 

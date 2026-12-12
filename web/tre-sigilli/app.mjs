@@ -1,5 +1,5 @@
 import {
-  initial, player, legalMoves, applyMove, territoryScore, outcome
+  initial, rulesFor, player, legalMoves, applyMove, territoryScore, outcome
 } from "./engine.mjs";
 import { validateStrategy } from "./strategies.mjs";
 import { analyzeMove, cellControl } from "./guided-analysis.mjs";
@@ -83,6 +83,10 @@ function acceptSuggestion() {
   }
 }
 
+function placing() {
+  return state.turn < 2 * rulesFor(state).seals;
+}
+
 function updateGuide() {
   const active = guidedEnabled && mode === "ai";
 
@@ -112,7 +116,7 @@ function updateGuide() {
   $("guided-instruction").textContent = translate(
     finished ? "guidedFinished"
       : !humanTurn || aiPending ? "guidedWait"
-        : state.turn < 6 ? "guidedPlace" : "guidedSlide"
+        : placing() ? "guidedPlace" : "guidedSlide"
   );
 
   if (suggestion && explanationVisible) {
@@ -354,7 +358,17 @@ function playMove(move) {
   lastAnalysis = analysis;
 }
 
+function updateBoardInfo() {
+  const { size, seals, turns } = rulesFor(state);
+  board.dataset.size = size;
+  board.setAttribute("aria-label", formatMessage("board", { size }));
+  $("subtitle").textContent = formatMessage("subtitle", { size, seals, turns });
+  $("rules-intro").textContent = formatMessage("rulesIntro", { placements: 2 * seals, seals });
+  $("rules-end").textContent = formatMessage("rulesEnd", { turns });
+}
+
 function render() {
+  const { size, turns } = rulesFor(state);
   const moves = legalMoves(state);
   const result = outcome(state);
   const score = lastAnalysis?.scoreAfter ?? territoryScore(state);
@@ -380,15 +394,15 @@ function render() {
     $("hint").textContent = translate("gameWait");
   } else {
     $("status").textContent = formatMessage("gameTurn", {
-      turn: state.turn + 1, player: playerName(player(state))
+      turn: state.turn + 1, turns, player: playerName(player(state))
     });
     $("hint").textContent = translate(
-      state.turn < 6 ? "gamePlace" : "gameSlide"
+      placing() ? "gamePlace" : "gameSlide"
     );
   }
 
   const targets = new Set(
-    state.turn < 6
+    placing()
       ? moves.map(m => m.cell)
       : selected === null
         ? moves.map(m => m.origin)
@@ -399,10 +413,13 @@ function render() {
   const focused = Array.from(board.children).indexOf(document.activeElement);
   const last = lastAnalysis?.move;
   board.replaceChildren();
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < state.cells.length; i++) {
+    const row = Math.floor(i / size);
+    const column = i % size;
     const cell = document.createElement("button");
     cell.type = "button";
     cell.className = "cell";
+    if ((row + column) % 2) cell.classList.add("dark");
     if (i === selected) cell.classList.add("selected");
 
     if (guidedEnabled && suggestion) {
@@ -423,8 +440,8 @@ function render() {
     const control = cellControl(state, i);
     cell.dataset.control = control;
     const label = formatMessage("cell", {
-      row: Math.floor(i / 4) + 1,
-      column: i % 4 + 1,
+      row: row + 1,
+      column: column + 1,
       occupant: occupant === null ? translate("free") : playerName(occupant)
     });
     const details = [label, translate(`control_${control}`)];
@@ -448,7 +465,7 @@ function render() {
     cell.addEventListener("click", () => tap(i));
     board.append(cell);
   }
-  if (focused >= 0) board.children[focused].focus({ preventScroll: true });
+  if (focused >= 0) board.children[focused]?.focus({ preventScroll: true });
 }
 
 function tap(cell) {
@@ -457,7 +474,7 @@ function tap(cell) {
       (mode === "ai" && player(state) !== "north")) return;
 
   let move = null;
-  if (state.turn < 6) {
+  if (placing()) {
     move = moves.find(m => m.type === "place" && m.cell === cell);
   } else {
     if (selected !== null) {
@@ -499,13 +516,15 @@ function updateStrategyDescription() {
       : translate("activeLocal");
 }
 
-function reset() {
+function reset(size = rulesFor(state).size) {
+  let nextState;
   const nextMode = $("mode").value;
   let nextConfig = null;
   let nextNorthConfig = null;
   let nextWorker = null;
 
   try {
+    nextState = initial(size);
     if (nextMode === "ai" || nextMode === "ai_vs_ai") {
       nextConfig = selectedConfiguration();
       if (nextMode === "ai_vs_ai") {
@@ -541,7 +560,8 @@ function reset() {
   mode = nextMode;
   activeConfig = nextConfig;
   activeNorthConfig = nextNorthConfig;
-  state = initial();
+  state = nextState;
+  updateBoardInfo();
   selected = null;
 
   $("strategy-error").textContent = "";
@@ -587,7 +607,7 @@ function showTerritory() {
 
 $("territory").addEventListener("change", showTerritory);
 showTerritory();
-$("new").addEventListener("click", reset);
+$("new").addEventListener("click", () => reset(Number($("board-size").value)));
 $("mode").addEventListener("change", () => {
   if ($("mode").value !== "ai") guidedEnabled = false;
   $("ai-vs-ai-settings").hidden = $("mode").value !== "ai_vs_ai";
@@ -595,6 +615,7 @@ $("mode").addEventListener("change", () => {
 });
 $("algorithm").addEventListener("change", showStrategyFields);
 initializeLocale(() => {
+  updateBoardInfo();
   updateStrategyDescription();
   render();
 
