@@ -127,12 +127,19 @@ export function outcome(s) {
     : score.north > score.south ? "north" : "south";
 }
 
-export function chooseMove(s, depth = 2) {
+export function chooseMove(s, depth = 2, previousMove = null) {
   if (!Number.isInteger(depth) || depth < 1) {
     throw new Error("Invalid depth");
   }
   const moves = legalMoves(s);
   if (moves.length === 0) throw new Error("No legal moves");
+  // Search an immediate reversal last. Strict improvement still wins, and
+  // a pruned bound is never mistaken for a tie at the root.
+  if (previousMove?.type === "slide") {
+    const reverse = moves.findIndex(m => m.origin === previousMove.destination &&
+      m.destination === previousMove.origin);
+    if (reverse >= 0) moves.push(...moves.splice(reverse, 1));
+  }
   const root = player(s);
 
   function evaluate(position) {

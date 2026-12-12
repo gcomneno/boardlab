@@ -186,17 +186,7 @@ function scheduleAiTurn() {
 
     pendingAiRequest = true;
     try {
-      if (mode === "ai_vs_ai") {
-        workerReady = false;
-        aiWorker.postMessage({
-          id: 0,
-          type: "configure",
-          config: player(state) === "north"
-            ? activeNorthConfig : activeConfig
-        });
-      } else {
-        requestAiMove();
-      }
+      requestAiMove();
     } catch (error) {
       showAiError(error.message);
     }
@@ -574,7 +564,8 @@ function reset(size = rulesFor(state).size) {
     aiWorker.postMessage({
       id: 0,
       type: "configure",
-      config: mode === "ai_vs_ai" ? activeNorthConfig : activeConfig
+      config: activeConfig,
+      northConfig: activeNorthConfig
     });
   }
 
