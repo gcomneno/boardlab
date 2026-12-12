@@ -1,0 +1,26 @@
+ChronoOops! 1.4.0 — Linux x86-64 candidate / candidato
+
+IT: Estrarre tutto lo ZIP, poi eseguire ./chrono-oops-3d dalla cartella
+estratta (oppure usare il percorso assoluto da qualsiasi directory).
+Non separare assets/ dall'eseguibile. Non servono installazione o sudo.
+Richiede desktop Linux x86-64, glibc compatibile con il pacchetto (vedere rapporto di verifica),
+OpenGL 3.3 e librerie di sistema X11/GL. Non include driver grafici.
+Mouse: selezione/azioni; seguire i suggerimenti nel menu e nell'HUD.
+Campagna 001–005, HUD IT/EN, REPLAY e progressi locali.
+Conservare ~/.local/share/chrono-oops (o $XDG_DATA_HOME/chrono-oops).
+Questo pacchetto non qualifica Windows o macOS per il frontend 3D.
+
+EN: Extract the entire ZIP, then run ./chrono-oops-3d in the extracted
+folder (or use its absolute path from any working directory).
+Keep assets/ beside the executable. No installation or sudo required.
+Requires a Linux x86-64 desktop, glibc compatible with this build (see verification report), OpenGL 3.3 and system X11/GL libraries. GPU drivers are not bundled.
+Mouse: selection/actions; follow menu and HUD hints.
+Missions 001–005, IT/EN HUD, REPLAY and local progress.
+Preserve ~/.local/share/chrono-oops (or $XDG_DATA_HOME/chrono-oops).
+This package does not qualify the 3D frontend on Windows or macOS.
+
+Licenses / Licenze:
+BoardLab: LICENSE (MIT); raylib: licenses/raylib.txt (zlib/libpng).
+DejaVu fonts: licenses/DejaVu.txt (Bitstream Vera / public domain changes).
+Kenney Nature Kit 2.1: assets/3d/kenney-nature-kit/License.txt (CC0).
+Original glTF dioramas: BoardLab MIT.

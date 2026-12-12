@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(ChronoOops VERSION 1.3.0 LANGUAGES C)
+project(ChronoOops VERSION 1.4.0 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -221,16 +221,7 @@ install(FILES
     COMPONENT Runtime
 )
 
-set(CPACK_PACKAGE_NAME "chrono-oops")
-set(CPACK_PACKAGE_VENDOR "GiadaWare BoardLab")
-set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-set(CPACK_PACKAGE_DESCRIPTION_SUMMARY
-    "ChronoOops! cooperative time-travel campaign")
-set(CPACK_PACKAGE_FILE_NAME
-    "chrono-oops-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
-set(CPACK_GENERATOR "TGZ;ZIP")
-set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
-include(CPack)
+
 
 # REPLAY-02A: independent C11 progression register.
 add_executable(chrono-test-replay-progress
@@ -529,3 +520,41 @@ if(CHRONO_ENABLE_3D)
     chrono_test_assertions(chrono-test-3d-m005-frontend)
     add_test(NAME chrono-3d-m005-frontend COMMAND chrono-test-3d-m005-frontend)
 endif()
+
+# Dedicated extraction-only 3D archive; existing Runtime CLI/SDL2 stays intact.
+if(TARGET chrono-oops-3d)
+    install(TARGETS chrono-oops-3d RUNTIME DESTINATION . COMPONENT Runtime3D)
+    install(DIRECTORY assets/3d DESTINATION assets COMPONENT Runtime3D
+        PATTERN "*.glb" EXCLUDE)
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../../LICENSE"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../packaging/chrono-oops/START-3D.txt"
+        DESTINATION . COMPONENT Runtime3D)
+    set(CHRONO_FONT_DIR "/usr/share/fonts/truetype/dejavu" CACHE PATH "DejaVu font directory")
+    set(CHRONO_FONT_LICENSE "/usr/share/doc/fonts-dejavu-core/copyright" CACHE FILEPATH "DejaVu license")
+    set(CHRONO_RAYLIB_LICENSE "${chrono_raylib_SOURCE_DIR}/LICENSE" CACHE FILEPATH "raylib license")
+    install(FILES "${CHRONO_FONT_DIR}/DejaVuSans.ttf"
+        "${CHRONO_FONT_DIR}/DejaVuSans-Bold.ttf"
+        DESTINATION assets/3d/fonts COMPONENT Runtime3D)
+    install(FILES "${CHRONO_FONT_LICENSE}" DESTINATION licenses
+        RENAME DejaVu.txt COMPONENT Runtime3D)
+    # Preserve upstream notices, including dependencies compiled into static raylib.
+    get_filename_component(chrono_raylib_license_dir "${CHRONO_RAYLIB_LICENSE}" DIRECTORY)
+    install(DIRECTORY "${chrono_raylib_license_dir}/src/external/"
+        DESTINATION licenses/raylib-external COMPONENT Runtime3D
+        FILES_MATCHING PATTERN "*.h" PATTERN "LICENSE*"
+        PATTERN "*.c" EXCLUDE)
+    install(FILES "${CHRONO_RAYLIB_LICENSE}" DESTINATION licenses
+        RENAME raylib.txt COMPONENT Runtime3D)
+endif()
+
+# Configure our archive after optional dependency CPack configuration.
+set(CPACK_PACKAGE_NAME "chrono-oops")
+set(CPACK_PACKAGE_VENDOR "GiadaWare BoardLab")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY
+    "ChronoOops! cooperative time-travel campaign")
+set(CPACK_PACKAGE_FILE_NAME
+    "chrono-oops-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
+set(CPACK_GENERATOR "TGZ;ZIP")
+set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
+include(CPack)
