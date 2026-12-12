@@ -19,7 +19,9 @@
     "productName": "L'Arca di Darwin",
     "files": [
       "main.cjs",
-      "game/**/*"
+      "game/**/*",
+      "!game/**/*.test.cjs",
+      "!game/**/*.browser.cjs"
     ],
     "directories": {
       "output": "release"

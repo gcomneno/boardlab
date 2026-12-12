@@ -1,0 +1,72 @@
+#hall-dialog {
+  box-sizing: border-box;
+  width: min(94vw, 680px);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: clamp(16px, 3vw, 26px);
+  color: #edf9f5;
+  background: radial-gradient(ellipse at top, #193b43, #080e1d 70%);
+  border: 2px solid #70e8cf;
+  border-radius: 14px;
+  box-shadow: 0 0 28px #58dabc33;
+  font-family: ui-monospace, 'Courier New', monospace;
+}
+#hall-dialog::backdrop { background: #020812df; }
+#hall-title {
+  margin: 12px 0;
+  text-align: center;
+  font-size: clamp(1.6rem, 6vw, 2.5rem);
+  letter-spacing: .08em;
+  color: #a4ffe9;
+  text-shadow: 2px 2px #205568;
+}
+.hall-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #8ef0d2; font-size: .75rem; }
+#hall-language { background: #101f30; color: #edf9f5; border: 1px solid #70e8cf; padding: 6px; border-radius: 4px; }
+#hall-dialog p { line-height: 1.4; margin: 10px 0; }
+.hall-hero { text-align: center; padding: 8px 0; border-block: 1px solid #70e8cf44; }
+.hall-hero[hidden], #hall-record[hidden], #hall-form[hidden] { display: none; }
+#hall-score-label { display: block; color: #b6d6d5; font-size: .8rem; text-transform: uppercase; letter-spacing: .15em; }
+#hall-score { display: block; font-size: clamp(3.5rem, 15vw, 5rem); line-height: 1.1; color: #ffdb83; font-variant-numeric: tabular-nums; text-shadow: 0 0 16px #ffbd4344, 2px 3px #714b22; }
+#hall-maximum { color: #b6c5cc; font-size: .85rem; }
+#hall-record { margin: 10px auto 0; padding: 8px; width: fit-content; color: #ffe6a1; border: 1px solid #efbc57; background: #59421f66; font-weight: bold; letter-spacing: .08em; animation: hall-record-in .65s ease-out; }
+#hall-result { font-size: .8rem; color: #b4e5d7; }
+#hall-scope, #hall-note { color: #b2c5ce; font-size: .7rem; }
+#hall-form { margin: 12px 0; padding: 12px; border: 1px solid #608b92; border-radius: 6px; }
+#hall-label { display: block; margin-bottom: 8px; font-size: .8rem; }
+.hall-entry { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.hall-slots { position: relative; width: 168px; height: 58px; flex-shrink: 0; }
+.hall-slot-display { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; height: 100%; }
+.hall-slot-display span { display: grid; place-items: center; position: relative; background: #090e22; border: 2px solid #628084; border-radius: 4px; color: #ffe6a1; font-size: 2rem; font-weight: bold; }
+.hall-slots:focus-within .hall-active { border-color: #9cffe2; background: #163d42; }
+.hall-slots:focus-within .hall-active::after { content: ''; position: absolute; bottom: 4px; width: 24px; height: 2px; background: #a4ffe9; animation: hall-cursor 1.2s steps(2, jump-none) infinite; }
+#hall-initials { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; opacity: 0; cursor: text; font-size: 2rem; }
+.hall-slots:focus-within { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+#hall-dialog .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+#hall-dialog button.action { min-height: 44px; padding: 9px 16px; border: 1px solid #70e8cf; border-radius: 4px; background: #164b4b; color: #d7fff1; font: bold .85rem ui-monospace, monospace; box-shadow: 0 3px 0 #071c26; cursor: pointer; }
+#hall-dialog button.action:hover { background: #246461; }
+#hall-dialog #hall-register, #hall-dialog #hall-replay { background: #ffdb83; border-color: #ffebaf; color: #241a0b; }
+#hall-dialog #hall-close { background: #172635; color: #d3e2e8; border-color: #70848e; }
+#hall-dialog button[aria-pressed='false'] { background: #10232f; color: #c1d4db; border-color: #536f7a; box-shadow: none; }
+#hall-dialog button[aria-pressed='true'] { border-bottom: 3px solid #b2ffe5; }
+#hall-dialog :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+#hall-board-title { font-size: .85rem; text-align: center; margin: 14px 0 8px; color: #b4ffdf; }
+#hall-board { padding: 0; margin: 0; list-style: none; display: grid; gap: 4px; }
+#hall-board li { padding: 6px 10px; border: 1px solid #3c5866; border-radius: 3px; font-size: .85rem; }
+#hall-board .hall-row { display: grid; grid-template-columns: 2.5ch 3ch 1fr auto; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.hall-name { letter-spacing: .1em; font-weight: bold; }
+.hall-points { text-align: right; font-weight: bold; }
+.hall-date { color: #b6c9d1; font-size: .7rem; }
+#hall-board .hall-row:nth-child(1) { border-color: #d9b052; color: #ffe5a0; background: #59481f44; }
+#hall-board .hall-row:nth-child(2) { border-color: #9aaeba; color: #deefff; }
+#hall-board .hall-row:nth-child(3) { border-color: #b88059; color: #f5c5a5; }
+#hall-board .hall-current { outline: 2px solid #68f2cf; outline-offset: 0; background: #1f625b66; }
+@keyframes hall-cursor { to { opacity: 0; } }
+@keyframes hall-record-in { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  #hall-record, .hall-slots:focus-within .hall-active::after { animation: none; }
+}
+@media (max-width: 440px) {
+  #hall-board .hall-row { gap: 8px; padding-inline: 8px; }
+  .hall-date { font-size: .6rem; }
+  #hall-dialog button.action { padding-inline: 12px; }
+}
