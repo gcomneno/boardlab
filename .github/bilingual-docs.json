@@ -78,10 +78,12 @@
         "web/dado-goal/docs/design/m034-v4-dice-contract.md"
     ],
     "excluded_documents": [
-        "CHANGELOG.md",
-        "docs/games/dado-goal/CHANGELOG.md",
-        "docs/games/reversi/CHANGELOG.md",
-        "docs/games/tre-sigilli/CHANGELOG.md"
+      "CHANGELOG.md",
+      "docs/games/dado-goal/CHANGELOG.md",
+      "docs/games/reversi/CHANGELOG.md",
+      "docs/games/tre-sigilli/CHANGELOG.md",
+      "packaging/chrono-oops/RELEASE-1.4.0.md",
+      "packaging/chrono-oops/VERIFICATION-1.4.0.md"
     ],
     "ignored_directories": [
         ".git",
