@@ -147,6 +147,12 @@ test("7H reset recovers after committed journal cleanup failure", async ({ page 
       .evaluate(button => button.click()),
   ]);
 
+  // The reload event can precede the app's asynchronous Web Locks recovery.
+  // Wait for the committed journal to be removed before taking the snapshot.
+  await expect.poll(() => page.evaluate(() =>
+    localStorage.getItem("dado-goal.global-save-transaction.v1")
+  )).toBeNull();
+
   const recovered = await page.evaluate(({ keys, multiplayer }) => ({
     images: keys.map(key => localStorage.getItem(key)),
     multiplayer: localStorage.getItem(multiplayer),
