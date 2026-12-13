@@ -125,3 +125,45 @@ test("random rolls choose a bounded per-match value while fixed mode stays exact
   expect(randomHands).toBeGreaterThanOrEqual(1);
   expect(randomHands).toBeLessThanOrEqual(6);
 });
+
+test("bilingual player help survives reload without external requests", async ({ page }) => {
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    return url.hostname === "127.0.0.1" ? route.continue() : route.abort();
+  });
+
+  await page.goto(GAME_URL);
+  const rules = page.locator("details.rules-panel");
+  const rulesToggle = rules.locator(":scope > summary");
+  const configuration = page.locator(".configuration-panel > details > summary");
+
+  const verifyHelp = async (locale) => {
+    if (!await page.locator("#language").isVisible()) await configuration.click();
+    await page.locator("#language").selectOption(locale);
+    if ((await rules.getAttribute("open")) === null) await rulesToggle.click();
+    await expect(rules.locator("#rules-heading")).toHaveText(
+      locale === "it" ? "Come si gioca?" : "How to play?"
+    );
+    await expect(rules.locator("#rules-panel-tournament-description")).toContainText(
+      locale === "it" ? "vengono simulati" : "are simulated"
+    );
+    await expect(rules.locator("#rules-panel-management-description")).toContainText(
+      locale === "it" ? "AUTO resta spento" : "AUTO stays off"
+    );
+    await expect(rules.locator("#rules-panel-auto-title")).toHaveText(
+      locale === "it" ? "AUTO e gioco online" : "AUTO and online play"
+    );
+    await rulesToggle.click();
+    await expect(rules.locator("#rules-heading")).toBeHidden();
+  };
+
+  await verifyHelp("it");
+  await verifyHelp("en");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await verifyHelp("it");
+  await verifyHelp("en");
+
+  await page.locator("#match-disclosure > summary").click();
+  await expect(page.locator("#die")).toBeVisible();
+});

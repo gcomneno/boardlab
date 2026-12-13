@@ -1,6 +1,58 @@
-# Dado Goal — Regole originali
+# Dado Goal — Regole Extended e storiche
 
 [English](dado-goal.md) | [Italiano](dado-goal.it.md)
+
+## Giocare oggi a Dado Goal
+
+**Extended è il regolamento attualmente giocabile.** Originale è il gioco
+storico con i dadi fatti a mano descritto qui sotto, non una modalità
+selezionabile. Amichevole, campionato e carriera Manager usano lo stesso
+motore di partita Extended.
+
+- **Gioca un turno.** Lancia il dado squadra. Un passaggio consente alla
+  stessa squadra di rilanciare; un passaggio intercettato termina l’azione.
+  Un tiro o un calcio d’angolo / cross porta al dado rosa. Una punizione dal
+  limite, una rovesciata o un colpo di testa porta al dado rosso dell’esito;
+  gli altri esiti del dado rosa terminano l’azione.
+- **Segna.** Un goal incrementa il punteggio e termina l’azione, così come
+  un tiro fuori, una parata, una respinta o un palo/traversa. Se sul dado
+  rosso esce RIGORE, lancia una volta il dado verde e segna solo con un esito
+  GOAL. Il turno passa quindi all’altra squadra. Il tabellone mostra i due
+  tempi; terminati i turni previsti, vince chi ha più goal. In amichevole o
+  in campionato è possibile pareggiare.
+- **Segui il campo.** Il registro e le statistiche raccontano gli eventi,
+  compresi cartellini e rigori. Gli eventi straordinari opzionali possono
+  incidere sulla partita, per esempio con un infortunio. Quando viene
+  proposta una sostituzione, il sostituto idoneo deve avere lo stesso ruolo.
+- **Gioca un’amichevole o un campionato.** Scegli due squadre per
+  l’amichevole. Per il campionato scegli le partecipanti: il gioco crea il
+  calendario di andata e ritorno. Gioca il prossimo incontro, sfoglia le
+  giornate e consulta risultati e classifica. Se partecipa la tua squadra
+  Manager, gioca prima il suo incontro: gli altri della stessa giornata
+  vengono simulati dopo che termina. I loro risultati confluiscono nello
+  stesso storico del campionato.
+- **Guida una squadra.** Puoi associare la carriera Manager a una sola
+  squadra. Hai a disposizione i controlli di rosa e formazione, lo storico e
+  le statistiche cumulative dei calciatori. Le amichevoli con quella
+  squadra e i suoi incontri di campionato possono contribuire allo storico.
+  Non è un nuovo regolamento, un mercato o una simulazione finanziaria.
+- **Salva e riprendi.** Da Gestione, **Salva tutto** esporta la
+  configurazione, lo storico, il torneo, la carriera Manager e l’eventuale
+  partita single-player in corso. Il pulsante si abilita dopo una modifica
+  effettiva e torna disabilitato dopo un salvataggio riuscito. **Carica
+  salvataggio** ripristina i progressi portabili; AUTO non riparte da solo
+  e le credenziali della stanza multiplayer non fanno parte del file. Il
+  recupero sullo stesso browser non sostituisce un backup portabile.
+- **Usa AUTO o gioca online.** In single-player scegli le squadre
+  automatiche e il ritmo; con Stop torni ai lanci manuali. In multiplayer
+  ciascun posto usa i controlli della stanza e lo stato della partita è
+  deciso dal server. AUTO online non usa la configurazione single-player.
+
+Il [contratto Extended v1](dado-goal/extended-rules-v1.md) è un riferimento
+tecnico in inglese. In gioco, **Come si gioca?** spiega lo stesso regolamento
+ai giocatori senza richiedere l’accesso a GitHub.
+
+## Gioco storico: Originale
 
 ## Origine e paternità
 
@@ -21,28 +73,6 @@ del progetto; questa modifica non include fotografie.
 Le innovazioni successive non devono essere presentate come regole storiche
 senza conferma dell'autore. Questo documento descrive le regole, non
 un'implementazione giocabile.
-
-## Evoluzione digitale — novembre 2026
-
-L'adattamento browser giocabile supera ormai la ricostruzione delle
-regole dell'infanzia. Le seguenti novità appartengono a Dado Goal
-Digitale/Evolution e non al gioco originale:
-
-- Amichevoli single-player con durata configurabile o casuale per partita.
-- Tornei di campionato con calendario, classifiche e avanzamento persistente.
-- Carriere Manager con scelta della squadra, storico delle partite e statistiche cumulative dei calciatori.
-- Salvataggio globale e recupero di tornei e carriere Manager.
-- Cataloghi di squadre reali estesi ai campionati italiani, inglesi, francesi, tedeschi e spagnoli.
-- Eventi di partita estesi, calci piazzati, provvedimenti disciplinari e sostituzioni.
-- Statistiche individuali, attribuzione degli eventi e valutazioni dei calciatori.
-- Navigazione responsive, pannelli dei tornei e rappresentazione delle maglie migliorati.
-- Localizzazione dell'interfaccia italiano/inglese e footer ufficiale GiadaWare.
-
-Il multiplayer online resta distinto dove regole, controlli o comportamento
-AUTO differiscono dal single-player.
-
-Queste funzionalità digitali non devono essere attribuite retroattivamente
-al gioco originale con i dadi artigianali.
 
 ## Componenti
 
