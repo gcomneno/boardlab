@@ -1319,3 +1319,135 @@ test("SP-02 Global Save rejects import while another tab owns the Cup", async ({
     await reader.close();
   }
 });
+
+test("SP-02 completed and archived Cups round-trip into fresh browsers without new draws", async ({
+  page, browser, context,
+}) => {
+  const { readFile } = await import("node:fs/promises");
+  const generationKey = "dado-goal.global-save-generation.v1";
+  const archiveKey = "dado-goal.cup-archive.v1";
+  const journalKey = "dado-goal.global-save-transaction.v1";
+  const managerKey = "dado-goal.manager.v1";
+  const storage = async target => target.evaluate(keys =>
+    Object.fromEntries(keys.map(key => [key, JSON.parse(localStorage.getItem(key))])),
+  [CUP_KEY, archiveKey, MANAGEMENT_KEY, managerKey, generationKey, journalKey]);
+
+  await context.route("**/*", route => new URL(route.request().url()).hostname === "127.0.0.1"
+    ? route.continue() : route.abort());
+  await reachTiedRound(page, { manager: true });
+  for (const [key, sequence] of [["r1-p1", HOME_WIN], ["r1-p2", AWAY_WIN]]) {
+    await startShootout(page, key);
+    await finishShootout(page, key, sequence);
+  }
+  await playNextMatch(page);
+  await startShootout(page, "r2-p1");
+  const ordinary = await storage(page);
+  const completed = await finishShootout(page, "r2-p1");
+  expect(completed.championProviderTeamId).toBeTruthy();
+  expect(Object.values(completed.shootoutSessions).map(session =>
+    [session.rulesVersion, session.attempts.length],
+  )).toEqual(Array.from({ length: 3 }, () => ["extended-v1", 6]));
+  const afterFinal = await storage(page);
+  expect(afterFinal[MANAGEMENT_KEY]).toEqual(ordinary[MANAGEMENT_KEY]);
+  expect(afterFinal[managerKey]).toEqual(ordinary[managerKey]);
+
+  async function exportCup() {
+    await openDisclosure(page, ".game-save-panel > details");
+    const button = page.locator("#game-export");
+    await expect(button).toBeEnabled();
+    const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+    return readFile(await download.path());
+  }
+
+  const completeBytes = await exportCup();
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator("#tournament-close").click();
+  await expect(page.locator("#cup-archive-list > details")).toHaveCount(1);
+  expect((await storage(page))[archiveKey]).toEqual([completed]);
+  const archiveBytes = await exportCup();
+
+  for (const { bytes, archived } of [
+    { bytes: completeBytes, archived: false },
+    { bytes: archiveBytes, archived: true },
+  ]) {
+    const expectedCup = archived ? null : completed;
+    const expectedArchive = archived ? [completed] : [];
+    const portable = JSON.parse(bytes.toString("utf8")).persistent;
+    expect(portable.cup).toEqual(expectedCup);
+    expect(portable.cupArchive).toEqual(expectedArchive);
+    expect(portable.management).toEqual(afterFinal[MANAGEMENT_KEY]);
+    expect(portable.manager).toEqual(afterFinal[managerKey]);
+
+    const fresh = await browser.newContext({ reducedMotion: "reduce" });
+    try {
+      await fresh.route("**/*", route => new URL(route.request().url()).hostname === "127.0.0.1"
+        ? route.continue() : route.abort());
+      await fresh.addInitScript(() => {
+        let calls = 0;
+        window.__cupDraws = () => calls;
+        Math.random = () => { calls += 1; return 5 / 12; };
+      });
+      const target = await fresh.newPage();
+      const pageErrors = [];
+      target.on("pageerror", error => pageErrors.push(error.message));
+      const dialogs = [];
+      target.on("dialog", async dialog => { dialogs.push(dialog.message()); await dialog.dismiss(); });
+      await target.goto(GAME_URL);
+      await openDisclosure(target, ".game-save-panel > details");
+      await openCup(target);
+      await expect.poll(() => target.locator("#team-0 option").count()).toBeGreaterThan(1);
+      const clean = await storage(target);
+      expect(clean[CUP_KEY]).toBeNull();
+      expect(clean[archiveKey]).toBeNull();
+      expect(clean[MANAGEMENT_KEY]).toBeNull();
+      const initialDraws = await target.evaluate(() => window.__cupDraws());
+
+      for (let i = 0; i < 2; i += 1) {
+        const previous = Number((await storage(target))[generationKey] ?? 0);
+        const input = target.locator("#game-import-file");
+        await expect(input).toHaveValue("");
+        const [picker] = await Promise.all([
+          target.waitForEvent("filechooser"), target.locator("#game-import").click(),
+        ]);
+        await picker.setFiles({
+          name: `cup-portable-${i}.json`, mimeType: "application/json", buffer: bytes,
+        });
+        // The native change handler clears the input in finally, on either
+        // success or error. Dismiss and assert no error dialogs separately.
+        await expect(input).toHaveValue("");
+        expect(dialogs).toEqual([]);
+        await expect(target.locator("#game-save-status")).toHaveText("Salvataggio caricato.");
+
+        const imported = await storage(target);
+        // Re-importing the identical image is an intentional transaction no-op.
+        expect(Number(imported[generationKey])).toBe(previous + (i === 0 ? 1 : 0));
+        expect(imported[CUP_KEY]).toEqual(expectedCup);
+        expect(imported[archiveKey] ?? []).toEqual(expectedArchive);
+        expect(imported[MANAGEMENT_KEY]).toEqual(portable.management);
+        expect(imported[managerKey]).toEqual(portable.manager);
+        expect(imported[journalKey]).toBeNull();
+        expect(await target.evaluate(() => window.__cupDraws())).toBe(initialDraws);
+        await openCup(target);
+        if (archived) {
+          const entry = target.locator("#cup-archive-list > details");
+          await expect(entry).toHaveCount(1);
+          await openDisclosure(target, "#cup-archive-list > details");
+          await expect(entry.locator("summary")).toContainText(
+            "Campione: " + teamName(completed, completed.championProviderTeamId),
+          );
+          await expect(entry.locator("li")).toHaveCount(3);
+          await expect(entry.locator("li").last()).toContainText(/0–0 .*Rigori: .*3–0/);
+        } else {
+          await expect(target.locator("#tournament-status")).toContainText(
+            "Campione: " + teamName(completed, completed.championProviderTeamId),
+          );
+          await expect(target.locator("#cup-shootout-sequence li")).toHaveCount(6);
+          await expect(target.locator("#cup-shootout-kick")).toBeHidden();
+        }
+      }
+      expect(pageErrors).toEqual([]);
+    } finally {
+      await fresh.close();
+    }
+  }
+});
