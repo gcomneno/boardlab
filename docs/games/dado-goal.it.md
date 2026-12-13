@@ -9,6 +9,9 @@ storico con i dadi fatti a mano descritto qui sotto, non una modalità
 selezionabile. Amichevole, campionato e carriera Manager usano lo stesso
 motore di partita Extended.
 
+- **Imposta la durata della partita.** In Configurazione, imposta il numero
+  di mani per squadra. **Casuali** sceglie un numero da 1 a quel valore;
+  non attiva né disattiva gli eventi straordinari.
 - **Gioca un turno.** Lancia il dado squadra. Un passaggio consente alla
   stessa squadra di rilanciare; un passaggio intercettato termina l’azione.
   Un tiro o un calcio d’angolo / cross porta al dado rosa. Una punizione dal
@@ -21,7 +24,7 @@ motore di partita Extended.
   tempi; terminati i turni previsti, vince chi ha più goal. In amichevole o
   in campionato è possibile pareggiare.
 - **Segui il campo.** Il registro e le statistiche raccontano gli eventi,
-  compresi cartellini e rigori. Gli eventi straordinari opzionali possono
+  compresi cartellini e rigori. Gli eventi straordinari possono
   incidere sulla partita, per esempio con un infortunio. Quando viene
   proposta una sostituzione, il sostituto idoneo deve avere lo stesso ruolo.
 - **Gioca un’amichevole o un campionato.** Scegli due squadre per
@@ -30,27 +33,30 @@ motore di partita Extended.
   giornate e consulta risultati e classifica. Se partecipa la tua squadra
   Manager, gioca prima il suo incontro: gli altri della stessa giornata
   vengono simulati dopo che termina. I loro risultati confluiscono nello
-  stesso storico del campionato.
+  stesso storico del campionato. In Torneo, scegli **Coppa** per il tabellone
+  a eliminazione e imposta la gara unica oppure l’andata e ritorno.
 - **Guida una squadra.** Puoi associare la carriera Manager a una sola
   squadra. Hai a disposizione i controlli di rosa e formazione, lo storico e
   le statistiche cumulative dei calciatori. Le amichevoli con quella
   squadra e i suoi incontri di campionato possono contribuire allo storico.
   Non è un nuovo regolamento, un mercato o una simulazione finanziaria.
 - **Salva e riprendi.** Da Gestione, **Salva tutto** esporta la
-  configurazione, lo storico, il torneo, la carriera Manager e l’eventuale
-  partita single-player in corso. Il pulsante si abilita dopo una modifica
-  effettiva e torna disabilitato dopo un salvataggio riuscito. **Carica
+  configurazione, lo storico, il campionato, la carriera Manager e l’eventuale
+  partita single-player in corso. Il pulsante torna disabilitato dopo un
+  salvataggio riuscito se non ci sono modifiche successive. **Carica
   salvataggio** ripristina i progressi portabili; AUTO non riparte da solo
-  e le credenziali della stanza multiplayer non fanno parte del file. Il
-  recupero sullo stesso browser non sostituisce un backup portabile.
+  e le credenziali della stanza multiplayer non fanno parte del file. In
+  questo repository, la build `web/dado-goal` esporta anche la Coppa in corso
+  e il suo archivio; la variante single-player Cloudflare non li esporta.
+  Il recupero sullo stesso browser non sostituisce un backup portabile.
 - **Usa AUTO o gioca online.** In single-player scegli le squadre
-  automatiche e il ritmo; con Stop torni ai lanci manuali. In multiplayer
+  automatiche e il ritmo; con **■ STOP** torni ai lanci manuali. In multiplayer
   ciascun posto usa i controlli della stanza e lo stato della partita è
   deciso dal server. AUTO online non usa la configurazione single-player.
 
 Il [contratto Extended v1](dado-goal/extended-rules-v1.md) è un riferimento
-tecnico in inglese. In gioco, **Come si gioca?** spiega lo stesso regolamento
-ai giocatori senza richiedere l’accesso a GitHub.
+tecnico in inglese. Apri **Regole** in gioco per arrivare a **Come si gioca?**
+senza accedere a GitHub.
 
 ## Gioco storico: Originale
 

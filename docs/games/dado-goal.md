@@ -8,6 +8,9 @@
 handmade-dice game below, not a selectable mode. Friendly, Championship and
 Manager use the same Extended match engine.
 
+- **Set the match length.** In Configuration, set the number of hands per
+  team. **Random** chooses a number from 1 to that value; it does not switch
+  extraordinary events on or off.
 - **Play a turn.** Roll the team die. A pass lets that team roll again; an
   intercepted pass ends the attack. A shot or corner / cross leads to the
   pink die. A free kick from the edge, bicycle kick or header continues to
@@ -18,7 +21,7 @@ Manager use the same Extended match engine.
   to the other team. The scoreboard shows the two halves; after the allotted
   turns, the most goals wins. A friendly or championship match may end level.
 - **Follow the field.** The event log and match statistics show what happened,
-  including cards and penalties. Optional extraordinary events can affect
+  including cards and penalties. Extraordinary events can affect
   play, for example through injury. When a substitution is offered, the
   eligible replacement must have the same role.
 - **Play a friendly or a championship.** Choose two teams for a friendly.
@@ -27,27 +30,30 @@ Manager use the same Extended match engine.
   results and standings. If your Manager club participates, you play its
   fixture first and the other fixtures that matchday are simulated after it
   finishes. Its match and the simulated results form the same championship
-  history.
+  history. In Tournament, choose **Cup** for knockout play and select a
+  single leg or home and away.
 - **Manage a club.** A Manager career optionally attaches to one club. It
   provides lineup and squad controls, match history and cumulative player
   statistics; friendlies involving that club and championship fixtures can
   contribute to the record. It is not a new ruleset, transfer market or
   financial simulation.
-- **Save and resume.** Use **Save all** in Management to export configuration,
-  match history, tournament, Manager career and any single-player match in
-  progress. The button enables after a meaningful change and switches back
-  to disabled after a successful save. **Load save** restores portable
-  progress; AUTO does not resume automatically and multiplayer room
-  credentials are not part of the file. Browser recovery on the same device
-  is separate from keeping a portable backup.
+- **Save and resume.** In Management, use **Salva tutto** (save all) to
+  export configuration, match history, championship, Manager career and any
+  single-player match in progress. The button becomes disabled after a
+  successful save if there are no newer changes. **Carica salvataggio**
+  (load save) restores portable progress; AUTO does not resume automatically
+  and multiplayer room credentials are not part of the file. In this
+  repository, the `web/dado-goal` build also exports the active Cup and its
+  archive; the Cloudflare single-player mirror does not. Browser recovery
+  on the same device is separate from keeping a portable backup.
 - **Use AUTO or play online.** In single-player, choose the automatic teams
-  and pace; Stop returns to manual rolls. In multiplayer, each seat uses
+  and pace; **■ STOP** returns to manual rolls. In multiplayer, each seat uses
   the room's online controls and the server owns the match state. Online
   AUTO does not offer the single-player configuration.
 
 The [Extended v1 design contract](dado-goal/extended-rules-v1.md) is a
-technical reference. The in-game **How to play?** panel provides the same
-player-facing rules without requiring GitHub access.
+technical reference. Open **Rules** in the game to reach **How to play?**
+without requiring GitHub access.
 
 ## Historical game: Original
 
