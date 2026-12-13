@@ -170,3 +170,81 @@ test("7H reset recovers after committed journal cleanup failure", async ({ page 
   expect(recovered.journal).toBeNull();
   expect(Number(recovered.generation)).toBeGreaterThan(0);
 });
+
+test("SP-02 startup defers hydration and commands until committed recovery", async ({ page }) => {
+  await page.goto(URL);
+  await expect.poll(() => page.locator("#team-0 option").count())
+    .toBeGreaterThan(2);
+  const loadedOptionCount = await page.locator("#team-0 option").count();
+
+  const managerTeam = await page.locator("#team-0 option")
+    .nth(1).getAttribute("value");
+  await page.locator("#team-0").selectOption(managerTeam);
+  await page.locator("#manager-new-0").click();
+
+  const snapshot = () => page.evaluate(({ keys, multiplayer }) => ({
+    data: keys.map(key => localStorage.getItem(key)),
+    multiplayer: localStorage.getItem(multiplayer),
+    phase: localStorage.getItem("dado-goal.global-save-transaction.v1"),
+    generation: localStorage.getItem("dado-goal.global-save-generation.v1"),
+  }), { keys: SINGLE_PLAYER_KEYS, multiplayer: MULTIPLAYER_KEY });
+
+  await expect.poll(async () => (await snapshot()).data[1]).not.toBeNull();
+
+  // Fail only cleanup of the newly committed reset, leaving genuine evidence.
+  await page.evaluate(key => {
+    localStorage.setItem(key, "SP02 startup sentinel");
+    const originalRemove = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function(item) {
+      if (this === localStorage &&
+          item === "dado-goal.global-save-transaction.v1" &&
+          JSON.parse(this.getItem(item))?.phase === "committed") {
+        throw new DOMException("Synthetic cleanup failure", "QuotaExceededError");
+      }
+      return originalRemove.call(this, item);
+    };
+  }, MULTIPLAYER_KEY);
+
+  // The new document delays its first lock request until explicitly released.
+  // The real lock, recovery, storage and loader paths still run after release.
+  await page.addInitScript(() => {
+    const request = LockManager.prototype.request;
+    let paused = false;
+    LockManager.prototype.request = function(...args) {
+      if (!paused && localStorage.getItem("dado-goal.global-save-transaction.v1")) {
+        paused = true;
+        return new Promise(resolve => {
+          window.sp02ResumeRecovery = () => resolve(request.apply(this, args));
+        });
+      }
+      return request.apply(this, args);
+    };
+  });
+
+  page.once("dialog", dialog => dialog.accept());
+  await Promise.all([
+    page.waitForEvent("framenavigated", frame => frame === page.mainFrame()),
+    page.locator("#reset-local-data").evaluate(button => button.click()),
+  ]);
+  await expect.poll(() => page.evaluate(() => typeof window.sp02ResumeRecovery))
+    .toBe("function");
+
+  const pending = await snapshot();
+  expect(JSON.parse(pending.phase).phase).toBe("committed");
+  expect(pending.data).toEqual(SINGLE_PLAYER_KEYS.map(() => null));
+  expect(pending.multiplayer).toBe("SP02 startup sentinel");
+  const pendingOptionCount = await page.locator("#team-0 option").count();
+  expect(pendingOptionCount).toBeLessThan(loadedOptionCount);
+  await page.locator("#new").evaluate(button => button.click());
+  expect(await snapshot()).toEqual(pending);
+  expect(await page.locator("#team-0 option").count()).toBe(pendingOptionCount);
+  // Verify command admission separately from the static button affordance.
+  await page.locator("#roll").evaluate(button => button.click());
+  expect(await snapshot()).toEqual(pending);
+
+  await page.evaluate(() => { window.sp02ResumeRecovery(); });
+  await expect.poll(async () => (await snapshot()).phase).toBeNull();
+  await expect.poll(() => page.locator("#team-0 option").count())
+    .toBe(loadedOptionCount);
+  expect(await snapshot()).toEqual({ ...pending, phase: null });
+});
