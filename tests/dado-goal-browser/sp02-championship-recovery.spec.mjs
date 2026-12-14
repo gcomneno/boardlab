@@ -104,6 +104,26 @@ test("SP-02 manual championship fixture recovers after failed persistence", asyn
     match => match.matchId === matchId,
   )).toHaveLength(1);
 
+  // Export resolves the championship journal on a detached snapshot.
+  const snapshot = () => page.evaluate(() => Object.fromEntries(
+    Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)]),
+  ));
+  const rawBeforeExport = await snapshot();
+  const exportButton = page.locator("#game-export");
+  await expect(exportButton).toBeEnabled();
+  const downloadPromise = page.waitForEvent("download");
+  await exportButton.evaluate(button => button.click());
+  const download = await downloadPromise;
+  const { readFile } = await import("node:fs/promises");
+  const exported = JSON.parse(await readFile(await download.path(), "utf8"));
+  expect(exported.persistent.tournament.fixtures.find(
+    item => item.fixtureId === fixture.fixtureId,
+  )?.matchId).toBe(matchId);
+  expect(exported.persistent.management.matches).toEqual(interrupted.management.matches);
+  expect(Object.keys(exported.persistent).sort())
+    .toEqual(["cup", "cupArchive", "management", "manager", "tournament"]);
+  expect(await snapshot()).toEqual(rawBeforeExport);
+
   const countBeforeReload = interrupted.management.matches.length;
 
   // Fail the first startup reconciliation write, preserving its journal.
