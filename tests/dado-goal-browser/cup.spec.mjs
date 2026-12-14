@@ -1470,3 +1470,57 @@ test("SP-02 completed and archived Cups round-trip into fresh browsers without n
     }
   }
 });
+
+test("SP-02 portable save resumes an active Cup sudden-death half-pair without draws", async ({
+  page, browser,
+}) => {
+  await reachTiedRound(page);
+  await startShootout(page, "r1-p1");
+  for (let index = 0; index < 11; index += 1) await kick(page, "r1-p1", GOAL);
+  const original = await readCup(page);
+  const halfPair = original.shootoutSessions["r1-p1"];
+  expect(halfPair.status).toBe("sudden-death");
+  expect(halfPair.attempts).toHaveLength(11);
+  expect(original.shootouts?.["r1-p1"]).toBeUndefined();
+  const draws = await drawCount(page);
+  await openDisclosure(page, ".game-save-panel > details");
+  const button = page.locator("#game-export");
+  await expect(button).toBeEnabled();
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  const { readFile } = await import("node:fs/promises");
+  const bytes = await readFile(await download.path());
+  expect(JSON.parse(bytes.toString("utf8")).persistent.cup).toEqual(original);
+  expect(await drawCount(page)).toBe(draws);
+
+  const fresh = await browser.newContext({ reducedMotion: "reduce" });
+  try {
+    await fresh.addInitScript(({ fallback }) => {
+      window.__cupRandom = { value: fallback, calls: 0 };
+      Math.random = () => {
+        window.__cupRandom.calls += 1;
+        return window.__cupRandom.value;
+      };
+    }, { fallback: INTERCEPTED });
+    const target = await fresh.newPage();
+    await target.goto(GAME_URL);
+    await openDisclosure(target, ".game-save-panel > details");
+    await expect.poll(() => target.locator("#team-0 option").count()).toBeGreaterThan(1);
+    expect(await readCup(target)).toBeNull();
+    const before = await drawCount(target);
+    const [picker] = await Promise.all([
+      target.waitForEvent("filechooser"), target.locator("#game-import").click(),
+    ]);
+    await picker.setFiles({
+      name: "cup-half-pair.json", mimeType: "application/json", buffer: bytes,
+    });
+    await expect(target.locator("#game-save-status")).toHaveText("Salvataggio caricato.");
+    expect(await readCup(target)).toEqual(original);
+    await openCup(target);
+    await expect(target.locator("#cup-shootout-score")).toContainText("6 – 5");
+    await expect(target.locator("#cup-shootout-turn"))
+      .toContainText(`Nessun vincitore prima del rigore di ${sessionTeams(original, "r1-p1").away}.`);
+    expect(await drawCount(target)).toBe(before);
+  } finally {
+    await fresh.close();
+  }
+});
