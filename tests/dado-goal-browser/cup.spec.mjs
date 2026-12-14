@@ -436,6 +436,25 @@ test("Cup reconciles a canonical fixture after a failed Cup write", async ({ pag
   expect(before.matches).toHaveLength(1);
   expect(before.matches[0].matchId).toBe(before.recovery.matchId);
 
+  // Export must reconcile a copy, not clear the live recovery journal.
+  const snapshot = () => page.evaluate(() => Object.fromEntries(
+    Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)]),
+  ));
+  const rawBeforeExport = await snapshot();
+  const exportButton = page.locator("#game-export");
+  await expect(exportButton).toBeEnabled();
+  const downloadPromise = page.waitForEvent("download");
+  await exportButton.evaluate(button => button.click());
+  const download = await downloadPromise;
+  const { readFile } = await import("node:fs/promises");
+  const exported = JSON.parse(await readFile(await download.path(), "utf8"));
+  expect(exported.persistent.cup.fixtures.find(item =>
+    item.fixtureId === fixture.fixtureId).matchId).toBe(before.recovery.matchId);
+  expect(exported.persistent.management.matches).toEqual(before.matches);
+  expect(Object.keys(exported.persistent).sort())
+    .toEqual(["cup", "cupArchive", "management", "manager", "tournament"]);
+  expect(await snapshot()).toEqual(rawBeforeExport);
+
   await page.reload();
   await openCup(page);
 
