@@ -1,4 +1,5 @@
-import { GLOBAL_SAVE_TRANSACTION_KEY, GLOBAL_SAVE_TRANSACTION_KEYS } from "./global-save-transaction.mjs";
+import { GLOBAL_SAVE_TRANSACTION_KEY, GLOBAL_SAVE_TRANSACTION_KEYS, GLOBAL_SAVE_GENERATION_KEY } from "./global-save-transaction.mjs";
+import { createGlobalSaveRuntime } from "./global-save-runtime.mjs";
 import { localizedError } from "./error-i18n.mjs";
 import {
   autoAllowsTeam,
@@ -128,7 +129,7 @@ const byId = (id) => document.getElementById(id);
 let globalResetBusy = false;
 
 async function resetLocalData() {
-  if (globalResetBusy) return;
+  if (!globalSaveRuntime.active || globalResetBusy) return;
 
   const confirmed = window.confirm(
     "Azzerare tutti i dati single-player di Dado GOAL!? " +
@@ -362,6 +363,7 @@ function sleep(ms) {
 }
 
 function render() {
+  if (!globalSaveRuntime.active) return;
   byId("message").textContent = formatMessage(messageKey, messageValues);
 
   // Keep events recorded, but hide their narrative when commentary is OFF.
@@ -640,6 +642,7 @@ let cupState = null;
 let cupLoadError = null;
 let cupLock = null;
 let cupLockRequest = null;
+let cupLockSettled = Promise.resolve();
 let cupCoordinator = null;
 let cupShootoutBusy = false;
 let cupRecoveryBusy = false;
@@ -653,17 +656,57 @@ let matchRecorded = false;
 
 // Recover an interrupted multi-key transaction before loading persistent domains.
 // Writer fencing and portable Cup import/export are integrated separately in SP-02E2B.
-const globalSaveCoordinator = createGlobalSaveCoordinator({
+const persistenceCoordinator = createGlobalSaveCoordinator({
   locks: navigator.locks,
   storage: window.localStorage,
   hasPendingAttempt: () => cupShootoutPendingSave,
 });
 
+let startupGeneration;
 if (typeof navigator.locks?.request === "function") {
-  await globalSaveCoordinator.recover();
+  startupGeneration = (await persistenceCoordinator.recover()).generation;
 } else if (window.localStorage.getItem(GLOBAL_SAVE_TRANSACTION_KEY) !== null) {
   // Never hydrate interrupted multi-key state without exclusive recovery.
   throw new Error("GLOBAL_RECOVERY_REQUIRES_WEB_LOCKS");
+} else {
+  startupGeneration = Number(window.localStorage.getItem(GLOBAL_SAVE_GENERATION_KEY) ?? 0);
+}
+
+const suspendedControls = new Map();
+const globalSaveRuntime = createGlobalSaveRuntime(persistenceCoordinator, {
+  generation: startupGeneration,
+  onState(status) {
+    document.documentElement.dataset.saveRuntime = status;
+    if (status === "active") {
+      for (const [control, disabled] of suspendedControls) control.disabled = disabled;
+      suspendedControls.clear();
+    } else {
+      for (const control of document.querySelectorAll("button, input, select, textarea")) {
+        if (!suspendedControls.has(control)) suspendedControls.set(control, control.disabled);
+        control.disabled = true;
+      }
+      if (status === "blocked") {
+        autoRunning = false;
+        autoDelay.cancel();
+        releaseCupOwnership();
+        blockGlobalSaveUiAfterCommittedFailure(cupText(
+          "I dati salvati sono cambiati oppure il recupero non è disponibile. Ricarica la pagina prima di continuare.",
+          "Saved data changed or recovery is unavailable. Reload the page before continuing.",
+        ));
+      }
+    }
+  },
+});
+const globalSaveCoordinator = globalSaveRuntime.coordinator;
+document.documentElement.dataset.saveRuntime = "active";
+// Capture also blocks delayed/programmatic activations during resume admission.
+for (const type of ["click", "submit", "input", "change"]) {
+  document.addEventListener(type, event => {
+    if (!globalSaveRuntime.active && event.target?.id !== "global-save-reload") {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
 }
 
 try {
@@ -836,7 +879,7 @@ if (typeof navigator.locks?.request === "function") {
 }
 
 async function recordCompletedMatch() {
-  if (matchRecorded || state.phase !== "finished") return;
+  if (!globalSaveRuntime.active || matchRecorded || state.phase !== "finished") return;
 
   const completedTournamentFixture =
     tournamentState && activeTournamentFixtureId
@@ -1344,6 +1387,7 @@ function managerClubMatches() {
 }
 
 function renderManagerDashboard() {
+  if (!globalSaveRuntime.active) return;
   const managerSummary = byId("manager-disclosure").querySelector("summary");
   managerSummary.setAttribute("aria-disabled", "false");
   const club = managerState?.club ?? null;
@@ -2086,7 +2130,7 @@ let globalSaveDirty = false;
 let globalSaveRevision = 0;
 
 function syncGlobalSaveDirtyUi() {
-  byId("game-export").disabled = !globalSaveDirty;
+  byId("game-export").disabled = !globalSaveRuntime.active || !globalSaveDirty;
 }
 
 function markGlobalSaveDirty() {
@@ -2526,7 +2570,11 @@ function hydrateGlobalRuntime(validated) {
 }
 
 function blockGlobalSaveUiAfterCommittedFailure(message) {
+  globalSaveRuntime.block(new Error(message));
   byId("game-save-status").textContent = message;
+  const savesPanel = byId("game-save-status").closest("details");
+  if (savesPanel) savesPanel.open = true;
+  for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
   // An unverified committed image must never be edited through stale
   // in-memory state. A full reload is the explicit recovery path.
   for (const control of document.querySelectorAll(
@@ -2534,6 +2582,16 @@ function blockGlobalSaveUiAfterCommittedFailure(message) {
   )) {
     control.disabled = true;
   }
+  let reload = byId("global-save-reload");
+  if (!reload) {
+    reload = document.createElement("button");
+    reload.id = "global-save-reload";
+    reload.type = "button";
+    reload.addEventListener("click", () => window.location.reload());
+    byId("game-save-status").after(reload);
+  }
+  reload.textContent = cupText("Ricarica pagina", "Reload page");
+  reload.disabled = false;
 }
 
 async function importGlobalSave(file) {
@@ -2572,6 +2630,11 @@ async function importGlobalSave(file) {
   // Never attempt localStorage rollback if UI hydration fails.
   try {
     releaseCupOwnership();
+    renderTournament();
+    // Releasing the held promise does not finish the Web Lock callback yet.
+    // Its finally must clear the old request before the imported Cup can ask
+    // for a new lifetime, even when the import changed the Cup identity.
+    await cupLockSettled;
     cupState = result.prepared.cup
       ? structuredClone(result.prepared.cup)
       : null;
@@ -2970,7 +3033,7 @@ function requireCupOwnership() {
 }
 
 function reloadCupForOwnership() {
-  if (cupShootoutPendingSave) return;
+  if (!globalSaveRuntime.active || cupShootoutPendingSave) return;
   try {
     const management = loadManagement(window.localStorage);
     const cup = loadVerifiedCup(window.localStorage, management.matches);
@@ -3025,7 +3088,7 @@ function releaseCupOwnership() {
 }
 
 function requestCupOwnership() {
-  if (!cupState || cupLoadError || cupLockRequest || ownsCupLock()) return;
+  if (!globalSaveRuntime.active || !cupState || cupLoadError || cupLockRequest || ownsCupLock()) return;
   if (!window.navigator?.locks?.request) {
     cupShootoutError = "CUP_SHOOTOUT_LOCK_UNAVAILABLE";
     return;
@@ -3034,9 +3097,10 @@ function requestCupOwnership() {
   const request = { cupId };
   cupLockRequest = request;
   // ifAvailable keeps a second tab read-only; its explicit retry requests handover.
-  void window.navigator.locks.request(`dado-goal.cup:${cupId}`, {
+  cupLockSettled = window.navigator.locks.request(`dado-goal.cup:${cupId}`, {
     mode: "exclusive", ifAvailable: true,
   }, async lock => {
+    if (!globalSaveRuntime.active || cupLockRequest !== request) return;
     if (!lock || cupState?.cupId !== cupId) {
       cupShootoutError = "CUP_SHOOTOUT_OTHER_TAB";
       return;
@@ -3082,7 +3146,7 @@ function renderCupStorageStatus() {
   byId("cup-storage-status").textContent = error ? cupMessage(error) : notice;
   const retry = byId("cup-storage-retry");
   retry.hidden = !error;
-  retry.disabled = cupShootoutBusy || cupShootoutPendingSave;
+  retry.disabled = cupShootoutBusy || (cupShootoutPendingSave && ownsCupLock());
   retry.textContent = cupText("Ricarica dati / acquisisci Coppa", "Reload data / acquire Cup");
   byId("cup-global-omission").textContent = cupText(
     "Il salvataggio globale include la Coppa e il suo archivio.", "The global save includes the Cup and its archive.",
@@ -3217,7 +3281,7 @@ function renderCupShootout(cup, teamName) {
 }
 
 async function runCupShootoutAction(action, command) {
-  if (cupRecoveryBusy || cupShootoutBusy || (cupShootoutPendingSave && action !== "retry")) return;
+  if (!globalSaveRuntime.active || cupRecoveryBusy || cupShootoutBusy || (cupShootoutPendingSave && action !== "retry")) return;
   cupShootoutBusy = true;
   cupShootoutError = null;
   cupShootoutNotice = null;
@@ -3490,7 +3554,12 @@ async function confirmCupShootout() {
 
 byId("cup-shootout-confirm").addEventListener("click", confirmCupShootout);
 byId("cup-storage-retry").addEventListener("click", async () => {
-  if (cupShootoutPendingSave) return;
+  if (cupShootoutPendingSave) {
+    // Keep the prepared shot and its predecessor. Ownership handover must not
+    // require a reload that would discard that retained failed-save candidate.
+    if (!ownsCupLock()) requestCupOwnership();
+    return;
+  }
   if (ownsCupLock()) await refreshOwnedCup();
   else {
     reloadCupForOwnership();
@@ -3579,6 +3648,7 @@ function renderCupArchive() {
 }
 
 function renderTournament() {
+  if (!globalSaveRuntime.active) return;
   const setup = byId("tournament-setup");
   const dashboard = byId("tournament-dashboard");
   if (!setup || !dashboard) return;
@@ -4426,6 +4496,7 @@ function palettesConflict(left, right) {
 }
 
 function start(activate = true) {
+  if (!globalSaveRuntime.active) return false;
   const rawHands = byId("hands").value;
 
   if (activate) {
@@ -4565,7 +4636,8 @@ async function animateRoll(phase, player, finalFace, durationMs = 700) {
 }
 
 async function roll() {
-  if (!matchStarted || state.phase === "finished" || isRolling) return false;
+  if (!globalSaveRuntime.active || !matchStarted || state.phase === "finished" || isRolling) return false;
+  const runtimeRevision = globalSaveRuntime.revision;
 
   isRolling = true;
   render();
@@ -4575,6 +4647,10 @@ async function roll() {
   const face = rollFace(phase);
 
   await animateRoll(state.phase, player, face);
+  if (!globalSaveRuntime.active || runtimeRevision !== globalSaveRuntime.revision) {
+    isRolling = false;
+    return false;
+  }
   const before = state;
   const penaltyResolved = phase === "penalty";
   state = applyRoll(state, face);
@@ -4712,7 +4788,7 @@ async function roll() {
 }
 
 async function runAuto() {
-  if (autoRunning || !autoConfig || !matchStarted ||
+  if (!globalSaveRuntime.active || autoRunning || !autoConfig || !matchStarted ||
       state.phase === "finished" || isRolling) return;
 
   let completedHands = 0;
@@ -4892,14 +4968,54 @@ void reloadLiveCatalogue();
 
 // The browser releases Web Locks on document destruction. Release explicitly for
 // bfcache too, and revalidate storage before enabling a restored page.
-window.addEventListener("pagehide", releaseCupOwnership);
+window.addEventListener("pagehide", () => {
+  globalSaveRuntime.suspend();
+  autoRunning = false;
+  autoDelay.cancel();
+  // An ifAvailable request may still be awaiting its callback at pagehide.
+  // Invalidate it synchronously so it cannot acquire a hidden editor lifetime.
+  cupLockRequest = null;
+  releaseCupOwnership();
+});
 window.addEventListener("pageshow", event => {
   if (event.persisted) {
-    markGlobalSaveDirty();
-    reloadCupForOwnership();
-    requestCupOwnership();
-    renderTournament();
+    void (async () => {
+      try {
+        await cupLockSettled;
+        // recover(), unlike read(), also admits a retained failed-shot candidate.
+        // Compare its epoch BEFORE refreshing any domain into the old runtime.
+        const snapshot = await persistenceCoordinator.recover();
+        globalSaveRuntime.resume(snapshot);
+        markGlobalSaveDirty();
+        reloadCupForOwnership();
+        requestCupOwnership();
+        render();
+        renderManagerDashboard();
+        renderTournament();
+      } catch (failure) {
+        globalSaveRuntime.block(failure);
+      }
+    })();
   }
+});
+window.addEventListener("focus", () => {
+  if (!globalSaveRuntime.active) return;
+  // Advisory admission after focus; writes retain their own gated checks.
+  // Do not reactivate a suspended page or adopt another generation's domains.
+  if (!cupShootoutPendingSave) {
+    void globalSaveCoordinator.read().catch(failure => {
+      if (globalSaveRuntime.active && failure.code !== "PENDING_ATTEMPT") globalSaveRuntime.block(failure);
+    });
+    return;
+  }
+  const generation = globalSaveRuntime.generation;
+  const revision = globalSaveRuntime.revision;
+  void persistenceCoordinator.recover(cupOwnershipOptions()).then(snapshot => {
+    if (globalSaveRuntime.active && globalSaveRuntime.generation === generation &&
+        globalSaveRuntime.revision === revision) globalSaveRuntime.revalidate(snapshot);
+  }).catch(failure => {
+    if (globalSaveRuntime.active) globalSaveRuntime.block(failure);
+  });
 });
 window.addEventListener("beforeunload", event => {
   if (!cupShootoutPendingSave) return;
@@ -4907,6 +5023,12 @@ window.addEventListener("beforeunload", event => {
   event.returnValue = "";
 });
 window.addEventListener("storage", event => {
+  if (!globalSaveRuntime.active) return;
+  if (event.key === GLOBAL_SAVE_GENERATION_KEY || event.key === null) {
+    // This check is advisory; every actual coordinator admission is fenced too.
+    void globalSaveCoordinator.read().catch(() => {});
+    return;
+  }
   if (event.key === null ||
       event.key === GLOBAL_SAVE_TRANSACTION_KEY ||
       GLOBAL_SAVE_TRANSACTION_KEYS.includes(event.key)) {
