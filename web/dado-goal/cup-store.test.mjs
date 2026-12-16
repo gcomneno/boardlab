@@ -647,7 +647,7 @@ test("SP-01 verified admission rejects an unfinished session outside readiness o
   assert.throws(() => verifyCupDocument(cup, notTied));
 });
 
-// Execute the app's actual adapter with the real coordinator and a minimal DOM.
+// Execute the app's actual adapter with the real shootout coordinator and a minimal DOM.
 // These are Node integration tests; they do not claim browser Web Lock/a11y coverage.
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
@@ -656,14 +656,16 @@ import { FACES } from "./engine.mjs";
 import { PENALTY_DICE_ART } from "./dice-art.mjs";
 import { cupFixturePresentation } from "./cup-view.mjs";
 import { clearCupRecovery } from "./cup-store.mjs";
+import { createMatchRoster } from "./catalogue-roster.mjs";
+import { newMatch } from "./engine.mjs";
 
 const appSource = readFileSync(new URL("./app.mjs", import.meta.url), "utf8");
 const adapterSource = appSource.slice(appSource.indexOf("// SP-01 app adapter:"),
   appSource.indexOf("// SP-01 app adapter end."));
-const manualSource = appSource.slice(appSource.indexOf("function confirmCupShootout()"),
+const manualSource = appSource.slice(appSource.indexOf("async function confirmCupShootout()"),
   appSource.indexOf('byId("cup-shootout-confirm").addEventListener'));
-const recoverySource = appSource.slice(appSource.indexOf("function reconcileCupRecovery()"),
-  appSource.indexOf("try {\n  const recovery = loadTournamentRecovery"));
+const recoverySource = appSource.slice(appSource.indexOf("async function reconcileCupRecovery()"),
+  appSource.indexOf("async function reconcileStartupTournamentRecovery()"));
 
 function appNode() {
   return {
@@ -718,17 +720,31 @@ function appAdapter({ cup, matches, storage, locks = fakeWebLocks(), owned = tru
     byId, document: { createElement: appNode },
     window: { localStorage: storage, navigator: { locks }, requestAnimationFrame: callback => setImmediate(callback) },
     cupState: cup, cupLoadError: null, cupLock: owned ? { cupId: cup.cupId, release() {} } : null,
-    cupLockRequest: null, cupCoordinator: null, cupShootoutBusy: false,
+    cupLockRequest: null, cupLockSettled: Promise.resolve(), cupCoordinator: null, cupShootoutBusy: false, cupRecoveryBusy: false, cupArchiveBusy: false,
     cupShootoutPendingSave: false, cupShootoutError: null, cupShootoutNotice: null,
     tournamentState: null, tournamentViewedMatchday: null, managementState: management,
     matchStarted: false, state: { phase: "finished" }, activeTournamentFixtureId: null,
+    autoRunning: false,
+    globalSaveRuntime: { active: true }, markGlobalSaveDirty() {},
+    // Isolate this SP-01 adapter suite from the persistence gate. The gate and
+    // runtime epoch use real coordinators in their dedicated integration suites.
+    globalSaveCoordinator: {
+      async read() { return {}; },
+      async write(expected, command) { return { value: command({ storage }), snapshot: {} }; },
+      bindWriter(initialize) {
+        const component = initialize(storage);
+        return async (expected, command) => ({ value: command({ component }), snapshot: {} });
+      },
+      async withCupOwnership(lock, callback) { return callback({}); },
+    },
   });
   runInContext(adapterSource + recoverySource + manualSource, context);
   context.renderTournament = () => {
     context.renderCupStorageStatus();
     if (context.cupState) context.renderCupShootout(context.cupState, id => `Team ${id}`);
   };
-  context.cupCoordinator = context.createCupShootoutCoordinator(storage, matches, { ownsLock: context.ownsCupLock });
+  context.cupCoordinator = { snapshot: {}, write: context.globalSaveCoordinator.bindWriter(store =>
+    context.createCupShootoutCoordinator(store, matches, { ownsLock: context.ownsCupLock })) };
   context.renderTournament();
   return { context, nodes, byId, storage, locks, matches,
     draws: () => draws, random: value => { randomValue = value; },
@@ -737,7 +753,48 @@ function appAdapter({ cup, matches, storage, locks = fakeWebLocks(), owned = tru
   };
 }
 
-const flushApp = () => new Promise(resolve => setImmediate(resolve));
+const flushApp = async () => {
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+};
+
+test("ordinary document preview attributes its RNG calls to roster setup; stale start draws nothing", () => {
+  const app = appAdapter();
+  const ui = app.context;
+  const calls = [];
+  ui.createMatchRoster = ({ team }) => createMatchRoster({ team, random() {
+    calls.push(new Error("preview RNG").stack);
+    return 1 / 12;
+  } });
+  Object.assign(ui, {
+    newMatch, catalogueTeam: () => null, manualTeamPalette: () => ["#112233"],
+    teamPalettes: [[], []], createEventState: () => ({}),
+    createExtraordinaryEventState: () => ({}), showMessage() {}, render() {},
+  });
+  app.byId("hands").value = "10";
+  app.byId("random-hands").checked = false;
+  app.byId("die").classList.remove = () => {};
+  runInContext(appSource.slice(appSource.indexOf("function start(activate = true)"),
+    appSource.indexOf("async function animateRoll(")), ui);
+  const writes = app.storage.writes.length;
+  assert.equal(ui.start(false), true);
+  // Two Fisher-Yates shuffles of 99 shirt numbers: 98 calls per roster.
+  assert.equal(calls.length, 2 * (99 - 1));
+  for (const stack of calls) {
+    assert.match(stack, /at pickIndex \(.*match-roster\.mjs:/);
+    assert.match(stack, /at createRoster \(.*match-roster\.mjs:/);
+    assert.match(stack, /at createMatchRoster \(.*catalogue-roster\.mjs:/);
+    assert.match(stack, /at (?:Object\.)?start /);
+  }
+  assert.equal(ui.matchStarted, false);
+  assert.equal(ui.rollEvents.length, 0);
+  assert.equal(ui.matchEvents.length, 0);
+  assert.equal(app.storage.writes.length, writes);
+  ui.globalSaveRuntime.active = false;
+  assert.equal(ui.start(false), false);
+  assert.equal(ui.start(true), false);
+  assert.equal(calls.length, 2 * (99 - 1));
+});
 
 test("SP-01C app shows committed sequence, turns and localized accessible green-die controls", async () => {
   const app = appAdapter();
@@ -786,7 +843,7 @@ test("SP-01C app retains failed candidates and retry never rerolls or publishes 
     assert.equal(byId("cup-shootout-kick").disabled, true);
     assert.equal(byId("cup-storage-retry").disabled, true);
     const retained = ui.cupCoordinator;
-    ui.refreshOwnedCup();
+    await ui.refreshOwnedCup();
     assert.equal(ui.cupCoordinator, retained);
     await ui.runCupShootoutAction("kick", command);
     await ui.runCupShootoutAction("start", { cupId: ui.cupState.cupId, round: 1, pair: 1 });
@@ -871,7 +928,7 @@ test("SP-01C app fails closed without locks and preserves malformed/unknown Cup 
   }
 });
 
-test("SP-01C manual numeric validation accepts decimal totals and rejects invalid input", () => {
+test("SP-01C manual numeric validation accepts decimal totals and rejects invalid input", async () => {
   for (const [home, away, valid] of [
     ["4", "3", true], ["0", "1", true], [" 12 ", "11", true],
     ["9007199254740991", "0", true], ["-1", "0", false], ["2.5", "1", false],
@@ -884,7 +941,7 @@ test("SP-01C manual numeric validation accepts decimal totals and rejects invali
     const app = appAdapter({ cup, matches, storage });
     app.byId("cup-penalties-home").value = home;
     app.byId("cup-penalties-away").value = away;
-    app.context.confirmCupShootout();
+    await app.context.confirmCupShootout();
     assert.equal(Boolean(app.context.cupState.shootouts), valid, `${home}/${away}`);
     if (valid) {
       assert.deepEqual(app.context.cupState.shootouts["r1-p1"], { home: Number(home), away: Number(away) });
@@ -894,7 +951,7 @@ test("SP-01C manual numeric validation accepts decimal totals and rejects invali
   }
 });
 
-test("SP-01C manual handler and recovery writes cannot bypass ownership", () => {
+test("SP-01C manual handler and recovery writes cannot bypass ownership", async () => {
   const { cup, matches } = shootoutFixture();
   const storage = shootoutStorage();
   saveVerifiedCup(storage, cup, matches);
@@ -902,33 +959,101 @@ test("SP-01C manual handler and recovery writes cannot bypass ownership", () => 
   app.byId("cup-penalties-home").value = "4";
   app.byId("cup-penalties-away").value = "3";
   const before = storage.getItem(CUP_STORAGE_KEY);
-  app.context.confirmCupShootout();
+  await app.context.confirmCupShootout();
   assert.equal(app.context.cupShootoutError, "CUP_SHOOTOUT_OTHER_TAB");
-  assert.throws(() => app.context.reconcileCupRecovery(), { code: "CUP_SHOOTOUT_OTHER_TAB" });
+  await assert.rejects(app.context.reconcileCupRecovery(), { code: "CUP_SHOOTOUT_OTHER_TAB" });
   assert.equal(storage.getItem(CUP_STORAGE_KEY), before);
 });
 
-test("SP-01C global import checks storage again after asynchronous file reading", async () => {
+test("SP-02 global import rechecks Cup activity after asynchronous file reading", async () => {
   const { cup, matches } = shootoutFixture();
   const storage = shootoutStorage();
   const app = appAdapter({ cup, matches, storage });
   const ui = app.context;
   ui.cupState = null;
   ui.isRolling = false;
-  ui.validateGlobalSave = text => text;
-  ui.restoreGlobalRuntime = () => assert.fail("must not restore over a Cup");
   runInContext(appSource.slice(appSource.indexOf("async function importGlobalSave(file)"),
     appSource.indexOf("function initializeGlobalSaveUi()")), ui);
   await assert.rejects(ui.importGlobalSave({ async text() {
     saveVerifiedCup(storage, cup, matches);
+    ui.cupShootoutBusy = true;
     return "{}";
-  } }), { code: "CUP_GLOBAL_IMPORT_BLOCKED" });
+  } }), /Operazione in corso/);
   const bytes = storage.getItem(CUP_STORAGE_KEY);
   await assert.rejects(ui.importGlobalSave({ text: () => assert.fail("must block before reading") }),
-    { code: "CUP_GLOBAL_IMPORT_BLOCKED" });
+    /Attendi la conclusione/);
   assert.equal(storage.getItem(CUP_STORAGE_KEY), bytes);
   storage.failRead = true;
   assert.equal(ui.cupGlobalImportBlocked(), true);
+});
+
+test("replacement import waits for the former ownership lifetime before acquiring the imported Cup", async () => {
+  for (const foreignOwner of [false, true]) {
+    const fixture = openShootout();
+    const app = appAdapter({ ...fixture, owned: false });
+    const ui = app.context;
+    const replacement = structuredClone(fixture.cup);
+    replacement.cupId = "imported-cup";
+    for (const session of Object.values(replacement.shootoutSessions)) {
+      session.shootoutId = JSON.stringify([replacement.cupId, `r${session.round}-p${session.pair}`]);
+    }
+    // Keep token cleanup pending after the editor releases its held promise.
+    // The browser's lock request settles only after this callback exits.
+    let finishRelease;
+    const releasing = new Promise(resolve => { finishRelease = resolve; });
+    ui.globalSaveCoordinator.withCupOwnership = async (lock, callback) => {
+      try { return await callback({}); }
+      finally { if (lock.name.endsWith(fixture.cup.cupId)) await releasing; }
+    };
+    ui.requestCupOwnership();
+    await flushApp();
+    assert.equal(ui.ownsCupLock(), true);
+    const oldRequest = ui.cupLockRequest;
+    const oldLifetime = ui.cupLockSettled;
+    let releaseForeign;
+    const foreign = foreignOwner ? app.locks.request(`dado-goal.cup:${replacement.cupId}`,
+      { mode: "exclusive", ifAvailable: true }, () => new Promise(resolve => { releaseForeign = resolve; })) : null;
+    ui.isRolling = false;
+    ui.window.crypto = { randomUUID: () => "replacement-import" };
+    ui.executePortableGlobalSaveImport = async () => {
+      saveVerifiedCup(app.storage, replacement, app.matches);
+      return { prepared: { cup: replacement } };
+    };
+    let hydrated = false;
+    ui.hydrateGlobalRuntime = () => { hydrated = true; };
+    ui.markGlobalSaveClean = () => {};
+    ui.CommittedImportNeedsReload = class extends Error {};
+    runInContext(appSource.slice(appSource.indexOf("async function importGlobalSave(file)"),
+      appSource.indexOf("function initializeGlobalSaveUi()")), ui);
+    const importing = ui.importGlobalSave({ text: async () => "{}" });
+    await flushApp();
+    assert.equal(ui.ownsCupLock(), false);
+    assert.equal(ui.cupLockRequest, oldRequest);
+    assert.equal(hydrated, false, "hydration must wait for the prior ownership callback to exit");
+    assert.equal(app.byId("cup-shootout-kick").disabled, true);
+    finishRelease();
+    await oldLifetime;
+    await importing;
+    await flushApp();
+    assert.equal(hydrated, true);
+    assert.equal(ui.cupState.cupId, replacement.cupId);
+    assert.equal(ui.ownsCupLock(), !foreignOwner);
+    assert.equal(app.byId("cup-shootout-kick").disabled, foreignOwner);
+    assert.equal(app.byId("game-save-status").textContent, "Salvataggio caricato.");
+    assert.equal(app.draws(), 0);
+    assert.deepEqual(loadVerifiedCup(app.storage, app.matches), replacement);
+    if (foreignOwner) {
+      assert.match(app.byId("cup-storage-status").textContent, /sola lettura/);
+      releaseForeign();
+      await foreign;
+      ui.requestCupOwnership();
+      await flushApp();
+      assert.equal(ui.ownsCupLock(), true);
+      assert.equal(app.byId("cup-shootout-kick").disabled, false);
+    }
+    ui.releaseCupOwnership();
+    await ui.cupLockSettled;
+  }
 });
 
 test("SP-01C read failure disables attempts until refresh, and postcommit render failure recovers", async () => {
@@ -941,7 +1066,7 @@ test("SP-01C read failure disables attempts until refresh, and postcommit render
   assert.equal(byId("cup-shootout-kick").disabled, true);
   assert.equal(byId("cup-storage-retry").hidden, false);
   storage.failRead = false;
-  ui.refreshOwnedCup();
+  await ui.refreshOwnedCup();
   ui.renderTournament();
   assert.equal(byId("cup-shootout-kick").disabled, false);
   const render = ui.renderTournament;
@@ -980,7 +1105,7 @@ test("SP-01C session start retries without drawing and locks manual entry", asyn
   assert.equal(app.byId("cup-shootout-manual").hidden, true);
   app.byId("cup-penalties-home").value = "4";
   app.byId("cup-penalties-away").value = "3";
-  ui.confirmCupShootout();
+  await ui.confirmCupShootout();
   assert.equal(ui.cupShootoutError, "CUP_SHOOTOUT_MANUAL_LOCKED");
   assert.equal(ui.cupState.shootouts, undefined);
 });
@@ -992,7 +1117,7 @@ test("SP-01C bracket keeps first-leg penalty orientation and labels legacy manua
   saveVerifiedCup(storage, fixture.cup, fixture.matches);
   const app = appAdapter({ ...fixture, storage });
   runInContext(appSource.slice(appSource.indexOf("function renderCupBracket()"),
-    appSource.indexOf("function confirmCupShootout()")), app.context);
+    appSource.indexOf("async function confirmCupShootout()")), app.context);
   app.locale("en");
   app.context.renderCupBracket();
   const ties = app.byId("tournament-results").children.slice(0, 2);
@@ -1026,5 +1151,92 @@ test("SP-01C lock callback failure clears ownership before another editor can ac
   await flushApp();
   assert.equal(second.context.ownsCupLock(), true);
   second.context.releaseCupOwnership();
+  await flushApp();
+});
+
+test("pagehide invalidates a Cup ownership request before its delayed callback can acquire", async () => {
+  const callbacks = [];
+  const locks = { request(name, options, callback) {
+    return new Promise((resolve, reject) => callbacks.push(() =>
+      Promise.resolve(callback({ name, mode: "exclusive" })).then(resolve, reject)));
+  } };
+  const app = appAdapter({ ...openShootout(), locks, owned: false });
+  const ui = app.context;
+  let pagehide;
+  ui.window.addEventListener = (name, callback) => { if (name === "pagehide") pagehide = callback; };
+  ui.globalSaveRuntime.suspend = () => { ui.globalSaveRuntime.active = false; };
+  ui.autoDelay = { cancel() {} };
+  runInContext(appSource.slice(appSource.indexOf('window.addEventListener("pagehide"'),
+    appSource.indexOf('window.addEventListener("pageshow"')), ui);
+  ui.requestCupOwnership();
+  assert.ok(ui.cupLockRequest);
+  pagehide();
+  assert.equal(ui.cupLockRequest, null);
+  await callbacks.shift()();
+  await ui.cupLockSettled;
+  assert.equal(ui.ownsCupLock(), false);
+  assert.equal(app.draws(), 0);
+  // A later validated lifetime may request ownership normally.
+  ui.globalSaveRuntime.active = true;
+  ui.requestCupOwnership();
+  void callbacks.shift()();
+  await flushApp();
+  assert.equal(ui.ownsCupLock(), true);
+  ui.releaseCupOwnership();
+  await ui.cupLockSettled;
+});
+
+test("a failed shot can reacquire ownership after another editor leaves without losing its candidate", async () => {
+  const fixture = openShootout();
+  const locks = fakeWebLocks();
+  const first = appAdapter({ ...fixture, locks, owned: false });
+  const second = appAdapter({ ...fixture, locks, owned: false });
+  const ui = first.context;
+  let reacquire;
+  first.byId("cup-storage-retry").addEventListener = (name, callback) => { reacquire = callback; };
+  // Execute the actual ownership-retry listener, rather than a copy of its logic.
+  runInContext(appSource.slice(appSource.indexOf('byId("cup-storage-retry").addEventListener'),
+    appSource.indexOf('byId("cup-shootout-start").addEventListener')), ui);
+  ui.requestCupOwnership();
+  await flushApp();
+  assert.equal(ui.ownsCupLock(), true);
+  fixture.storage.failWrite = true;
+  await ui.runCupShootoutAction("kick", shotCommand(ui.cupState));
+  assert.equal(first.draws(), 1);
+  assert.equal(ui.cupShootoutPendingSave, true);
+  const retained = ui.cupCoordinator;
+  const before = fixture.storage.getItem(CUP_STORAGE_KEY);
+  ui.releaseCupOwnership();
+  await flushApp();
+  second.context.requestCupOwnership();
+  await flushApp();
+  assert.equal(second.context.ownsCupLock(), true);
+  ui.renderTournament();
+  assert.equal(first.byId("cup-storage-retry").disabled, false);
+  assert.equal(first.byId("cup-shootout-retry").disabled, true);
+  await reacquire();
+  await flushApp();
+  assert.equal(ui.ownsCupLock(), false);
+  assert.equal(ui.cupCoordinator, retained);
+  assert.equal(fixture.storage.getItem(CUP_STORAGE_KEY), before);
+  second.context.releaseCupOwnership();
+  await flushApp();
+  await reacquire();
+  await flushApp();
+  assert.equal(ui.ownsCupLock(), true);
+  assert.equal(ui.cupCoordinator, retained);
+  assert.equal(ui.cupShootoutPendingSave, true);
+  assert.equal(first.byId("cup-shootout-retry").disabled, false);
+  assert.equal(first.byId("cup-storage-retry").disabled, true);
+  assert.equal(first.draws(), 1);
+  assert.equal(second.draws(), 0);
+  assert.equal(fixture.storage.getItem(CUP_STORAGE_KEY), before);
+  fixture.storage.failWrite = false;
+  await ui.runCupShootoutAction("retry");
+  assert.equal(first.draws(), 1);
+  assert.equal(ui.cupShootoutPendingSave, false);
+  assert.equal(ui.cupState.shootoutSessions["r1-p1"].attempts.length, 1);
+  assert.deepEqual(loadVerifiedCup(fixture.storage, fixture.matches), ui.cupState);
+  ui.releaseCupOwnership();
   await flushApp();
 });
