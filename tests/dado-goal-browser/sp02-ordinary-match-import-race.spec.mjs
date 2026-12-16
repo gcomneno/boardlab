@@ -27,17 +27,21 @@ async function startMatch(page) {
   await expect(page.locator("#roll")).toBeEnabled();
 }
 
-async function finishMatch(page) {
+async function finishMatch(page, { stageWrite = false } = {}) {
   const button = page.locator("#roll");
   const phase = page.locator("#phase");
   async function status() {
+    if (stageWrite && await page.evaluate(() =>
+      typeof window.sp02ReleaseMatchWrite === "function"
+    )) return "staged";
     if (await button.isEnabled()) return "ready";
     return (await phase.textContent())?.trim() ===
       (await button.textContent())?.trim() ? "finished" : "rolling";
   }
   for (let action = 0; action < 400; action += 1) {
-    await expect.poll(status, { timeout: 15_000 }).toMatch(/^(ready|finished)$/);
-    if (await status() === "finished") return;
+    await expect.poll(status, { timeout: 15_000 })
+      .toMatch(stageWrite ? /^(ready|staged)$/ : /^(ready|finished)$/);
+    if (await status() === (stageWrite ? "staged" : "finished")) return;
     await button.click();
   }
   throw new Error("Ordinary match did not finish within 400 dice actions");
@@ -81,7 +85,6 @@ test("SP-02 staged ordinary match cannot overwrite imported canonical history", 
   expect(before[JOURNAL]).toBeNull();
 
   const stale = await context.newPage();
-  let finish;
   try {
     // Drop the storage notification: the stale writer must not depend on it.
     await stale.addInitScript(() => {
@@ -111,12 +114,10 @@ test("SP-02 staged ordinary match cannot overwrite imported canonical history", 
       };
     });
 
-    // The final roll waits on the queued persistence attempt. Play the match
-    // concurrently and release this explicit step only after the import commits.
-    finish = finishMatch(stale).then(() => null, error => error);
-    await expect.poll(() => stale.evaluate(() =>
-      typeof window.sp02ReleaseMatchWrite
-    ), { timeout: 45_000 }).toBe("function");
+    // Stop at the queued write. After import, this runtime must become blocked;
+    // its frozen roll UI is no longer a match-completion signal.
+    await finishMatch(stale, { stageWrite: true });
+    await expect(stale.locator("html")).toHaveAttribute("data-save-runtime", "active");
     expect(await snapshot(page)).toEqual(before);
 
     await page.locator("#game-import-file").setInputFiles({
@@ -133,12 +134,16 @@ test("SP-02 staged ordinary match cannot overwrite imported canonical history", 
     expect(committed[MULTIPLAYER]).toBe(SENTINEL);
 
     await stale.evaluate(() => window.sp02ReleaseMatchWrite());
-    const failure = await finish;
-    if (failure) throw failure;
-    expect(await stale.evaluate(() => window.sp02MatchWriteSettled)).toBe(true);
+    await expect.poll(() => stale.evaluate(() => window.sp02MatchWriteSettled)).toBe(true);
+    await expect(stale.locator("html")).toHaveAttribute("data-save-runtime", "blocked");
+    await expect(stale.locator("#roll")).toBeDisabled();
+    await expect(stale.locator("#game-export")).toBeDisabled();
+    await expect(stale.locator("#global-save-reload")).toBeVisible();
+    await expect(stale.locator("#global-save-reload")).toBeEnabled();
     expect(await snapshot(stale)).toEqual(committed);
 
     await stale.reload();
+    await expect(stale.locator("html")).toHaveAttribute("data-save-runtime", "active");
     await expect(stale.locator("#game-export")).toBeEnabled();
     expect(await snapshot(stale)).toEqual(committed);
   } finally {

@@ -67,6 +67,7 @@
         "docs/games/dado-goal/multiplayer-persistence.md",
         "docs/games/dado-goal/multiplayer-protocol.md",
         "docs/games/dado-goal/remote-gateway-contract.md",
+        "docs/games/dado-goal/sp02-bfcache-qualification.md",
         "docs/games/dado-goal/wire-schema.md",
         "docs/research/csp-pz-001f-findings.md",
         "examples/README.md",

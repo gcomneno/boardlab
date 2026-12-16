@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
+import { createContext, runInContext } from "node:vm";
 import { createGlobalSaveRuntime } from "./global-save-runtime.mjs";
 import { createGlobalSaveCoordinator, SINGLE_PLAYER_PERSISTENCE_LOCK } from "./global-save-coordinator.mjs";
 import { GLOBAL_SAVE_TRANSACTION_KEY as JOURNAL,
   GLOBAL_SAVE_GENERATION_KEY as GENERATION } from "./global-save-transaction.mjs";
-import { createManagementDocument, MANAGEMENT_STORAGE_KEY as MANAGEMENT } from "./team-management-store.mjs";
+import { createManagementDocument, loadManagement, saveManagement,
+  MANAGEMENT_STORAGE_KEY as MANAGEMENT } from "./team-management-store.mjs";
+import { newMatch, applyRoll } from "./engine.mjs";
+import { matchClock } from "./match-clock.mjs";
+import { createRollEvent } from "./roll-event.mjs";
 import { createCupDocument, createCupShootoutCoordinator, CUP_STORAGE_KEY as CUP } from "./cup-store.mjs";
 import { completeCupFixture } from "./cup.mjs";
 import { createMatchRecord } from "./team-history.mjs";
@@ -73,6 +79,89 @@ test("generation is checked again at the actual write slot before the command dr
   await assert.rejects(h.api.write(expected, () => assert.fail("obsolete command invoked")), { code: "STALE_GENERATION" });
   assert.equal(h.runtime.active, false);
   assert.deepEqual(h.writes, []);
+});
+
+test("the actual ordinary final roll clears rolling after import blocks its staged history write", async () => {
+  const h = setup();
+  const staged = deferred();
+  const release = deferred();
+  const request = h.locks.request.bind(h.locks);
+  let stageWrite = true;
+  let writeSignal;
+  h.locks.request = (name, options, callback) => {
+    if (stageWrite && name === SINGLE_PLAYER_PERSISTENCE_LOCK && options.mode === "exclusive") {
+      stageWrite = false;
+      writeSignal = options.signal;
+      staged.resolve();
+      return release.promise.then(() => request(name, options, callback));
+    }
+    return request(name, options, callback);
+  };
+  const teams = ["Home", "Away"].map(name => ({
+    provider: "test", providerTeamId: name.toLowerCase(), name, players: [],
+  }));
+  let draws = 0;
+  const ui = createContext({
+    structuredClone, createMatchRecord, createManagementDocument, loadManagement, saveManagement,
+    applyRoll, matchClock, createRollEvent,
+    globalSaveRuntime: h.runtime, globalSaveCoordinator: h.api,
+    window: { localStorage: h.storage }, crypto: { randomUUID: () => "stale-match" },
+    state: { ...newMatch(1), hands: [1, 0], player: 1 },
+    matchStarted: true, isRolling: false, matchRecorded: false,
+    cupState: null, tournamentState: null, managerState: null, activeTournamentFixtureId: null,
+    managementState: createManagementDocument(), selectedMatchTeams: teams,
+    names: teams.map(team => team.name), rosters: [[], []], refereeStates: [{}, {}],
+    extraordinaryState: {}, rollEvents: [], matchEvents: [], commentaryEnabled: false,
+    autoRunning: false, autoConfig: null,
+    rollFace() { draws += 1; return "Passaggio intercettato!"; },
+    animateRoll: async () => {}, evaluateHandEvent: () => null,
+    evaluateExtraordinaryEvent: () => null, managerTournamentTeamId: () => null,
+    cupOwnershipOptions: () => ({}), matchStatistics: () => ({}),
+    render() {}, renderTournament() {}, renderManagerDashboard() {},
+    showMessage() {}, markGlobalSaveDirty() {},
+  });
+  // Execute the production roll and ordinary-history adapter, with real engine,
+  // persistence stores, runtime and coordinators. The face is deterministic;
+  // presentation and auxiliary event/statistics generation are stubbed.
+  const source = readFileSync(new URL("./app.mjs", import.meta.url), "utf8");
+  runInContext(source.slice(source.indexOf("async function recordCompletedMatch()"),
+    source.indexOf("function managerPlayerPosition(")) +
+    source.slice(source.indexOf("async function roll()"), source.indexOf("async function runAuto()")), ui);
+  const rolling = ui.roll();
+  try {
+    await staged.promise;
+    assert.equal(ui.state.phase, "finished");
+    assert.equal(ui.isRolling, true, "final roll is awaiting its persistence attempt");
+    assert.equal(ui.matchRecorded, true);
+    assert.equal(h.storage.getItem(MANAGEMENT), null);
+    const importer = createGlobalSaveRuntime(h.other, { generation: 0 });
+    const expected = await importer.coordinator.read();
+    const imported = createMatchRecord({ matchId: "imported-match", playedAt: "original",
+      home: teams[0], away: teams[1], homeGoals: 2, awayGoals: 1 });
+    const management = JSON.stringify(createManagementDocument({ matches: [imported] }));
+    await importer.coordinator.transact(expected, plan(expected, { [MANAGEMENT]: management }));
+    assert.equal(importer.active, true);
+    assert.equal(importer.generation, 1);
+    const committed = [...h.data];
+    h.writes.length = 0;
+    release.resolve();
+    await rolling;
+    assert.equal(h.runtime.active, false);
+    assert.deepEqual(h.states, ["blocked"]);
+    assert.equal(writeSignal.aborted, true);
+    assert.equal(writeSignal.reason.code, "STALE_GENERATION");
+    assert.equal(ui.isRolling, false, "cancellation does not strand internal rolling state");
+    assert.equal(ui.state.phase, "finished");
+    assert.equal(await ui.roll(), false);
+    assert.equal(draws, 1, "blocked runtime cannot draw again");
+    assert.deepEqual(h.writes, []);
+    assert.deepEqual([...h.data], committed);
+    assert.equal(h.storage.getItem(MANAGEMENT), management);
+    assert.equal(h.storage.getItem(JOURNAL), null);
+  } finally {
+    release.resolve();
+    await rolling;
+  }
 });
 
 test("suspending the document cancels a queued write and retains the old epoch", async () => {
