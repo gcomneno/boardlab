@@ -38,6 +38,14 @@ const linesIt = {
     "Calcio di rigore! Momento delicatissimo!",
     "L'arbitro indica il dischetto! Sale la tensione!",
   ],
+  "PARATO/RESPINTO": [
+    "PARATO! Il portiere respinge il calcio di rigore!",
+    "RESPINTO! Il portiere neutralizza il rigore!",
+  ],
+  "FUORI": [
+    "FUORI! Il calcio di rigore termina a lato!",
+    "Rigore sbagliato! Il pallone finisce fuori!",
+  ],
   "FUORI!": [
     "Fuori! Il pallone termina lontano dalla porta!",
   ],
@@ -98,6 +106,14 @@ const linesEn = {
     "Penalty kick! What a tense moment!",
     "The referee points to the spot! The tension rises!",
   ],
+  "PARATO/RESPINTO": [
+    "SAVED! The goalkeeper keeps the penalty out!",
+    "DENIED! The goalkeeper stops the penalty!",
+  ],
+  "FUORI": [
+    "WIDE! The penalty misses the target!",
+    "Penalty missed! The ball goes wide!",
+  ],
   "FUORI!": [
     "Wide! The ball misses the target!",
   ],
@@ -124,6 +140,19 @@ const linesEn = {
   ],
 };
 
+export function describeFace(face, index = 0, locale = "it") {
+  if (typeof face !== "string" ||
+      !Number.isSafeInteger(index) || index < 0) {
+    throw new RangeError("Invalid commentary face");
+  }
+
+  const table = locale === "en" ? linesEn : linesIt;
+  const choices = table[face];
+  if (!choices) throw new RangeError("Unknown commentary event");
+
+  return choices[index % choices.length];
+}
+
 export function describeRoll(event, before, after, teamNames = ["Squadra 1", "Squadra 2"], index = 0, locale = "it") {
   if (!event || !before || !after ||
       ![0, 1].includes(event.seat) ||
@@ -134,23 +163,8 @@ export function describeRoll(event, before, after, teamNames = ["Squadra 1", "Sq
     throw new RangeError("Invalid commentary input");
   }
 
-  const choices = (locale === "it" ? linesIt : linesEn)[event.face];
-  if (!choices) throw new RangeError("Unknown commentary event");
-
   const name = teamNames[event.seat];
-  const phrase = choices[index % choices.length];
-
-  if (after.phase === "finished") {
-    const [a, b] = after.goals;
-    const ending = locale === "it"
-      ? (a === b
-        ? `Triplice fischio! Pareggio ${a} a ${b}!`
-        : `Triplice fischio! Vince ${teamNames[a > b ? 0 : 1]}! ${a} a ${b}!`)
-      : (a === b
-        ? `Final whistle! A ${a}-${b} draw!`
-        : `Final whistle! ${teamNames[a > b ? 0 : 1]} win! ${a}-${b}!`);
-    return `${phrase} ${ending}`;
-  }
+  const phrase = describeFace(event.face, index, locale);
 
   if (event.face === "GOAL!" && after.goals[event.seat] > before.goals[event.seat]) {
     return locale === "it" ? `${phrase} Segna ${name}!` : `${phrase} ${name} scores!`;
@@ -159,10 +173,70 @@ export function describeRoll(event, before, after, teamNames = ["Squadra 1", "Sq
   return `${name}: ${phrase}`;
 }
 
+export function describeFinalWhistle(
+  state,
+  teamNames = ["Squadra 1", "Squadra 2"],
+  locale = "it"
+) {
+  if (!state || state.phase !== "finished" ||
+      !Array.isArray(state.goals) || state.goals.length !== 2 ||
+      !state.goals.every(Number.isSafeInteger) ||
+      !Array.isArray(teamNames) || teamNames.length !== 2 ||
+      !teamNames.every(name => typeof name === "string")) {
+    throw new RangeError("Invalid final whistle input");
+  }
+
+  const [a, b] = state.goals;
+
+  if (locale === "en") {
+    return a === b
+      ? `Final whistle! A ${a}-${b} draw!`
+      : `Final whistle! ${teamNames[a > b ? 0 : 1]} win! ${a}-${b}!`;
+  }
+
+  return a === b
+    ? `Triplice fischio! Pareggio ${a} a ${b}!`
+    : `Triplice fischio! Vince ${teamNames[a > b ? 0 : 1]}! ${a} a ${b}!`;
+}
+
 /**
  * Describe a referee event without modifying the original roll commentary.
  * All text is derived from event data, so changing locale is reversible.
  */
+const EVENT_REASONS = Object.freeze({
+  it: Object.freeze({
+    "reckless-challenge": "intervento imprudente",
+    "persistent-fouling": "falli reiterati",
+    dissent: "proteste",
+    "time-wasting": "perdita di tempo",
+    "unsporting-behaviour": "comportamento antisportivo",
+    "serious-foul-play": "grave fallo di gioco",
+    "violent-conduct": "condotta violenta",
+    "denying-goal-opportunity": "chiara occasione da gol negata",
+    injury: "infortunio",
+  }),
+  en: Object.freeze({
+    "reckless-challenge": "reckless challenge",
+    "persistent-fouling": "persistent fouling",
+    dissent: "dissent",
+    "time-wasting": "time wasting",
+    "unsporting-behaviour": "unsporting behaviour",
+    "serious-foul-play": "serious foul play",
+    "violent-conduct": "violent conduct",
+    "denying-goal-opportunity": "denying a clear goal opportunity",
+    injury: "injury",
+  }),
+});
+
+export function describeEventReason(reason, locale = "it") {
+  if (reason === "tactical" || reason === undefined || reason === null) {
+    return "";
+  }
+
+  const table = EVENT_REASONS[locale] ?? EVENT_REASONS.it;
+  return table[reason] ?? "";
+}
+
 export function describeMatchEvent(event, teamNames, locale = "it") {
   if (!event || !["yellow", "red", "substitution"].includes(event.type) ||
       ![0, 1].includes(event.team) ||
@@ -180,22 +254,30 @@ export function describeMatchEvent(event, teamNames, locale = "it") {
     if (!Number.isInteger(event.out) || !Number.isInteger(event.in)) {
       throw new RangeError("Invalid substitution numbers");
     }
+    const reason = describeEventReason(event.reason, locale);
+    const suffix = reason
+      ? (locale === "it" ? ` (${reason})` : ` (${reason})`)
+      : "";
+
     return locale === "it"
-      ? `${minute}′ Cambio per ${name}! Esce il numero ${event.out}, entra il numero ${event.in}.`
-      : `${minute}′ Substitution for ${name}! Number ${event.out} off, number ${event.in} on.`;
+      ? `${minute}′ Cambio per ${name}${suffix}! Esce il numero ${event.out}, entra il numero ${event.in}.`
+      : `${minute}′ Substitution for ${name}${suffix}! Number ${event.out} off, number ${event.in} on.`;
   }
 
   if (!Number.isInteger(event.number)) {
     throw new RangeError("Invalid shirt number");
   }
 
+  const reason = describeEventReason(event.reason, locale);
+  const suffix = reason ? ` (${reason})` : "";
+
   if (event.type === "yellow") {
     return locale === "it"
-      ? `${minute}′ Cartellino giallo! Ammonito il numero ${event.number} di ${name}.`
-      : `${minute}′ Yellow card! Number ${event.number} of ${name} is booked.`;
+      ? `${minute}′ Cartellino giallo${suffix}! Ammonito il numero ${event.number} di ${name}.`
+      : `${minute}′ Yellow card${suffix}! Number ${event.number} of ${name} is booked.`;
   }
 
   return locale === "it"
-    ? `${minute}′ Cartellino rosso! Espulso il numero ${event.number} di ${name}!`
-    : `${minute}′ Red card! Number ${event.number} of ${name} is sent off!`;
+    ? `${minute}′ Cartellino rosso${suffix}! Espulso il numero ${event.number} di ${name}!`
+    : `${minute}′ Red card${suffix}! Number ${event.number} of ${name} is sent off!`;
 }

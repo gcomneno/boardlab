@@ -20,6 +20,50 @@ h1 { font-size: clamp(2.3rem, 8vw, 4rem); margin: 8px 0; }
 }
 .settings { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
 .settings label { display: grid; gap: 7px; flex: 1 1 130px; }
+
+.match-setup-row {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.roll-settings {
+  display: grid;
+  grid-template-columns: 80px auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.match-setup-row > label[for="language"] > select,
+.roll-settings > label[for="hands"] > input {
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+
+.settings .random-hands-setting {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 44px;
+  align-self: end;
+  padding-bottom: 0;
+  white-space: nowrap;
+}
+
+.settings .random-hands-setting input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  align-self: flex-end;
+  accent-color: #f3c94c;
+}
 input,
 .settings select {
   width: 100%;
@@ -45,7 +89,12 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 .team {
   flex: 1;
   min-width: 0;
-  border-top: 6px solid var(--team-color);
+  border-top: 6px solid transparent;
+  border-image: linear-gradient(
+    90deg,
+    var(--team-color) 0 50%,
+    var(--team-color-secondary, var(--team-color)) 50% 100%
+  ) 1;
   padding: 12px 6px;
   text-align: center;
   opacity: .65;
@@ -67,31 +116,76 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 }
 .turn { font-size: 1.4rem; font-weight: bold; }
 .die {
-  font-size: 4rem;
-  min-height: 176px;
+  --die-size: min(176px, 44vw);
+  --die-half: calc(var(--die-size) / 2);
+  min-height: 210px;
   display: grid;
   place-items: center;
+  perspective: 720px;
 }
-.die svg {
+
+.die-cube {
+  position: relative;
+  width: var(--die-size);
+  height: var(--die-size);
+  transform-style: preserve-3d;
+  transform: rotateX(-8deg) rotateY(0deg);
+  transition: transform .24s cubic-bezier(.2, .75, .25, 1);
+  will-change: transform;
+}
+
+.die-face {
+  position: absolute;
+  inset: 0;
+  width: var(--die-size);
+  height: var(--die-size);
+  backface-visibility: hidden;
+}
+
+.die-face svg {
   display: block;
-  width: min(220px, 55vw);
-  height: auto;
-  filter: drop-shadow(5px 9px 5px #0005);
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(2px 4px 3px #0005);
 }
-.die.rolling {
-  animation: die-roll 0.14s linear infinite;
+
+.die-cube.rolling {
+  animation: die-roll-3d .7s cubic-bezier(.2, .65, .3, 1);
 }
-@keyframes die-roll {
-  0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
-  50% { transform: scale(1.08) rotate(3deg); filter: brightness(1.08); }
-  100% { transform: scale(1) rotate(-3deg); filter: brightness(1); }
+
+@keyframes die-roll-3d {
+  0% {
+    transform: translate3d(-28px, -4px, 0)
+      rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+  }
+  24% {
+    transform: translate3d(24px, -30px, 18px)
+      rotateX(205deg) rotateY(155deg) rotateZ(28deg);
+  }
+  52% {
+    transform: translate3d(-14px, -10px, 5px)
+      rotateX(430deg) rotateY(370deg) rotateZ(-18deg);
+  }
+  78% {
+    transform: translate3d(8px, -4px, 0)
+      rotateX(635deg) rotateY(590deg) rotateZ(9deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0)
+      rotateX(720deg) rotateY(720deg) rotateZ(0deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .die.rolling {
+  .die-cube {
+    transition: none;
+  }
+
+  .die-cube.rolling {
     animation: none;
   }
 }
+
 .dice-guide {
   display: flex;
   flex-wrap: wrap;
@@ -183,8 +277,10 @@ footer { text-align: center; color: #b2cdb7; margin-top: 28px; font-size: .85rem
     padding: 27px 12px 28px;
   }
   .turn { font-size: 1.1rem; margin: 4px 0; }
-  .die { min-height: 150px; }
-  .die svg { width: 150px; }
+  .die {
+    --die-size: min(150px, 42vw);
+    min-height: 170px;
+  }
 
   .dice-guide { margin: 5px 0; gap: 5px; }
   .dice-guide li { padding: 4px 7px; font-size: .78rem; }
@@ -332,8 +428,17 @@ footer { text-align: center; color: #b2cdb7; margin-top: 28px; font-size: .85rem
 }
 #commentary-text {
   margin: 12px 0 0;
-  font-weight: 600;
+  padding: 10px 12px;
+  border-left: 3px solid #c4e1a4;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, .16);
+  color: #ffe08a;
+  font-family: "Liberation Sans Narrow", "Arial Narrow", sans-serif;
+  font-size: 1.32rem;
+  font-weight: 700;
+  letter-spacing: .018em;
   line-height: 1.5;
+  white-space: pre-line;
 }
 
 
@@ -400,12 +505,3241 @@ footer { text-align: center; color: #b2cdb7; margin-top: 28px; font-size: .85rem
   overflow-wrap: anywhere;
 }
 
-/* Dado Goal language layout fix */
-.settings > label[for="language"] {
+/* AUTO play configuration */
+.auto-config {
+  width: min(92vw, 440px);
+  max-height: 90vh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: #ffffff;
+  color: #172033;
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.32),
+    0 4px 16px rgba(0, 0, 0, 0.16);
+}
+
+.auto-config::backdrop {
+  background: rgba(10, 18, 32, 0.66);
+  backdrop-filter: blur(3px);
+}
+
+.auto-config form {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+}
+
+.auto-config h3 {
+  margin: -22px -22px 4px;
+  padding: 18px 22px;
+  background: linear-gradient(135deg, #173f7a, #1e71b8);
+  color: #ffffff;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+}
+
+.auto-config h3::before {
+  content: "▶ ";
+}
+
+.auto-config label {
+  display: grid;
+  gap: 7px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.auto-config select,
+.auto-config input[type="number"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #c7cfdb;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #172033;
+  font: inherit;
+  font-weight: 500;
+}
+
+.auto-config select:focus,
+.auto-config input[type="number"]:focus {
+  outline: 3px solid rgba(30, 113, 184, 0.22);
+  border-color: #1e71b8;
+}
+
+.auto-config .roll-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.auto-config .roll-actions button {
+  min-height: 44px;
+  border-radius: 11px;
+  font-weight: 800;
+}
+
+#auto-cancel {
+  background: #eef1f5;
+  color: #344054;
+}
+
+#auto-start {
+  background: #173f7a;
+  color: #ffffff;
+}
+
+@media (max-width: 480px) {
+  .auto-config form {
+    gap: 13px;
+    padding: 18px;
+  }
+
+  .auto-config h3 {
+    margin: -18px -18px 2px;
+    padding: 16px 18px;
+  }
+}
+
+/* Compact team setup */
+.settings > .team-config {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #426650;
+  border-radius: 12px;
+  background: #173328;
+}
+
+.settings .team-config > label {
+  display: grid;
+  gap: 5px;
+}
+
+.team-colors {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) auto 54px;
+  gap: 10px;
+  align-items: end;
+}
+
+.settings .team-color-primary {
+  display: grid;
+  gap: 4px;
+}
+
+.settings .second-color-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  white-space: nowrap;
+  font-size: .82rem;
+  cursor: pointer;
+}
+
+.settings .second-color-toggle input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  accent-color: #f3c94c;
+}
+
+.settings .secondary-color {
+  width: 54px;
+  min-height: 34px;
+}
+
+.settings .secondary-color:disabled {
+  opacity: .28;
+}
+
+@media (max-width: 699px) {
+  .settings > .team-config {
+    flex-basis: 100%;
+  }
+
+  .team-colors {
+    grid-template-columns: minmax(90px, 1fr) auto 54px;
+  }
+}
+
+/* Final compact setup controls */
+.team-colors {
+  grid-template-columns: minmax(90px, 1fr) 24px 54px;
+}
+
+.settings .second-color-toggle {
+  justify-content: center;
+  min-height: 34px;
+}
+
+.settings .secondary-color:disabled {
+  opacity: 1;
+  filter: grayscale(1);
+  background: #8b949e;
+  border-color: #6b7280;
+}
+
+.settings > .match-actions {
   flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: 1fr minmax(110px, 150px) 1fr;
+  gap: 14px;
+  align-items: end;
+}
+
+.settings .roll-count {
+  display: grid;
+  gap: 3px;
+  text-align: center;
+}
+
+.settings .roll-count input {
+  text-align: center;
+}
+
+.settings .match-actions > button,
+.settings .match-actions > .multiplayer-button {
+  width: 100%;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .settings > .match-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .settings .roll-count {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    width: 130px;
+  }
+}
+
+/* Secondary colour: make the inactive state unmistakable */
+.settings .second-color-toggle input[type="checkbox"] {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #7f8b84;
+  border-radius: 4px;
+  background: #8b949e;
+  cursor: pointer;
+}
+
+.settings .second-color-toggle input[type="checkbox"]:checked {
+  border-color: #f3c94c;
+  background: #f3c94c;
+}
+
+.settings .second-color-toggle input[type="checkbox"]:checked::after {
+  content: "✓";
+  display: block;
+  color: #17241d;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 14px;
+  text-align: center;
+}
+
+.settings .secondary-color:disabled {
+  opacity: .45;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+
+/* Secondary colour final state:
+   keep the chosen colour; grey only communicates disabled state. */
+.settings .second-color-toggle input[type="checkbox"] {
+  appearance: auto;
+  width: auto;
+  height: auto;
+  border: initial;
+  border-radius: initial;
+  background: initial;
+  cursor: pointer;
+  accent-color: #f3c94c;
+}
+
+.settings .second-color-toggle input[type="checkbox"]:checked::after {
+  content: none;
+}
+
+.settings .secondary-color:disabled {
+  opacity: .45;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+
+.settings .secondary-color:not(:disabled) {
+  opacity: 1;
+  filter: none;
+  cursor: pointer;
+}
+
+/* Primary and secondary team colours have equal visual weight. */
+.team-colors {
+  grid-template-columns: 54px 24px 54px;
+  justify-content: start;
+}
+
+.settings .team-color-primary {
+  width: 54px;
+}
+
+.settings .team-color-primary input[type="color"],
+.settings .secondary-color {
+  width: 54px;
+}
+
+/* Primary and secondary team colours have equal visual weight. */
+.team-colors {
+  grid-template-columns: 54px 24px 54px;
+  justify-content: start;
+}
+
+.settings .team-color-primary {
+  width: 54px;
+}
+
+.settings .team-color-primary input[type="color"],
+.settings .secondary-color {
+  width: 54px;
+}
+
+/* Social colours: large enough to read the actual team palette. */
+.team-colors {
+  grid-template-columns: 90px 24px 90px;
+}
+
+.settings .team-color-primary {
+  width: 90px;
+}
+
+.settings .team-color-primary input[type="color"],
+.settings .secondary-color {
+  width: 90px;
+}
+
+/* #76 social colours: readable without overflowing the team card. */
+.team-colors {
+  grid-template-columns: 90px 24px 90px;
+  justify-content: start;
+  max-width: 100%;
+}
+
+.settings .team-color-primary {
+  width: 90px;
+}
+
+.settings .team-color-primary input[type="color"],
+.settings .secondary-color {
+  box-sizing: border-box;
+  width: 90px;
+  max-width: 100%;
+}
+
+/* AUTO belongs visually to the Dado Goal pitch, not to a generic web form. */
+.auto-config {
+  border: 2px solid #426650;
+  border-radius: 14px;
+  background: #173328;
+  color: #f7f3df;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .48);
+}
+
+.auto-config::backdrop {
+  background: rgba(5, 18, 12, .76);
+  backdrop-filter: blur(3px);
+}
+
+.auto-config h3 {
+  background: #214735;
+  color: #f3c94c;
+  border-bottom: 1px solid #426650;
+  text-shadow: 0 1px 0 #000;
+}
+
+.auto-config label {
+  color: #f7f3df;
+}
+
+.auto-config select,
+.auto-config input[type="number"] {
+  border: 1px solid #5d8069;
+  background: #10281e;
+  color: #ffffff;
+}
+
+.auto-config select:focus,
+.auto-config input[type="number"]:focus {
+  outline: 3px solid rgba(243, 201, 76, .22);
+  border-color: #f3c94c;
+}
+
+#auto-cancel {
+  border: 1px solid #6d8375;
+  background: #29483a;
+  color: #f7f3df;
+}
+
+#auto-start {
+  border: 1px solid #f3c94c;
+  background: #f3c94c;
+  color: #17271f;
+}
+
+#auto-start:hover {
+  filter: brightness(1.07);
+}
+
+/* Match settings: explicit two-column structure. */
+.settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.settings > .locale-setting {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  width: 100%;
   max-width: none;
 }
 
-.settings > label[for="language"] select {
-  max-width: 14rem;
+.settings > .locale-setting select,
+.settings > .locale-setting input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+}
+
+.settings > .team-config {
+  min-width: 0;
+  width: auto;
+}
+
+.settings > .match-actions {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 699px) {
+  .settings {
+    grid-template-columns: 1fr;
+  }
+
+  .settings > .match-actions {
+    grid-column: 1;
+  }
+}
+
+/* Card rationale: subordinate line beneath the event description. */
+.event-reason {
+  display: block;
+  grid-column: 2;
+  font-size: .85em;
+  opacity: .82;
+}\n
+/* #76 team palette: wider primary and secondary colour controls. */
+.team-colors {
+  grid-template-columns: 120px 24px 120px;
+  justify-content: start;
+  max-width: 100%;
+}
+
+.settings .team-color-primary {
+  width: 120px;
+}
+
+.settings .team-color-primary input[type="color"],
+.settings .secondary-color {
+  box-sizing: border-box;
+  width: 120px;
+  max-width: 100%;
+}\n
+/* #76 final palette sizing: secondary matches primary exactly. */
+.settings .team-colors {
+  grid-template-columns: 120px 24px 120px;
+  width: 264px;
+  max-width: 100%;
+}
+
+.settings .team-color-primary,
+.settings .team-color-primary input[type="color"],
+.settings input.secondary-color {
+  box-sizing: border-box;
+  width: 120px;
+  min-width: 120px;
+}
+
+/* #76 palette layout: secondary controls align to the right edge. */
+.settings .team-colors {
+  grid-template-columns: 120px 24px 120px;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 100%;
+}
+
+.settings .second-color-toggle {
+  justify-self: end;
+}
+
+.settings input.secondary-color {
+  justify-self: end;
+}
+
+/* #76 palette layout: checkbox belongs visually to secondary colour. */
+.settings .second-color-toggle {
+  position: relative;
+  left: 24px;
+  justify-self: end;
+}
+
+/* #76 final palette alignment: checkbox hugs the secondary colour. */
+.settings .team-colors {
+  grid-template-columns: 120px 1fr 120px;
+  width: 100%;
+}
+
+.settings .second-color-toggle {
+  position: relative;
+  left: auto;
+  justify-self: end;
+  margin-right: -1px;
+}
+
+.settings input.secondary-color {
+  justify-self: end;
+}
+
+/* #76 final palette alignment: checkbox hugs the secondary colour. */
+.settings .team-colors {
+  grid-template-columns: 120px 1fr 120px;
+  width: 100%;
+}
+
+.settings .second-color-toggle {
+  position: relative;
+  left: auto;
+  justify-self: end;
+  margin-right: -1px;
+}
+
+.settings input.secondary-color {
+  justify-self: end;
+}
+
+/* #76 kickoff presentation: larger ball before the first die roll. */
+.die.kickoff-ball {
+  font-size: 4rem;
+  line-height: 1;
+}
+
+
+/* #76 card rationale: always below the card notification. */
+.event-description-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.event-reason {
+  display: block;
+  grid-column: auto;
+  margin-top: 2px;
+  font-size: .85em;
+  opacity: .82;
+}
+
+
+/* Official team branding beside native selectors. */
+.team-select-with-logo {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.team-select-with-logo > select {
+  width: 100%;
+  min-width: 0;
+}
+
+.team-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  justify-self: center;
+}
+
+.team-logo[hidden] {
+  visibility: hidden;
+}
+
+/* Keep team selectors full-width before and after catalogue selection. */
+.team-select-with-logo {
+  width: 100%;
+}
+
+.team-select-with-logo > select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+
+/* Fixed match branding around the central game die. */
+.pitch-branding {
+  display: grid;
+  grid-template-columns: minmax(64px, 1fr) auto minmax(64px, 1fr);
+  width: 100%;
+  align-items: center;
+  justify-items: center;
+}
+
+.pitch-branding > .die {
+  grid-column: 2;
+}
+
+.pitch-team-logo {
+  width: clamp(52px, 8vw, 82px);
+  height: clamp(52px, 8vw, 82px);
+  object-fit: contain;
+}
+
+#pitch-logo-0 {
+  grid-column: 1;
+}
+
+#pitch-logo-1 {
+  grid-column: 3;
+}
+
+.pitch-team-logo[hidden] {
+  visibility: hidden;
+}
+
+@media (max-width: 520px) {
+  .pitch-branding {
+    grid-template-columns: minmax(42px, 1fr) auto minmax(42px, 1fr);
+  }
+
+  .pitch-team-logo {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* Stable team-selector geometry, including the initial empty state. */
+.settings .team-config > label {
+  width: 100%;
+  min-width: 0;
+}
+
+.settings .team-select-with-logo {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+}
+
+.settings .team-select-with-logo > select {
+  grid-column: 2;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  justify-self: stretch;
+}
+
+.settings .team-select-with-logo > .team-logo {
+  grid-column: 1;
+}
+
+/* Keep match crests toward the outer edges, with the die isolated centrally. */
+.pitch-branding {
+  grid-template-columns: 1fr auto 1fr;
+}
+
+#pitch-logo-0 {
+  justify-self: start;
+  margin-left: clamp(12px, 4vw, 42px);
+}
+
+#pitch-logo-1 {
+  justify-self: end;
+  margin-right: clamp(12px, 4vw, 42px);
+}
+
+/* No empty crest gutter before a real team has been selected. */
+.settings .team-select-with-logo:has(.team-logo[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.settings .team-select-with-logo:has(.team-logo[hidden]) > select {
+  grid-column: 1;
+}
+
+.settings .team-select-with-logo:not(:has(.team-logo[hidden])) {
+  grid-template-columns: 42px minmax(0, 1fr);
+}
+
+.settings .team-select-with-logo:not(:has(.team-logo[hidden])) > select {
+  grid-column: 2;
+}
+
+/* Prominent broadcast-style presentation of the latest die outcome. */
+.play .result {
+  width: min(92%, 620px);
+  box-sizing: border-box;
+  margin: 10px auto 14px;
+  padding: 10px 18px;
+  min-height: 0;
+  border: 2px solid currentColor;
+  border-radius: 12px;
+  background: rgba(5, 31, 20, .72);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, .28),
+    inset 0 0 18px rgba(255, 255, 255, .05);
+  font-size: clamp(1.55rem, 3.2vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: .025em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+
+/* DG69 multiplayer setup controls */
+.settings .multiplayer-remember {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-width: 0;
+  width: 100%;
+  padding: 8px 0;
+  text-align: left;
+  line-height: 1.35;
+}
+.settings .multiplayer-remember input {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.settings .team-select-with-logo > select {
+  appearance: auto;
+  -webkit-appearance: menulist;
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+/* Dado Goal Manager M1: persistent context around the normal match. */
+.manager-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.manager-heading,
+.manager-summary,
+.manager-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.manager-heading {
+  justify-content: space-between;
+}
+
+.manager-heading h2,
+.manager-heading p,
+.manager-roster-grid h3,
+.manager-history h3 {
+  margin: 0;
+}
+
+.manager-kicker,
+.manager-label {
+  color: #c4e1a4;
+  font-size: .78rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.manager-mode-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 800;
+}
+
+.manager-mode-toggle input {
+  width: auto;
+}
+
+.manager-empty {
+  color: #b7cbbf;
+}
+
+.manager-empty p {
+  margin: 0;
+}
+
+.manager-summary {
+  align-items: stretch;
+}
+
+.manager-summary > div {
+  flex: 1 1 160px;
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid #426650;
+  border-radius: 10px;
+  background: #173328;
+}
+
+.manager-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.manager-roster-grid > section,
+.manager-history {
+  padding: 12px;
+  border: 1px solid #426650;
+  border-radius: 12px;
+  background: #173328;
+}
+
+.manager-player-list,
+.manager-history-list {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+
+.manager-player-list li,
+.manager-history-list li {
+  padding: 3px 0;
+}
+
+.manager-actions button {
+  flex: 1 1 150px;
+}
+
+@media (max-width: 600px) {
+  .manager-roster-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.manager-editor {
+  width: min(720px, calc(100vw - 32px));
+  max-height: 88vh;
+  border: 1px solid #92ad99;
+  border-radius: 14px;
+  background: #173328;
+  color: inherit;
+}
+
+.manager-editor::backdrop {
+  background: rgb(0 0 0 / .65);
+}
+
+.manager-editor form {
+  display: grid;
+  gap: 14px;
+}
+
+.manager-editor h3,
+.manager-editor p {
+  margin: 0;
+}
+
+.manager-editor-players {
+  display: grid;
+  gap: 6px;
+  max-height: 55vh;
+  overflow: auto;
+}
+
+.manager-editor-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 190px);
+  gap: 10px;
+  align-items: center;
+}
+
+.manager-editor-player select {
+  width: 100%;
+  padding: 7px;
+  border-radius: 7px;
+}
+
+.manager-editor-error {
+  min-height: 1.4em;
+  color: #ffe08a;
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .manager-editor-player {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Manager dashboard visual polish. */
+#manager-dashboard {
+  display: grid;
+  gap: 18px;
+}
+
+#manager-dashboard[hidden] {
+  display: none;
+}
+
+.manager-summary > div,
+.manager-roster-grid > section,
+.manager-history {
+  box-shadow: 0 5px 14px rgb(0 0 0 / .16);
+}
+
+.manager-roster-grid > section,
+.manager-history {
+  padding: 16px;
+}
+
+.manager-roster-grid h3,
+.manager-history h3 {
+  color: #ffe08a;
+  font-size: 1.05rem;
+  letter-spacing: .015em;
+}
+
+.manager-player-list,
+.manager-history-list {
+  margin-top: 12px;
+}
+
+.manager-player-list li,
+.manager-history-list li {
+  padding: 4px 3px;
+  line-height: 1.35;
+  border-radius: 5px;
+}
+
+.manager-player-list li:nth-child(even) {
+  background: rgb(255 255 255 / .025);
+}
+
+.manager-history {
+  border-color: #557a5f;
+}
+
+.manager-actions {
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.manager-actions button {
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  transition:
+    transform 120ms ease,
+    filter 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.manager-actions button:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgb(0 0 0 / .18);
+}
+
+.manager-actions button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+#manager-new {
+  border-color: #ffe08a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manager-actions button {
+    transition: none;
+  }
+}
+
+/* Manager roster: shirt identity left, translated tactical role right. */
+.manager-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.manager-player-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.manager-shirt-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2.15rem;
+  min-width: 2.15rem;
+  height: 1.75rem;
+  padding: 0 .25rem;
+  border: 1px solid rgb(255 224 138 / .55);
+  border-radius: 7px;
+  background: rgb(0 0 0 / .18);
+  color: #ffe08a;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.manager-player-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manager-player-role {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: 8.5rem;
+  color: #cfe6c7;
+  font-size: .92rem;
+  text-align: right;
+}
+
+.manager-role-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1rem;
+  color: #ffe08a;
+  font-size: .8rem;
+}
+
+@media (max-width: 560px) {
+  .manager-player-row {
+    align-items: flex-start;
+  }
+
+  .manager-player-role {
+    min-width: auto;
+  }
+}
+\n
+
+/* Manager squad-sheet refinement. */
+.manager-player-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.manager-player-list .manager-player-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  min-height: 38px;
+  padding: 5px 7px;
+}
+
+.manager-player-list .manager-player-identity {
+  display: grid;
+  grid-template-columns: 2.35rem minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.manager-player-list .manager-shirt-number {
+  width: 2.35rem;
+  min-width: 2.35rem;
+  height: 1.8rem;
+  padding: 0;
+  border-radius: 8px;
+}
+
+.manager-player-list .manager-player-role {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: end;
+  gap: 5px;
+  min-width: 9rem;
+  text-align: right;
+}
+
+.manager-player-list .manager-role-icon {
+  width: 1.15rem;
+  justify-self: center;
+}
+
+.manager-roster-grid > section {
+  padding: 14px;
+  box-shadow: 0 3px 9px rgb(0 0 0 / .12);
+}
+
+@media (max-width: 700px) {
+  .manager-player-list .manager-player-row {
+    gap: 10px;
+  }
+
+  .manager-player-list .manager-player-role {
+    min-width: auto;
+    grid-template-columns: 1rem auto;
+  }
+}\n
+/* Manager roster is visually numbered by shirt badges, not list markers. */
+.manager-player-list {
+  display: block;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  list-style-position: outside;
+}
+
+.manager-player-list > li {
+  display: grid;
+  margin: 0;
+}
+
+.manager-player-list > li::marker {
+  content: "";
+}
+
+/* Align Manager player rows with their section heading. */
+.manager-player-list .manager-player-row {
+  padding-left: 0;
+}
+
+/* Manager roster has no ordered-list left gutter. */
+.manager-player-list {
+  padding-left: 0;
+}
+
+.manager-new-team {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 38px;
+  border-color: #ffe08a;
+}
+
+.manager-new-team:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  filter: none;
+}\n
+/* Manager squad editor: identity, shirt number, football role, match assignment. */
+.manager-editor {
+  width: min(920px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+}
+
+.manager-editor-players {
+  display: grid;
+  gap: 7px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.manager-editor-player {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) 72px minmax(140px, 1fr) minmax(150px, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.manager-editor-player input,
+.manager-editor-player select {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .manager-editor-player {
+    grid-template-columns: 1fr 72px;
+  }
+
+  .manager-editor-player select {
+    grid-column: span 1;
+  }
+}
+
+/* Manager entry belongs to the team palette row when Manager mode is off. */
+.settings .team-colors {
+  grid-template-columns: 120px 1fr 120px auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.settings .team-colors .manager-new-team {
+  width: auto;
+  min-width: 92px;
+  min-height: 34px;
+  margin-top: 0;
+  padding: 6px 10px;
+  justify-self: end;
+  white-space: nowrap;
+}
+
+.settings .team-colors .manager-new-team[hidden] {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .settings .team-colors {
+    grid-template-columns: 120px 1fr 120px;
+  }
+
+  .settings .team-colors .manager-new-team {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}
+
+/* Compact Manager squad sheet: one player per row. */
+.manager-editor-players {
+  gap: 4px;
+}
+
+.manager-editor-player {
+  grid-template-columns:
+    minmax(190px, 2fr)
+    64px
+    minmax(130px, 1fr)
+    minmax(135px, 1fr);
+  gap: 6px;
+  min-height: 38px;
+}
+
+.manager-editor-player input,
+.manager-editor-player select {
+  height: 34px;
+  padding: 4px 8px;
+}
+
+.manager-editor-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: 28px;
+  padding: 2px 8px;
+  background: #183d31;
+  border-bottom: 1px solid rgba(255, 224, 138, .45);
+}
+
+.manager-editor-header strong {
+  font-size: .78rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  opacity: .82;
+}
+
+.manager-editor-player:not(.manager-editor-header) {
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+
+@media (max-width: 720px) {
+  .manager-editor-player {
+    grid-template-columns:
+      minmax(150px, 1fr)
+      58px
+      minmax(120px, 1fr)
+      minmax(125px, 1fr);
+  }
+
+  .manager-editor-players {
+    overflow-x: auto;
+  }
+}
+
+/* Compact team palette so the Manager action fits naturally in-row. */
+.settings .team-colors {
+  grid-template-columns: 88px auto 88px auto;
+  gap: 7px;
+}
+
+.settings .team-colors input[type="color"] {
+  width: 88px;
+  min-width: 88px;
+}
+
+.settings .second-color-toggle {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  justify-self: center;
+}
+
+.settings .team-colors .manager-new-team {
+  min-width: 96px;
+  margin-left: 0;
+}
+
+@media (max-width: 720px) {
+  .settings .team-colors {
+    grid-template-columns: 88px auto 88px auto;
+  }
+
+  .settings .team-colors .manager-new-team {
+    grid-column: auto;
+    justify-self: end;
+  }
+}
+
+/* Compact team palette so the Manager action fits naturally in-row. */
+.settings .team-colors {
+  grid-template-columns: 88px auto 88px auto;
+  gap: 7px;
+}
+
+.settings .team-colors input[type="color"] {
+  width: 88px;
+  min-width: 88px;
+}
+
+.settings .second-color-toggle {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  justify-self: center;
+}
+
+.settings .team-colors .manager-new-team {
+  min-width: 96px;
+  margin-left: 0;
+}
+
+@media (max-width: 720px) {
+  .settings .team-colors {
+    grid-template-columns: 88px auto 88px auto;
+  }
+
+  .settings .team-colors .manager-new-team {
+    grid-column: auto;
+    justify-self: end;
+  }
+}
+
+/* Keep the secondary colour visually coupled to its enable checkbox. */
+.settings .team-colors {
+  grid-template-columns: 88px 18px 88px 1fr;
+  column-gap: 6px;
+}
+
+.settings .team-colors .manager-new-team {
+  justify-self: end;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Dado Goal Manager M3: compact career summary derived from match history. */
+.manager-career-summary {
+  padding: 12px;
+  border: 1px solid #426650;
+  border-radius: 12px;
+  background: #173328;
+}
+
+.manager-career-summary dl {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.manager-career-summary dl > div {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #426650;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.manager-career-summary dt {
+  color: #c4e1a4;
+  font-size: .72rem;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.manager-career-summary dd {
+  margin: 4px 0 0;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+@media (max-width: 760px) {
+  .manager-career-summary dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .manager-career-summary dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* Dado Goal #116 championship tournament. */
+.tournament-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.tournament-heading,
+.tournament-summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+#tournament-title {
+  margin: 0;
+}
+
+.tournament-panel > .locale-setting {
+  display: grid;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+
+.tournament-panel > .locale-setting select {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+}
+
+#tournament-setup {
+  display: grid;
+  gap: 8px;
+}
+
+#tournament-setup[hidden] {
+  display: none;
+}
+
+#tournament-dashboard[hidden] {
+  display: none;
+}
+
+#tournament-setup > label[for="tournament-participants"] {
+  display: block;
+  margin-top: 10px;
+}
+
+#tournament-participants {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 12rem;
+  margin: 0;
+  border-radius: 11px;
+}
+
+#tournament-participants:disabled {
+  opacity: .58;
+  cursor: not-allowed;
+}
+
+#tournament-create {
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  transition:
+    transform 120ms ease,
+    filter 120ms ease,
+    box-shadow 120ms ease;
+}
+
+#tournament-create:not(:disabled):hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgb(0 0 0 / .18);
+}
+
+#tournament-create:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.tournament-error {
+  min-height: 1.4em;
+  margin: 0;
+}
+
+.tournament-table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+.tournament-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tournament-table th,
+.tournament-table td {
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.tournament-table th:nth-child(2),
+.tournament-table td:nth-child(2) {
+  text-align: left;
+}
+
+.tournament-matchday {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  margin: 1rem 0;
+}
+
+.tournament-matchday section {
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+}
+
+.tournament-matchday h3 {
+  margin-top: 0;
+}
+
+.tournament-matchday ul {
+  margin-bottom: 0;
+  padding-left: 1.25rem;
+}
+
+/* Explicit game flows: Tournament, Friendly, optional Manager career. */
+.manager-career-heading {
+  flex: 1 1 100%;
+}
+
+.manager-career-heading h2 {
+  margin: 0;
+}
+
+.manager-career-panel #manager-dashboard[hidden] {
+  display: none;
+}
+
+.manager-career-panel #manager-dashboard {
+  margin-top: 14px;
+}
+
+/* Friendly flow layout.
+   Keep the legacy .settings rules for shared controls, but give the
+   standalone Friendly panel a deterministic structure. */
+.friendly-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.friendly-panel > .match-setup-row {
+  grid-column: 1 / -1;
+}
+
+.friendly-panel > .locale-setting {
+  min-width: 0;
+}
+
+.friendly-panel > .team-config {
+  min-width: 0;
+  width: auto;
+}
+
+.friendly-panel > .match-actions {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 699px) {
+  .friendly-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .friendly-panel > .match-setup-row,
+  .friendly-panel > .locale-setting,
+  .friendly-panel > .team-config,
+  .friendly-panel > .match-actions {
+    grid-column: 1;
+  }
+}
+
+/* Friendly setup: Language and hand-count controls use identical geometry. */
+.friendly-panel > .locale-setting {
+  width: 100%;
+}
+
+.friendly-panel > .locale-setting > select,
+.friendly-panel > .locale-setting > input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+}
+
+
+/* Collapsible Tournament panel. */
+.tournament-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: end;
+}
+
+.tournament-toggle {
+  flex: 0 0 auto;
+}
+
+#tournament-body[hidden] {
+  display: none;
+}
+
+#tournament-body {
+  margin-top: 14px;
+}
+
+@media (max-width: 520px) {
+  .tournament-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tournament-toggle {
+    width: 100%;
+  }
+}
+
+
+/* Collapsible Manager panel. */
+.manager-career-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: end;
+}
+
+.manager-toggle {
+  flex: 0 0 auto;
+}
+
+#manager-body[hidden] {
+  display: none;
+}
+
+#manager-body {
+  margin-top: 14px;
+}
+
+@media (max-width: 520px) {
+  .manager-career-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .manager-toggle {
+    width: 100%;
+  }
+}
+
+
+/* Tournament dashboard refinement. */
+.tournament-summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px 18px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid #426650;
+  border-radius: 12px;
+  background: #173328;
+}
+
+#tournament-next {
+  grid-column: 1 / -1;
+  padding-top: 4px;
+  font-weight: 700;
+}
+
+#tournament-play-next,
+#tournament-close {
+  width: 100%;
+}
+
+.tournament-matchday-nav {
+  display: grid;
+  grid-template-columns: 44px minmax(180px, 1fr) 44px;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0 10px;
+}
+
+.tournament-matchday-nav strong {
+  text-align: center;
+  padding: 10px 14px;
+  border: 1px solid #426650;
+  border-radius: 10px;
+  background: #173328;
+}
+
+.tournament-matchday-nav button {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.tournament-matchday {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tournament-matchday > section {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #426650;
+  border-radius: 12px;
+  background: #173328;
+}
+
+.tournament-matchday h3 {
+  margin-top: 0;
+}
+
+.tournament-matchday ul {
+  margin-bottom: 0;
+  padding-left: 1.25rem;
+}
+
+.tournament-table-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+  border: 1px solid #426650;
+  border-radius: 12px;
+}
+
+.tournament-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tournament-table th,
+.tournament-table td {
+  padding: 7px 9px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tournament-table th:nth-child(2),
+.tournament-table td:nth-child(2) {
+  text-align: left;
+}
+
+.tournament-table tbody tr:nth-child(even) {
+  background: rgb(255 255 255 / 3%);
+}
+
+@media (max-width: 699px) {
+  .tournament-summary {
+    grid-template-columns: 1fr;
+  }
+
+  #tournament-next {
+    grid-column: 1;
+  }
+
+  .tournament-matchday {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.tournament-team-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tournament-team-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: 0 0 22px;
+}
+
+.tournament-manager-row {
+  font-weight: 700;
+  background: rgb(255 255 255 / 9%);
+}
+
+.tournament-manager-row td:first-child {
+  border-left: 3px solid currentColor;
+}
+
+/* Tournament matchday cards: compact scoreboard-style presentation. */
+.tournament-matchday > section {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #426650;
+  border-radius: 14px;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 3%),
+      rgb(255 255 255 / 0%)
+    ),
+    #173328;
+}
+
+.tournament-matchday > section::before {
+  content: "";
+  display: block;
+  height: 3px;
+  background: rgb(255 255 255 / 18%);
+}
+
+.tournament-matchday > section:first-child::before {
+  background: #71b98d;
+}
+
+.tournament-matchday > section:last-child::before {
+  background: #b7a56c;
+}
+
+.tournament-matchday h3 {
+  margin: 0;
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid rgb(255 255 255 / 9%);
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+}
+
+.tournament-matchday ul {
+  margin: 0;
+  padding: 4px 14px 8px;
+  list-style: none;
+}
+
+.tournament-matchday li {
+  position: relative;
+  margin: 0;
+  padding: 8px 8px 8px 20px;
+  border-bottom: 1px solid rgb(255 255 255 / 7%);
+  line-height: 1.25;
+}
+
+.tournament-matchday li:last-child {
+  border-bottom: 0;
+}
+
+.tournament-matchday li::before {
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+#tournament-results li::before {
+  content: "●";
+}
+
+#tournament-pending li::before {
+  content: "○";
+}
+
+#tournament-results-empty,
+#tournament-pending-empty {
+  margin: 0;
+  padding: 12px 14px 14px;
+  opacity: 0.68;
+  font-style: italic;
+}
+
+@media (max-width: 699px) {
+  .tournament-matchday > section {
+    border-radius: 12px;
+  }
+
+  .tournament-matchday li {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+}
+
+
+.game-save-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.game-save-heading h2 {
+  margin: 0;
+}
+
+.game-save-description,
+.game-save-status {
+  margin: 0;
+}
+
+.game-save-description {
+  opacity: 0.78;
+}
+
+.game-save-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.game-save-actions button {
+  width: 100%;
+  min-height: 44px;
+}
+
+.game-save-status {
+  min-height: 1.35em;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+@media (max-width: 699px) {
+  .game-save-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Per-player statistics derived from canonical match events. */
+
+.player-stats h3,
+.player-stat-team h4 {
+  margin: 0 0 10px;
+}
+
+
+.player-stat-team {
+  min-width: 0;
+}
+
+.player-stat-table {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.player-stat-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 2fr) repeat(6, minmax(58px, 0.7fr));
+  gap: 8px;
+  align-items: center;
+  min-width: 610px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.player-stat-row:last-child {
+  border-bottom: 0;
+}
+
+.player-stat-header {
+  font-size: 0.82rem;
+}
+
+.player-stat-name {
+  text-align: left;
+  font-weight: 650;
+}
+
+.player-stat-empty {
+  margin: 0;
+  opacity: 0.72;
+}
+
+/* Collapsible LIVE per-player statistics panel. */
+
+
+
+
+
+
+@media (max-width: 640px) {
+  .player-stats-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .player-stats-header button {
+    width: 100%;
+  }
+}
+
+/* Manager cumulative per-player statistics from canonical match history. */
+.manager-player-statistics {
+  margin-top: 18px;
+}
+
+.manager-player-statistics > h3 {
+  margin-bottom: 10px;
+}
+
+.manager-player-statistics-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.manager-player-statistics-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.manager-player-statistics-table th,
+.manager-player-statistics-table td {
+  padding: 7px 9px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.manager-player-statistics-table th:first-child,
+.manager-player-statistics-table td:first-child {
+  text-align: left;
+}
+
+.manager-player-statistics-table tbody tr + tr {
+  border-top: 1px solid rgb(255 255 255 / 12%);
+}
+
+/* Manager cumulative statistics containment fix. */
+.manager-player-statistics {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.manager-player-statistics-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+}
+
+.manager-player-statistics-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+.manager-player-statistics-table th,
+.manager-player-statistics-table td {
+  white-space: nowrap;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.manager-player-statistics-table th:first-child,
+.manager-player-statistics-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 10rem;
+  text-align: left;
+  background: var(--panel, #153c30);
+}
+
+.manager-player-statistics-table thead th:first-child {
+  z-index: 2;
+}
+
+#manager-dashboard,
+.manager-career-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .manager-player-statistics-table {
+    font-size: 0.82rem;
+  }
+
+  .manager-player-statistics-table th,
+  .manager-player-statistics-table td {
+    padding-inline: 0.45rem;
+  }
+
+  .manager-player-statistics-table th:first-child,
+  .manager-player-statistics-table td:first-child {
+    min-width: 8.5rem;
+  }
+}
+
+/* Compact Manager statistics columns. */
+.manager-player-statistics-table th,
+.manager-player-statistics-table td {
+  padding-inline: 0.35rem;
+}
+
+.manager-player-statistics-table th:not(:first-child),
+.manager-player-statistics-table td:not(:first-child) {
+  min-width: 2.25rem;
+}
+
+.manager-player-statistics-table th:first-child,
+.manager-player-statistics-table td:first-child {
+  min-width: 9rem;
+}
+
+/* Unified Dado Goal disclosure layout. */
+.collapsible-content {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.friendly-panel {
+  display: block;
+}
+
+.friendly-panel .friendly-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+  margin-top: 12px;
+}
+
+.configuration-panel .configuration-content {
+  margin-top: 12px;
+}
+
+.configuration-panel .match-setup-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  align-items: end;
+}
+
+.configuration-panel .roll-settings {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(100px, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.configuration-panel .locale-setting {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.configuration-panel .locale-setting > select,
+.configuration-panel .locale-setting > input[type="number"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 10px;
+  border: 1px solid #92ad99;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.configuration-panel .random-hands-setting {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.configuration-panel .random-hands-setting input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #f3c94c;
+}
+
+@media (max-width: 640px) {
+  .configuration-panel .match-setup-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.management-reset-action {
+  margin-top: 14px;
+}
+
+.management-reset-action button {
+  width: 100%;
+}
+
+.friendly-content > .team-config {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #426650;
+  border-radius: 12px;
+  background: #173328;
+}
+
+.friendly-content > .team-config > label {
+  display: grid;
+  gap: 5px;
+}
+
+.friendly-content > .match-setup-row,
+.friendly-content > .match-actions {
+  grid-column: 1 / -1;
+}
+
+.friendly-content > .team-config {
+  min-width: 0;
+}
+
+.friendly-panel .locale-setting,
+.tournament-panel #tournament-body > .locale-setting {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.friendly-panel .locale-setting select,
+.friendly-panel .locale-setting input[type="number"],
+.tournament-panel #competition,
+.tournament-panel #tournament-participants {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.friendly-panel .team-colors {
+  display: grid;
+  grid-template-columns: 88px auto 88px auto;
+  gap: 7px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.friendly-panel .team-colors > .team-color-primary,
+.friendly-panel .team-colors > .secondary-color,
+.friendly-panel .team-colors input[type="color"] {
+  box-sizing: border-box;
+  width: 88px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.friendly-panel .team-colors > .second-color-toggle {
+  justify-self: center;
+  width: 22px;
+}
+
+.friendly-panel .team-colors > .manager-new-team {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  width: auto;
+  min-width: 90px;
+  max-width: 100%;
+  margin: 0;
+}
+
+#tournament-disclosure,
+#manager-disclosure,
+
+#tournament-body,
+#manager-body,
+
+/* Explicit arrows avoid inconsistent browser-native markers. */
+details.collapsible-content > summary,
+#tournament-disclosure > summary,
+#manager-disclosure > summary,
+#player-stats-disclosure > summary,
+#match-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  list-style: none;
+  text-align: left;
+  cursor: pointer;
+  padding: 9px 12px;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+details.collapsible-content > summary::-webkit-details-marker,
+#tournament-disclosure > summary::-webkit-details-marker,
+#manager-disclosure > summary::-webkit-details-marker,
+#player-stats-disclosure > summary::-webkit-details-marker,
+#match-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.collapsible-content > summary::before,
+#tournament-disclosure > summary::before,
+#manager-disclosure > summary::before,
+#player-stats-disclosure > summary::before,
+#match-disclosure > summary::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid currentColor;
+  opacity: .9;
+  transition: transform .15s ease;
+}
+
+details.collapsible-content[open] > summary::before,
+#tournament-disclosure[open] > summary::before,
+#manager-disclosure[open] > summary::before,
+#player-stats-disclosure[open] > summary::before,
+#match-disclosure[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+details.collapsible-content > summary strong,
+#tournament-disclosure > summary strong,
+#manager-disclosure > summary strong,
+#player-stats-disclosure > summary strong,
+#match-disclosure > summary strong {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.collapsible-title,
+#tournament-disclosure > summary > span,
+#manager-disclosure > summary > span {
+  display: inline;
+}
+
+#tournament-disclosure > summary[aria-disabled="true"],
+#manager-disclosure > summary[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+details > summary:focus-visible {
+  outline: 2px solid #f3c94c;
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+.match-disclosure {
+  display: block;
+  min-width: 0;
+  padding: 12px;
+  background: #193b2d;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 16px;
+}
+
+.match-disclosure > .match-disclosure-heading {
+  background: #1d4032;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.match-disclosure > .panel {
+  margin-top: 8px;
+}
+
+.match-commentary,
+.match-stats {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.match-stats {
+  max-width: none;
+}
+
+
+@media (max-width: 760px) {
+  .friendly-panel .team-colors {
+    grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+  }
+
+  .friendly-panel .team-colors > .manager-new-team {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 640px) {
+  .friendly-panel .friendly-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Main game navigation: one closed-panel appearance. */
+:is(
+  .configuration-panel > details.collapsible-content,
+  .friendly-panel > details.collapsible-content,
+  #tournament-disclosure,
+  #manager-disclosure,
+  #match-disclosure,
+  details.collapsible-content:has(> summary #game-save-title),
+  details.panel:has(> summary[data-i18n-panel="rules"])
+) > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  margin: 0;
+  padding: 14px 18px;
+  background: #1d4032;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+
+details.panel > summary[data-i18n-panel="rules"]::-webkit-details-marker {
+  display: none;
+}
+
+details.panel > summary[data-i18n-panel="rules"]::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 6px solid currentColor;
+  transition: transform .15s ease;
+}
+
+details.panel[open] > summary[data-i18n-panel="rules"]::before {
+  transform: rotate(90deg);
+}
+
+#match-disclosure:not([open]) > summary,
+details.panel:not([open]) > summary[data-i18n-panel="rules"] {
+  margin-bottom: 0;
+}
+
+#manager-disclosure > summary[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+
+/* Dado Goal — tournament and management visual polish v1. */
+
+/* Tournament: clearer hierarchy and compact dashboard. */
+#tournament-body > .locale-setting {
+  margin-bottom: 14px;
+}
+
+#tournament-dashboard .tournament-summary {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 16px;
+  padding: 18px;
+  background: linear-gradient(145deg, #214536, #142d24);
+  border-color: #52735d;
+}
+
+#tournament-dashboard .tournament-summary > span:first-child {
+  grid-column: 1;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+#tournament-status {
+  grid-column: 2;
+  text-align: right;
+  color: #f3cf64;
+}
+
+#tournament-next {
+  grid-column: 1 / -1;
+  padding: 12px 0;
+  border-top: 1px solid rgb(255 255 255 / 12%);
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+  font-size: 1.08rem;
+}
+
+#tournament-play-next {
+  grid-column: 1;
+  min-height: 46px;
+  font-weight: 750;
+}
+
+#tournament-close {
+  grid-column: 2;
+  min-height: 46px;
+  background: transparent;
+  color: #f0d6bf;
+  border: 1px solid #8a675a;
+  box-shadow: none;
+}
+
+#tournament-close:hover:not(:disabled) {
+  background: rgb(176 91 68 / 15%);
+}
+
+#tournament-dashboard .tournament-matchday-nav {
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  gap: 8px;
+  margin: 16px 0 12px;
+}
+
+#tournament-dashboard .tournament-matchday-nav strong {
+  padding: 11px 12px;
+  font-size: 0.96rem;
+}
+
+#tournament-dashboard .tournament-matchday {
+  align-items: start;
+}
+
+#tournament-dashboard .tournament-matchday > section {
+  align-self: start;
+}
+
+#tournament-dashboard .tournament-matchday h3 {
+  font-size: 0.98rem;
+}
+
+#tournament-dashboard .tournament-matchday li {
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+#tournament-dashboard .tournament-table-wrap {
+  margin-top: 18px;
+}
+
+/* Management: primary file operations and distinct reset action. */
+.game-save-panel .game-save-content {
+  padding-top: 14px;
+}
+
+.game-save-panel .game-save-description {
+  margin: 0 0 16px;
+  line-height: 1.55;
+}
+
+.game-save-panel .game-save-actions {
+  gap: 12px;
+}
+
+.game-save-panel .game-save-actions button {
+  min-height: 48px;
+  font-weight: 700;
+}
+
+.game-save-panel #game-import {
+  background: #254b3b;
+  color: #f5e9c6;
+  border: 1px solid #71957c;
+}
+
+.game-save-panel .management-reset-action {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 15%);
+}
+
+.game-save-panel #reset-local-data {
+  min-height: 44px;
+  background: transparent;
+  color: #f0c5b9;
+  border: 1px solid #9c665e;
+  box-shadow: none;
+}
+
+.game-save-panel #reset-local-data:hover:not(:disabled) {
+  background: rgb(176 91 68 / 15%);
+}
+
+@media (max-width: 699px) {
+  #tournament-dashboard .tournament-summary {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px;
+  }
+
+  #tournament-dashboard .tournament-summary > span:first-child,
+  #tournament-status,
+  #tournament-next,
+  #tournament-play-next,
+  #tournament-close {
+    grid-column: 1;
+  }
+
+  #tournament-status {
+    text-align: left;
+  }
+}
+
+
+/* Dado Goal — illustrated rules layout v1. */
+.rules-panel .rules-content {
+  padding: 18px 2px 4px;
+}
+
+.rules-panel .rules-intro {
+  padding: 20px 22px;
+  border: 1px solid #52735d;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #28513f, #173328);
+}
+
+.rules-panel .rules-eyebrow {
+  color: #f3cf64;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.rules-panel .rules-intro h2 {
+  margin: 8px 0 0;
+  font-size: clamp(1.25rem, 2.5vw, 1.7rem);
+}
+
+.rules-panel .rules-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rules-step;
+}
+
+.rules-panel .rules-steps li {
+  counter-increment: rules-step;
+  position: relative;
+  min-width: 0;
+  padding: 20px 18px 18px;
+  border: 1px solid #426650;
+  border-radius: 13px;
+  background: #173328;
+}
+
+.rules-panel .rules-steps li::before {
+  content: counter(rules-step, decimal-leading-zero);
+  display: block;
+  margin-bottom: 12px;
+  color: #f3cf64;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.rules-panel .rules-steps li:last-child {
+  grid-column: 1 / -1;
+  border-color: #8c7844;
+  background: linear-gradient(120deg, #284536, #173328);
+}
+
+.rules-panel .rules-steps p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+@media (max-width: 699px) {
+  .rules-panel .rules-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rules-panel .rules-steps li:last-child {
+    grid-column: 1;
+  }
+}
+
+
+/* Dado Goal — radio typography refresh v1. */
+.match-commentary {
+  padding: 16px 18px;
+  border-color: rgb(179 213 174 / 35%);
+  background: linear-gradient(145deg, #204936, #173729);
+}
+
+.match-commentary .commentary-header {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+#commentary-text {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-left: 3px solid #f0cd66;
+  border-radius: 8px;
+  background: rgb(5 25 16 / 30%);
+  color: #f8e4a6;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: clamp(1rem, 1.7vw, 1.13rem);
+  font-weight: 550;
+  letter-spacing: 0;
+  line-height: 1.7;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+
+/* Dado Goal — balanced panel guide. */
+.rules-panel .rules-panel-guide {
+  margin-top: 24px;
+}
+
+.rules-panel .rules-panel-guide .rules-steps li:last-child {
+  grid-column: auto;
+  border-color: #426650;
+  background: #173328;
+}
+
+.rules-panel .rules-panel-guide .rules-steps li {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.rules-panel .rules-panel-guide .rules-steps p {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.rules-panel .rules-panel-guide .rules-steps strong {
+  display: block;
+  color: #f4e6bd;
+  font-size: 1.02rem;
+  line-height: 1.35;
+}
+
+.rules-panel .rules-panel-guide .rules-steps span {
+  display: block;
+  line-height: 1.55;
+}
+
+
+/* Tournament: collapse empty matchday columns. */
+
+
+
+
+
+
+
+
+
+/* Dado Goal — centered tournament panel layout. */
+#tournament-panel {
+  display: block;
+  min-width: 0;
+}
+
+#tournament-disclosure {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+
+#tournament-disclosure > summary {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+}
+
+#tournament-body {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 14px;
+}
+
+#tournament-body > .locale-setting,
+#tournament-setup,
+#tournament-dashboard {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#tournament-dashboard .tournament-table-wrap {
+  width: 100%;
+}
+
+#tournament-disclosure:not([open]) > #tournament-body,
+#tournament-dashboard[hidden],
+#tournament-setup[hidden] {
+  display: none;
+}
+
+/* Tournament — fixture rows and persistent results. */
+#tournament-body > .locale-setting[hidden] {
+  display: none;
+}
+
+#tournament-dashboard .tournament-matchday {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#tournament-dashboard .tournament-matchday > section {
+  display: block;
+}
+
+#tournament-dashboard .tournament-matchday li.tournament-fixture {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) 26px auto 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  padding: 9px 8px;
+}
+
+#tournament-dashboard .tournament-fixture::before {
+  display: none;
+}
+
+.tournament-fixture-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  font-size: 0.83rem;
+}
+
+.tournament-fixture-name.home {
+  text-align: left;
+}
+
+.tournament-fixture-name.away {
+  text-align: right;
+}
+
+.tournament-fixture-crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 28px;
+}
+
+.tournament-fixture-crest img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.tournament-fixture-score {
+  min-width: 30px;
+  text-align: center;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #f3cf64;
+}
+
+@media (max-width: 699px) {
+  #tournament-dashboard .tournament-matchday {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Dado Goal — centered Manager career layout. */
+.manager-career-panel {
+  display: block;
+  min-width: 0;
+}
+
+#manager-disclosure {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+
+#manager-disclosure > summary {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+}
+
+#manager-body {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-top: 14px;
+}
+
+#manager-empty-state,
+#manager-dashboard {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#manager-dashboard .manager-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+#manager-dashboard .manager-roster-grid > section {
+  min-width: 0;
+  overflow: hidden;
+}
+
+#manager-dashboard .manager-player-list {
+  min-width: 0;
+}
+
+#manager-dashboard .manager-player-statistics {
+  width: 100%;
+  min-width: 0;
+}
+
+#manager-dashboard .manager-player-statistics-wrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+#manager-disclosure:not([open]) > #manager-body,
+#manager-dashboard[hidden],
+#manager-empty-state[hidden] {
+  display: none;
+}
+
+@media (max-width: 699px) {
+  #manager-dashboard .manager-roster-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Dado Goal — Manager statistics visual refinement v1. */
+#manager-dashboard .manager-player-statistics {
+  margin-top: 26px;
+}
+
+#manager-dashboard .manager-player-statistics > h3 {
+  margin: 0 0 14px;
+  padding-left: 12px;
+  border-left: 3px solid #f3c94c;
+  color: #f5f7f1;
+  font-size: 1.08rem;
+  letter-spacing: 0.01em;
+}
+
+#manager-dashboard .manager-player-statistics-wrap {
+  border: 1px solid #426650;
+  border-radius: 12px;
+  background: #142e25;
+  scrollbar-color: #648b70 #142e25;
+}
+
+#manager-dashboard .manager-player-statistics-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+}
+
+#manager-dashboard .manager-player-statistics-table th,
+#manager-dashboard .manager-player-statistics-table td {
+  box-sizing: border-box;
+  padding: 10px 9px;
+  border-bottom: 1px solid rgb(255 255 255 / 7%);
+}
+
+#manager-dashboard .manager-player-statistics-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #244b3a;
+  color: #f3cf64;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.025em;
+  border-bottom: 2px solid #648b70;
+}
+
+#manager-dashboard .manager-player-statistics-table thead th:first-child {
+  z-index: 3;
+  background: #244b3a;
+}
+
+#manager-dashboard .manager-player-statistics-table tbody tr:nth-child(even) {
+  background: rgb(255 255 255 / 3%);
+}
+
+#manager-dashboard .manager-player-statistics-table tbody tr:hover {
+  background: rgb(243 201 76 / 10%);
+}
+
+#manager-dashboard .manager-player-statistics-table tbody td {
+  color: #e2eee5;
+}
+
+#manager-dashboard .manager-player-statistics-table tbody td:first-child {
+  background: #193c2e;
+  color: #fff;
+  font-weight: 700;
+  border-right: 1px solid #426650;
+}
+
+#manager-dashboard .manager-player-statistics-table tbody tr:nth-child(even) td:first-child {
+  background: #1e4434;
+}
+
+#manager-dashboard .manager-player-statistics-table tbody tr:hover td:first-child {
+  background: #30513b;
+}
+
+#manager-dashboard .manager-player-statistics-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 720px) {
+  #manager-dashboard .manager-player-statistics-table th,
+  #manager-dashboard .manager-player-statistics-table td {
+    padding: 9px 7px;
+  }
+}
+
+
+/* Dado Goal — Manager statistics iconography v1. */
+#manager-dashboard .manager-player-statistics-table thead th {
+  text-align: center;
+}
+
+#manager-dashboard .manager-player-statistics-table thead th:first-child {
+  text-align: left;
+}
+
+.manager-stat-icon {
+  display: inline-block;
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.manager-stat-icon--clock {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2.4'/%3E%3Cpath d='M12 6v6l4 3' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.manager-stat-icon--ball {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='m12 6 5 4-2 6H9l-2-6zM12 6V2M7 10l-5-1m7 7-2 6m8-6 2 6m0-12 5-1' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.manager-stat-icon--target {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='5' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3C/svg%3E");
+}
+
+.manager-stat-icon--yellow,
+.manager-stat-icon--red {
+  width: 13px;
+  height: 19px;
+  border-radius: 2px;
+  transform: rotate(-9deg);
+  background: #f3cf64;
+}
+
+.manager-stat-icon--red {
+  background: #e7776d;
+}
+
+.manager-stat-icon--on,
+.manager-stat-icon--off,
+.manager-stat-icon--injury {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20V4m-6 6 6-6 6 6' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-color: #78c996;
+}
+
+.manager-stat-icon--off {
+  transform: rotate(180deg);
+  background-color: #f0a878;
+}
+
+.manager-stat-icon--injury {
+  background-color: #e7776d;
+  transform: rotate(180deg);
+}
+
+#manager-dashboard .manager-player-statistics-table td.manager-player-identity {
+  white-space: nowrap;
+  min-width: 12rem;
+}
+
+.manager-player-shirt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  margin-right: 9px;
+  vertical-align: middle;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: #488c65;
+  clip-path: polygon(27% 5%, 39% 0%, 61% 0%, 73% 5%, 100% 17%, 87% 46%, 76% 40%, 76% 100%, 24% 100%, 24% 40%, 13% 46%, 0% 17%);
+}
+
+.manager-player-shirt > span {
+  position: relative;
+  top: 2px;
+}
+
+.manager-player-name {
+  vertical-align: middle;
+}
+
+
+/* Dado Goal — Manager shirt status colors v1. */
+.manager-player-shirt--lineup {
+  background: #3aaf71;
+}
+
+.manager-player-shirt--bench {
+  background: #d4a63d;
+  color: #17281e;
+}
+
+.manager-player-shirt--out {
+  background: #87939b;
+  color: #17281e;
+}
+
+
+/* Dado Goal — colored shirt statistic headers v1. */
+.manager-stat-icon--shirt-lineup,
+.manager-stat-icon--shirt-bench,
+.manager-stat-icon--shirt-out {
+  width: 21px;
+  height: 21px;
+  background: #3aaf71;
+  clip-path: polygon(
+    27% 5%, 39% 0%, 61% 0%, 73% 5%,
+    100% 17%, 87% 46%, 76% 40%,
+    76% 100%, 24% 100%, 24% 40%,
+    13% 46%, 0% 17%
+  );
+}
+
+.manager-stat-icon--shirt-bench {
+  background: #d4a63d;
+}
+
+.manager-stat-icon--shirt-out {
+  background: #87939b;
+}
+
+
+/* Dado Goal — measured tournament and career alignment. */
+.tournament-panel,
+.manager-career-panel {
+  padding-inline: 14px;
+}
+
+/* M010 CUP BRACKET STATES */
+.tournament-fixture-detail {
+  font-size: 0.82em;
+  opacity: 0.85;
+}
+
+.tournament-fixture .cup-qualified {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.tournament-fixture[data-status="penalties"] {
+  border-inline-start: 3px solid currentColor;
+}
+
+.tournament-fixture[data-status="pending"] {
+  opacity: 0.8;
 }
