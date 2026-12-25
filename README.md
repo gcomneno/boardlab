@@ -87,6 +87,10 @@ Material preparation and active study are tracked separately in
 Some legacy documents linked above are currently available in Italian.
 Their English counterparts are tracked in issue #33.
 
+## Scientific research
+
+- [Tre Sigilli — Scientific qualification of Classic 4×4](docs/research/tre-sigilli-classic.md): exhaustive outcome analysis and reproducible research.
+
 ## Status
 
 BoardLab includes a generic Python engine, the Tre Sigilli and

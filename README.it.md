@@ -83,6 +83,10 @@ separatamente in [Progresso didattico](docs/progress.it.md).
 - [Guida allo sviluppo](docs/development.md)
 - [Roadmap](docs/roadmap.md)
 
+## Ricerca scientifica
+
+- [Tre Sigilli — Qualificazione scientifica del Classico 4×4](docs/research/tre-sigilli-classic.it.md): analisi esaustiva degli esiti e ricerca riproducibile.
+
 ## Stato
 
 BoardLab dispone di un motore Python generico, dei giochi Tre Sigilli
