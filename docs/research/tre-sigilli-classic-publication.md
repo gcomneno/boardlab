@@ -1,5 +1,7 @@
 # Tre Sigilli — itch.io publication package
 
+[English](tre-sigilli-classic-publication.md) | [Italiano](tre-sigilli-classic-publication.it.md)
+
 - Mission: TS-M003-F.
 - Tracking issue: #167.
 - Editorial status: PREPARED.

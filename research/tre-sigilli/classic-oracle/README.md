@@ -1,8 +1,12 @@
 # Classic Tre Sigilli — Oracle V1
 
+[English](README.md) | [Italiano](README.it.md)
+
 ## Scientific documentation
 
 - [Frozen technical qualification](qualification.md)
+- [Italian translation of the frozen report](qualification-italiano.md)
+- [Qualification revision](qualification-revision.md)
 - [Scientific note — English](../../../docs/research/tre-sigilli-classic.md)
 - [Scientific note — Italiano](../../../docs/research/tre-sigilli-classic.it.md)
 

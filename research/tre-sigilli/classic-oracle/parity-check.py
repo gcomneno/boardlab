@@ -3,10 +3,8 @@ import sys
 import time
 from collections import Counter
 
-from boardlab.games.tre_sigilli import (
-    TreSigilli, State, Player, Place, Slide
-)
 from boardlab.engine.game import Outcome
+from boardlab.games.tre_sigilli import Place, Player, Slide, State, TreSigilli
 
 game = TreSigilli()
 states = Counter()
@@ -16,14 +14,8 @@ started = time.monotonic()
 
 
 def masks(state):
-    north = sum(
-        1 << i for i, cell in enumerate(state.cells)
-        if cell is Player.NORTH
-    )
-    south = sum(
-        1 << i for i, cell in enumerate(state.cells)
-        if cell is Player.SOUTH
-    )
+    north = sum(1 << i for i, cell in enumerate(state.cells) if cell is Player.NORTH)
+    south = sum(1 << i for i, cell in enumerate(state.cells) if cell is Player.SOUTH)
     return north, south
 
 
@@ -42,18 +34,13 @@ for line in sys.stdin:
 
         state = State(
             tuple(
-                Player.NORTH if n & (1 << i)
-                else Player.SOUTH if s & (1 << i)
-                else None
+                Player.NORTH if n & (1 << i) else Player.SOUTH if s & (1 << i) else None
                 for i in range(16)
             ),
-            turn
+            turn,
         )
 
-        require(
-            list(game.territory_scores(state)) == record["territory"],
-            "territory"
-        )
+        require(list(game.territory_scores(state)) == record["territory"], "territory")
 
         terminal = game.is_terminal(state)
         require(terminal == record["terminal"], "terminal")
@@ -61,18 +48,13 @@ for line in sys.stdin:
         expected_outcome = None
 
         if terminal:
-            expected_outcome = {
-                Outcome.WIN: 1,
-                Outcome.DRAW: 0,
-                Outcome.LOSS: -1
-            }[game.outcome(state, Player.NORTH)]
+            expected_outcome = {Outcome.WIN: 1, Outcome.DRAW: 0, Outcome.LOSS: -1}[
+                game.outcome(state, Player.NORTH)
+            ]
 
             terminals[turn] += 1
 
-        require(
-            expected_outcome == record["outcome"],
-            "outcome"
-        )
+        require(expected_outcome == record["outcome"], "outcome")
 
         expected = []
 
@@ -81,50 +63,29 @@ for line in sys.stdin:
             nn, ss = masks(successor)
 
             if isinstance(move, Place):
-                action = {
-                    "type": "place",
-                    "cell": move.cell
-                }
+                action = {"type": "place", "cell": move.cell}
             elif isinstance(move, Slide):
-                action = {
-                    "type": "slide",
-                    "origin": move.origin,
-                    "destination": move.destination
-                }
+                action = {"type": "slide", "origin": move.origin, "destination": move.destination}
             else:
                 raise AssertionError("unknown move")
 
-            expected.append({
-                "move": action,
-                "north": nn,
-                "south": ss,
-                "turn": successor.turn
-            })
+            expected.append({"move": action, "north": nn, "south": ss, "turn": successor.turn})
 
-        require(
-            expected == record["successors"],
-            "legal_moves_or_successors"
-        )
+        require(expected == record["successors"], "legal_moves_or_successors")
 
         states[turn] += 1
         transitions[turn] += len(expected)
 
     except Exception as error:
         print(
-            "COUNTEREXAMPLE=" + json.dumps({
-                "error": repr(error),
-                "record": record
-            }),
+            "COUNTEREXAMPLE=" + json.dumps({"error": repr(error), "record": record}),
             file=sys.stderr,
-            flush=True
+            flush=True,
         )
         raise
 
     if sum(states.values()) % 20000 == 0:
-        print(
-            f"PROGRESS_STATES={sum(states.values())}",
-            flush=True
-        )
+        print(f"PROGRESS_STATES={sum(states.values())}", flush=True)
 
 for turn in range(19):
     print(
