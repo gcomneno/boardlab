@@ -720,3 +720,8 @@ body {
   .scores { gap: 6px; margin-top: 18px; }
   .scores > div { gap: 4px; padding: 6px 7px; }
 }
+
+/* Informational panels */
+.shell > details:not(.strategy-panel) {
+  padding: 14px 20px;
+}

@@ -4,7 +4,7 @@
 
 ## Stato e ambito
 
-Regole approvate per il primo gioco originale di BoardLab. Questo documento definisce comportamento e criteri di accettazione, non un'implementazione. L'equilibrio strategico non è ancora dimostrato.
+Regole approvate per il primo gioco originale di BoardLab. Questo documento definisce comportamento e criteri di accettazione, non un'implementazione. L'esito teorico iniziale del Classico 4×4 è stato verificato computazionalmente come pareggio. L'equilibrio competitivo fra giocatori umani non è ancora dimostrato.
 
 ## Tabellone e partecipanti
 
@@ -77,5 +77,7 @@ Audit read-only in memoria hanno dimostrato configurazioni bloccate raggiungibil
 Sono state verificate geometricamente tutte le 160.160 configurazioni disgiunte con tre sigilli per partecipante. Quattro bloccano NORTH, quattro bloccano SOUTH e nessuna blocca entrambi contemporaneamente.
 
 La distribuzione geometrica dei punteggi dopo il piazzamento è simmetrica fra i partecipanti. Questo non dimostra equilibrio strategico, vantaggio del primo giocatore o frequenza degli esiti nelle partite effettive.
+
+La successiva analisi esaustiva ha verificato il valore minimax iniziale e quello di tutte le sedici aperture come pareggio. Consulta la [qualificazione scientifica](../research/tre-sigilli-classic.it.md) per metodi, risultati e limiti.
 
 La versione 0.2 non prevede regole sulle ripetizioni, passaggi volontari o bonus speciali per immobilizzazione.

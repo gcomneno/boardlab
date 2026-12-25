@@ -4,7 +4,7 @@
 
 ## Status and scope
 
-Approved rules for BoardLab's first original game. This document defines game behavior and acceptance criteria, not an implementation. Strategic balance remains unproven.
+Approved rules for BoardLab's first original game. This document defines game behavior and acceptance criteria, not an implementation. The initial game-theoretic outcome of Classic 4×4 has been computationally verified as a draw. Human competitive balance remains unproven.
 
 ## Board and participants
 
@@ -77,5 +77,7 @@ Read-only in-memory audits established reachable blocked positions after six, se
 All 160,160 disjoint configurations with three seals per participant were checked geometrically. Four block NORTH, four block SOUTH, and none block both simultaneously.
 
 The geometric score distribution after placement is symmetric between participants. This does not establish strategic fairness, first-player advantage, or the frequency of outcomes under actual play.
+
+Subsequent exhaustive analysis verified the initial minimax value and all sixteen opening values as draws. See the [scientific qualification](../research/tre-sigilli-classic.md) for methods, results and limitations.
 
 No repetition rule, voluntary pass, or special immobilization bonus is part of version 0.2.
