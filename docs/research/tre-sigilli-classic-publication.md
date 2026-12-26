@@ -5,7 +5,31 @@
 - Mission: TS-M003-F.
 - Tracking issue: #167.
 - Editorial status: PREPARED.
-- Publication status: NOT_PUBLISHED.
+- Publication status: PUBLISHED.
+- Publication date: 2026-12-26.
+
+## Verified release evidence
+
+- Public game: https://gcomneno.itch.io/tre-sigilli
+- itch.io project ID: 5228248.
+- Runtime source: `334224a3799af3bd8139a5c7ec8e95e72c40d7fb`.
+- Editorial baseline: `71b5c17d011c0a07794a1c5ae945c7580b51a085`.
+- Archive: `tre-sigilli-classic-334224a.zip`.
+- SHA256: `fad62a435e07f19b1b824d5e3fd2064281bc83541afb08c2f09589cd8627b99e`.
+- Runtime archive parity: 12/12 files.
+- Frozen scientific evidence: 75/75.
+- Browser acceptance: 7/7.
+- Publication: explicitly authorized by the owner.
+- Public gameplay and anonymous access: operator-confirmed PASS.
+- Bilingual description and release devlog: published.
+- Promotional screenshot review: pending.
+- Previous distribution archive: recovered and integrity-checked.
+- External differential comparison: not completed.
+- Independent human peer review: not performed.
+- Issue #167 remains open.
+
+The editorial package below is retained as the approved
+pre-publication reference.
 
 ## English
 
