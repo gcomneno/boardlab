@@ -10,6 +10,7 @@
         "benchmarks/reversi-6x6.md",
         "docs/REPO-HYGIENE.md",
         "docs/architecture/boardlab-i18n-contract.md",
+        "docs/architecture/identity-policy.md",
         "docs/architecture/overview.md",
         "docs/dado-goal/issue-69-extraordinary-events-catalogue.md",
         "docs/development.md",
