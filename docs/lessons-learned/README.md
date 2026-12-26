@@ -31,7 +31,7 @@ scope. Independent implementations reduce implementation-specific
 risk but do not exclude shared specification errors.
 External differential comparison remains pending.
 
-Evidence: [Classic qualification](../../research/tre-sigilli/classic-oracle/qualification.md).
+Evidence: [Classic qualification](../../research/tre-sigilli/classic-oracle/qualification-revision.md).
 
 ### 2. Keep the functional domain independent of delivery mechanisms
 

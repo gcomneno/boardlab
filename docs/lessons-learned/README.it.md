@@ -32,7 +32,7 @@ i rischi specifici del codice, ma non esclude errori condivisi
 nell'interpretazione della specifica.
 Il confronto differenziale esterno rimane pendente.
 
-Evidenza: [Qualificazione Classic](../../research/tre-sigilli/classic-oracle/qualification-italiano.md).
+Evidenza: [Qualificazione Classic](../../research/tre-sigilli/classic-oracle/qualification-revision.it.md).
 
 ### 2. Il dominio funzionale deve restare indipendente dai canali di utilizzo
 
