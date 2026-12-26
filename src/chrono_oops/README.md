@@ -3,7 +3,7 @@
 [English](README.md) | [Italiano](README.it.md)
 
 ChronoOops! is an experimental cooperative, turn-based game in
-GiadaWare BoardLab.
+GiadaWare BoardLands.
 
 Two characters inhabit different years of the same mutable timeline:
 
@@ -131,7 +131,7 @@ the behavior currently verified by the implementation.
 
 ## 3. Compile and run
 
-From the BoardLab repository root:
+From the BoardLands repository root:
 
 ```sh
 cd src/chrono_oops

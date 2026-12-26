@@ -19,7 +19,7 @@ Signing material:
 Private configuration:
 `~/.config/giadaware/tre-sigilli/`
 
-Both locations are outside the BoardLab repository.
+Both locations are outside the BoardLands repository.
 
 Never store keys or passwords in repositories, public documentation,
 CI workflows, shell history or logs.

@@ -15,7 +15,7 @@ After studying this unit, the learner should be able to:
 
 ## Source references
 
-Primary BoardLab reference:
+Primary BoardLands reference:
 
 - `docs/architecture/overview.md`
 
@@ -30,7 +30,7 @@ Supporting reference:
 
 - `README.md`
 
-BoardLab requires engine, game, and strategy to remain separated and algorithms
+BoardLands requires engine, game, and strategy to remain separated and algorithms
 to depend only on abstract contracts.
 
 The explanations and examples below are original BoardLab teaching material.
@@ -130,7 +130,7 @@ The game rules remain identical.
 
 Only the decision behavior changes.
 
-This is essential for later BoardLab experiments comparing algorithms.
+This is essential for later BoardLands experiments comparing algorithms.
 
 If player identity and strategy logic were fused together, changing an
 algorithm could require modifying participant or game-domain code.
@@ -203,7 +203,7 @@ the same strategy cannot reason cleanly from another player's point of view.
 
 ## Problem scenario
 
-BoardLab has two strategies:
+BoardLands has two strategies:
 
 - Random Legal;
 - Future Minimax.

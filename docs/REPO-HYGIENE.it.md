@@ -4,7 +4,7 @@
 
 ## Scopo
 
-BoardLab è un repository pubblico di software e apprendimento.
+BoardLands è un repository pubblico di software e apprendimento.
 
 La sua cronologia Git deve contenere soltanto materiale appropriato alla
 pubblicazione, revisionabile e compatibile con i diritti di game designer,
@@ -17,7 +17,7 @@ Il repository può contenere:
 - codice sorgente originale;
 - appunti ed elaborazioni didattiche originali;
 - diagrammi ed esempi originali;
-- giochi e stati di gioco originali creati per BoardLab;
+- giochi e stati di gioco originali creati per BoardLands;
 - esercizi, quiz e answer key originali;
 - analisi e comparazioni originali;
 - riferimenti bibliografici e alle fonti;
@@ -48,7 +48,7 @@ l'originale.
 
 I file immagine non sono vietati soltanto in base alla loro estensione.
 
-Diagrammi originali BoardLab, grafici, screenshot di BoardLab stesso e altre
+Diagrammi originali BoardLands, grafici, screenshot di BoardLands stesso e altre
 immagini pubblicabili possono essere tracciati quando origine e diritti di
 pubblicazione sono chiari.
 

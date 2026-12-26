@@ -169,7 +169,7 @@ Do not invent defaults without qualification.
 The Dado Goal storage implementation remains
 game-specific.
 
-BoardLab platform storage abstractions are
+BoardLands platform storage abstractions are
 out of scope unless independently justified.
 
 Tre Sigilli and Reversi are unaffected.
@@ -216,7 +216,7 @@ P8 — Production security and hosting qualification.
 - AI-assisted commentary (#30).
 - Visual redesign (#28).
 - Changes to original Dado Goal rules.
-- Changes to other BoardLab games.
+- Changes to other BoardLands games.
 
 ## 14. Next implementation step
 

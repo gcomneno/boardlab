@@ -3,7 +3,7 @@
 [English](README.md) | [Italiano](README.it.md)
 
 This directory records bibliographic references, source pointers, and
-publication-safe source notes used during BoardLab study sessions.
+publication-safe source notes used during BoardLands study sessions.
 
 It is not a storage location for source material itself.
 
@@ -15,7 +15,7 @@ Public files may contain:
 - links to official publisher or designer pages;
 - references to specific rulebook sections or concepts;
 - short source notes that do not reproduce substantial protected text;
-- distinctions between source material and original BoardLab interpretation.
+- distinctions between source material and original BoardLands interpretation.
 
 ## Material that must remain private
 
@@ -36,9 +36,9 @@ When private source material is needed locally, store it under:
 
 That path is ignored by Git and must never enter the public repository history.
 
-## Original BoardLab material
+## Original BoardLands material
 
-BoardLab should prefer publication-safe learning artifacts such as:
+BoardLands should prefer publication-safe learning artifacts such as:
 
 - original explanations;
 - original diagrams;

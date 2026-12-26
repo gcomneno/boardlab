@@ -16,7 +16,7 @@ After studying this unit, the learner should be able to:
 
 ## Source references
 
-Primary BoardLab reference:
+Primary BoardLands reference:
 
 - `docs/architecture/overview.md`
 
@@ -33,7 +33,7 @@ Supporting reference:
 
 - `README.md`
 
-BoardLab requires engine, game, and strategy to remain separated.
+BoardLands requires engine, game, and strategy to remain separated.
 
 The explanations and examples below are original BoardLab teaching material.
 
@@ -152,7 +152,7 @@ Those details remain behind their corresponding boundaries.
 
 ## Dependency direction
 
-BoardLab's intended architecture keeps generic components depending on
+BoardLands's intended architecture keeps generic components depending on
 contracts rather than concrete game knowledge.
 
 Conceptually:
@@ -240,7 +240,7 @@ the domain can no longer be reused independently of the interface.
 
 ## Problem scenario
 
-A new game is added to BoardLab.
+A new game is added to BoardLands.
 
 To support it, developers must modify the generic `Match` coordinator because
 the coordinator contains assumptions about how the previous game's board works.
@@ -281,7 +281,7 @@ current state
 → terminal check
 → next turn or result
 
-This is the conceptual foundation on which later BoardLab implementation and
+This is the conceptual foundation on which later BoardLands implementation and
 search algorithms can be built.
 
 ## Takeaway
@@ -289,7 +289,7 @@ search algorithms can be built.
 A generic `Match` coordinates a game without owning its rules or its decision
 algorithms.
 
-Clear responsibility boundaries allow BoardLab to add new games and new
+Clear responsibility boundaries allow BoardLands to add new games and new
 strategies independently.
 
 The value of the architecture comes not only from the individual concepts, but

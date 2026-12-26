@@ -4,7 +4,7 @@
 
 ## Status and scope
 
-This document describes the implemented Reversi 6x6 rules and their acceptance criteria in BoardLab. It documents the concrete game, not a new generic engine or a claim of strategic balance.
+This document describes the implemented Reversi 6x6 rules and their acceptance criteria in BoardLands. It documents the concrete game, not a new generic engine or a claim of strategic balance.
 
 ## Board and participants
 

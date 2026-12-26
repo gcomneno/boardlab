@@ -97,7 +97,7 @@ del mockup e alla validazione di leggibilità.
 
 ### Layout di gioco
 
-- Titolo Tre Sigilli e identità BoardLab/GiadaWare.
+- Titolo Tre Sigilli e identità BoardLands/GiadaWare.
 - Punteggi territoriali per entrambi i giocatori.
 - Turno, fase e istruzioni contestuali.
 - Scacchiera classica 4×4 con bersagli touch adeguati.

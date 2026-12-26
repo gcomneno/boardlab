@@ -1,1 +1,1 @@
-"""Command-line interface for BoardLab experiments."""
+"""Command-line interface for BoardLands experiments."""

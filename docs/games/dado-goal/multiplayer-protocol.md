@@ -17,7 +17,7 @@ No strategic AI is required.
 
 This protocol belongs to the Dado Goal game instance.
 
-Shared BoardLab infrastructure must not be modified
+Shared BoardLands infrastructure must not be modified
 without a separate architectural decision.
 
 The online mode is optional. Existing local play

@@ -2,7 +2,7 @@
 
 [English](development.md) | [Italiano](development.it.md)
 
-This guide explains how to prepare and validate BoardLab from a clean
+This guide explains how to prepare and validate BoardLands from a clean
 repository clone.
 
 ## Requirements
@@ -83,7 +83,7 @@ change requiring the update.
 uv add nome-pacchetto
 ```
 
-Runtime dependencies must be required for BoardLab to operate,
+Runtime dependencies must be required for BoardLands to operate,
 not merely for development.
 
 ## Adding a development dependency

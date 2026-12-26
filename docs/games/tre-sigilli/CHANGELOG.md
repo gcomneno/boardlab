@@ -115,5 +115,5 @@ The exact release publication date is not asserted here.
 Game rules, UX, Android and Web builds, tutorials,
 game-specific benchmarks and releases belong here.
 
-Shared BoardLab infrastructure belongs in the root
+Shared BoardLands infrastructure belongs in the root
 `CHANGELOG.md`.

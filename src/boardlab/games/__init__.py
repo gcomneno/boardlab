@@ -1,1 +1,1 @@
-"""Concrete games used as BoardLab experiments."""
+"""Concrete games used as BoardLands experiments."""

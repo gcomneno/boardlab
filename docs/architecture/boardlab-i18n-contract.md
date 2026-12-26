@@ -1,4 +1,4 @@
-# BoardLab — Browser Internationalization Contract (M0)
+# BoardLands — Browser Internationalization Contract (M0)
 
 [English](boardlab-i18n-contract.md) | [Italiano](boardlab-i18n-contract.it.md)
 
@@ -7,7 +7,7 @@ Status: PROPOSED — BoardLab #33
 ## 1. Purpose
 
 Provide consistent English and Italian player-facing interfaces for
-BoardLab browser games without changing gameplay semantics.
+BoardLands browser games without changing gameplay semantics.
 
 Initial targets:
 

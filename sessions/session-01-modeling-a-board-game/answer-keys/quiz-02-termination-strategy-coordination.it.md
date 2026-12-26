@@ -169,7 +169,7 @@ Se aggiungere un nuovo gioco richiede di modificare `Match` generico perché
 conosce dettagli del vecchio layout, la conoscenza del gioco concreto è
 penetrata nell'orchestrazione generica.
 
-Questo rompe il confine delle dipendenze previsto da BoardLab.
+Questo rompe il confine delle dipendenze previsto da BoardLands.
 
 Misconception tipica:
 

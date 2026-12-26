@@ -4,7 +4,7 @@
 
 ## Obiettivo
 
-BoardLab separa il dominio dei giochi dagli algoritmi che scelgono le mosse.
+BoardLands separa il dominio dei giochi dagli algoritmi che scelgono le mosse.
 
 Il motore coordina una partita, ma non contiene regole appartenenti a uno
 specifico gioco.

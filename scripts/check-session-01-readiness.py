@@ -301,7 +301,7 @@ def check_prepared_state(errors: list[str], require_prepared: bool) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Validate BoardLab Session 01 preparation readiness."
+        description="Validate BoardLands Session 01 preparation readiness."
     )
     parser.add_argument(
         "--require-prepared",

@@ -4,7 +4,7 @@
 
 ## Stato e ambito
 
-Questo documento descrive le regole Reversi 6x6 implementate in BoardLab e i relativi criteri di accettazione. Documenta il gioco concreto, non un nuovo motore generico né una dimostrazione di equilibrio strategico.
+Questo documento descrive le regole Reversi 6x6 implementate in BoardLands e i relativi criteri di accettazione. Documenta il gioco concreto, non un nuovo motore generico né una dimostrazione di equilibrio strategico.
 
 ## Tabellone e partecipanti
 

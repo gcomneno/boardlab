@@ -1,1 +1,1 @@
-"""Constraint-based puzzle foundations for BoardLab."""
+"""Constraint-based puzzle foundations for BoardLands."""

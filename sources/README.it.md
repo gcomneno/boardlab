@@ -4,7 +4,7 @@
 
 Questa directory registra riferimenti bibliografici, riferimenti puntuali alle
 fonti e note sulle fonti pubblicabili utilizzate durante le sessioni di studio
-di BoardLab.
+di BoardLands.
 
 Non è una posizione in cui conservare il materiale sorgente stesso.
 
@@ -17,7 +17,7 @@ I file pubblici possono contenere:
 - riferimenti a specifiche sezioni di regolamenti o concetti;
 - brevi note sulle fonti che non riproducano quantità sostanziali di testo
   protetto;
-- distinzioni tra materiale sorgente e interpretazione originale BoardLab.
+- distinzioni tra materiale sorgente e interpretazione originale BoardLands.
 
 ## Materiale che deve restare privato
 
@@ -39,9 +39,9 @@ Quando è necessario conservare localmente materiale sorgente privato, usare:
 Questo percorso è ignorato da Git e non deve mai entrare nella cronologia
 pubblica del repository.
 
-## Materiale originale BoardLab
+## Materiale originale BoardLands
 
-BoardLab dovrebbe preferire artefatti didattici pubblicabili come:
+BoardLands dovrebbe preferire artefatti didattici pubblicabili come:
 
 - spiegazioni originali;
 - diagrammi originali;

@@ -7,7 +7,7 @@ Tracking: https://github.com/gcomneno/boardlab/issues/27
 
 Game-specific adapter for Dado Goal.
 
-No changes to the shared BoardLab engine are required.
+No changes to the shared BoardLands engine are required.
 
 ## Schema version 1
 

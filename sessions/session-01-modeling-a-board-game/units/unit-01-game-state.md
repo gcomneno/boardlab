@@ -14,7 +14,7 @@ After studying this unit, the learner should be able to:
 
 ## Source references
 
-Primary BoardLab reference:
+Primary BoardLands reference:
 
 - `docs/architecture/overview.md`
 
@@ -29,7 +29,7 @@ Supporting project reference:
 
 - `README.md`
 
-BoardLab requires components to remain understandable, testable, and
+BoardLands requires components to remain understandable, testable, and
 replaceable.
 
 The explanations and examples below are original BoardLab teaching material.
@@ -108,7 +108,7 @@ Search algorithms need to explore hypothetical futures.
 If applying a hypothetical move silently modifies the original current state,
 different search branches can interfere with one another.
 
-BoardLab therefore requires a state representation that can produce an
+BoardLands therefore requires a state representation that can produce an
 independent successor state for search.
 
 This does not prescribe a particular Python implementation yet.

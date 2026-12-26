@@ -4,7 +4,7 @@
 
 ## Mission
 
-BoardLab is an open-source laboratory for learning to design,
+BoardLands is an open-source laboratory for learning to design,
 implement, test and evaluate original board games and game AI.
 
 Promising games may become mobile products. Commercial publication

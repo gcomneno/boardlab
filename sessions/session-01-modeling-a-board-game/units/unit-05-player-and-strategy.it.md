@@ -17,7 +17,7 @@ Dopo aver studiato questa unità, il learner dovrebbe essere in grado di:
 
 ## Riferimenti alle fonti
 
-Riferimento BoardLab primario:
+Riferimento BoardLands primario:
 
 - `docs/architecture/overview.md`
 
@@ -32,7 +32,7 @@ Riferimento di supporto:
 
 - `README.md`
 
-BoardLab richiede che motore, gioco e strategia rimangano separati e che gli
+BoardLands richiede che motore, gioco e strategia rimangano separati e che gli
 algoritmi dipendano soltanto da contratti astratti.
 
 Le spiegazioni e gli esempi seguenti sono materiale didattico originale
@@ -139,7 +139,7 @@ Le regole del gioco rimangono identiche.
 
 Cambia soltanto il comportamento decisionale.
 
-Questo è essenziale per i futuri esperimenti BoardLab di confronto tra
+Questo è essenziale per i futuri esperimenti BoardLands di confronto tra
 algoritmi.
 
 Se identità del giocatore e logica della strategia fossero fuse, cambiare
@@ -216,7 +216,7 @@ giocatore.
 
 ## Scenario problematico
 
-BoardLab possiede due strategie:
+BoardLands possiede due strategie:
 
 - Random Legal;
 - Future Minimax.

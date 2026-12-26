@@ -1,8 +1,8 @@
-# BoardLab
+# BoardLands — Where humans and AI explore the science of play.
 
 [English](README.md) | [Italiano](README.it.md)
 
-BoardLab è un laboratorio open source per lo studio di motori di gioco,
+BoardLands è un laboratorio open source per lo studio di motori di gioco,
 algoritmi di ricerca e intelligenza artificiale applicata ai giochi da tavolo.
 
 Non è una collezione di giochi.
@@ -89,7 +89,7 @@ separatamente in [Progresso didattico](docs/progress.it.md).
 
 ## Stato
 
-BoardLab dispone di un motore Python generico, dei giochi Tre Sigilli
+BoardLands dispone di un motore Python generico, dei giochi Tre Sigilli
 e Reversi 6×6 e delle strategie Random, Minimax, Alpha-Beta e MCTS.
 I benchmark Reversi sono riproducibili e documentati.
 

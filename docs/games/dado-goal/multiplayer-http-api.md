@@ -10,7 +10,7 @@ a small HTTP interface for two real players.
 
 The interface is specific to Dado Goal.
 
-No changes to the shared BoardLab engine are required.
+No changes to the shared BoardLands engine are required.
 
 ## Architecture
 
@@ -268,4 +268,4 @@ paid service or firewall change is authorized here.
 - AI-assisted commentary (#30).
 - Visual redesign (#28).
 - Changes to Tre Sigilli or Reversi.
-- Shared BoardLab transport framework.
+- Shared BoardLands transport framework.

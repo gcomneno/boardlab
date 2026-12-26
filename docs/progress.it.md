@@ -20,7 +20,7 @@ Questo documento traccia il progresso del learner e la readiness del materiale
 didattico.
 
 [La roadmap software](roadmap.md) traccia separatamente le fasi di
-implementazione di BoardLab come motore generico, Tre Sigilli, Minimax,
+implementazione di BoardLands come motore generico, Tre Sigilli, Minimax,
 Alpha-Beta Pruning e Monte Carlo Tree Search.
 
 Preparare il materiale del repository non marca come completate le attività di

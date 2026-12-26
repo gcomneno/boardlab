@@ -4,7 +4,7 @@
 
 ## Objective
 
-BoardLab separates the game domain from the algorithms that select moves.
+BoardLands separates the game domain from the algorithms that select moves.
 
 The engine coordinates a match but contains no rules specific to any game.
 

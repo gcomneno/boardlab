@@ -7,7 +7,7 @@
 This plan defines the assessment strategy for Session 01 before quiz questions
 and answer keys are written.
 
-The quizzes must measure whether the learner can reason about BoardLab's
+The quizzes must measure whether the learner can reason about BoardLands's
 abstract game model and responsibility boundaries, not merely repeat
 definitions.
 

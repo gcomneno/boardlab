@@ -169,7 +169,7 @@ This separation must be enforced automatically before the session becomes
 
 ## Source coverage
 
-The session currently relies on BoardLab repository sources already identified
+The session currently relies on BoardLands repository sources already identified
 in the source coverage map.
 
 Primary sources:
@@ -259,7 +259,7 @@ The Session 01 study checkbox therefore remains incomplete.
 
 A dedicated interview bank is not required for this foundational session.
 
-Session 01 is focused on establishing BoardLab's domain-model mental model and
+Session 01 is focused on establishing BoardLands's domain-model mental model and
 responsibility boundaries.
 
 Interview-oriented material may be introduced later when the learning scope

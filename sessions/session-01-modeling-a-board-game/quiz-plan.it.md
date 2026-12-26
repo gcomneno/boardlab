@@ -8,7 +8,7 @@ Questo piano definisce la strategia di assessment della Sessione 01 prima della
 scrittura delle domande e delle answer key.
 
 I quiz devono misurare se il learner sa ragionare sul modello astratto di gioco
-e sui confini delle responsabilità di BoardLab, non soltanto ripetere
+e sui confini delle responsabilità di BoardLands, non soltanto ripetere
 definizioni.
 
 I file dei quiz e le answer key devono rimanere rigorosamente separati.

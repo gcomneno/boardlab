@@ -1,6 +1,6 @@
-# BoardLab — Changelog
+# BoardLands — Changelog
 
-BoardLab is a reusable laboratory and platform for board-game engines,
+BoardLands is a reusable laboratory and platform for board-game engines,
 strategies, research and tooling.
 
 This changelog records shared platform capabilities and repository-level

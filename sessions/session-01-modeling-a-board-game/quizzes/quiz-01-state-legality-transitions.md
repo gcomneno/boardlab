@@ -77,7 +77,7 @@ D. The CLI command used to start the match.
 
 ## Question 4 — Responsibility for legality
 
-BoardLab gains a Random Legal strategy and a future search strategy.
+BoardLands gains a Random Legal strategy and a future search strategy.
 
 Both strategies separately implement the concrete rule that a move may target
 only an empty board space.
