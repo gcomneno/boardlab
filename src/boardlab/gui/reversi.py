@@ -15,7 +15,7 @@ class ReversiApp:
     def __init__(self, root: tk.Tk) -> None:
         self.game = Reversi()
         self.state = self.game.initial_state()
-        root.title("BoardLab — Reversi 6×6")
+        root.title("BoardLands — Reversi 6×6")
         root.resizable(False, False)
 
         frame = ttk.Frame(root, padding=16)
