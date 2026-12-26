@@ -28,6 +28,17 @@ function screen(entries = [], run = null) {
     hallRun: run, completedChapters: new Set(), scenarios: Array(6),
     localStorage: {}, setInterval() {}
   });
+  // Keep the VM's local day aligned with the fixed leaderboard fixture.
+  vm.runInContext(`
+    Date = class extends Date {
+      constructor(...args) {
+        super(...(args.length ? args : [2026, 11, 12, 12]));
+      }
+      static now() {
+        return new this().getTime();
+      }
+    };
+  `, context);
   vm.runInContext(fs.readFileSync(__dirname + '/hall-of-fame-ui.js', 'utf8'), context);
   return { get, slots, run: code => vm.runInContext(code, context) };
 }
