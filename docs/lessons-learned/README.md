@@ -23,6 +23,16 @@ LeLe Manager entries, not a knowledge vault or a record of completed study.
 - **Reusable when:** Migrating a domain across languages or platforms while
   preserving observable behavior.
 
+**Classic research extension (2026-12-26):**
+An independently implemented exhaustive oracle can qualify a
+domain contract beyond sampled parity fixtures. The Classic Python
+and JavaScript comparison found no discrepancies in the verified
+scope. Independent implementations reduce implementation-specific
+risk but do not exclude shared specification errors.
+External differential comparison remains pending.
+
+Evidence: [Classic qualification](../../research/tre-sigilli/classic-oracle/qualification-revision.md).
+
 ### 2. Keep the functional domain independent of delivery mechanisms
 
 - **Problem:** Game rules must work in the CLI, strategy evaluation and Android
@@ -75,6 +85,30 @@ LeLe Manager entries, not a knowledge vault or a record of completed study.
   SHIP-M2 through SHIP-M7 CI milestones and real-device validation.
 - **Reusable when:** An architecture spans runtimes, platforms or release
   pipelines with distinct failure modes.
+
+**Web release extension (2026-12-26):**
+A deterministic archive generated from a pinned source revision
+allows byte-level runtime parity and checksum verification before
+deployment. Public browser acceptance remains a separate gate.
+This does not establish that the hosting platform serves identical
+bytes without independent retrieval and verification.
+
+Evidence: [Classic release record](../research/tre-sigilli-classic-publication.md).
+
+### 6. Separate domain scoring from decision utility
+
+- **Problem:** Territorial scoring and win/draw/loss utility
+  express different objectives.
+- **Trade-off:** Outcome normalization simplifies comparison but
+  discards victory margins and can change optimal move sets.
+- **Decision:** Preserve territorial scoring as a domain contract
+  and define decision utility explicitly for each experiment.
+- **Evidence:** [Classic scientific analysis](../research/tre-sigilli-classic.md)
+  and [differential protocol](../research/tre-sigilli-classic-differential.md).
+- **Reusable when:** Comparing decision engines, optimization
+  objectives or alternative reward functions.
+- **Limitation:** Equivalent outcome classes do not imply
+  identical optimal action sets.
 
 ## Verified milestones
 

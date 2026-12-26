@@ -5,7 +5,31 @@
 - Missione: TS-M003-F.
 - Issue di riferimento: #167.
 - Stato editoriale: PREPARED.
-- Stato della pubblicazione: NOT_PUBLISHED.
+- Stato della pubblicazione: PUBLISHED.
+- Data di pubblicazione: 2026-12-26.
+
+## Evidenze verificate della release
+
+- Gioco pubblico: https://gcomneno.itch.io/tre-sigilli
+- ID progetto itch.io: 5228248.
+- Sorgente runtime: `334224a3799af3bd8139a5c7ec8e95e72c40d7fb`.
+- Baseline editoriale: `71b5c17d011c0a07794a1c5ae945c7580b51a085`.
+- Archivio: `tre-sigilli-classic-334224a.zip`.
+- SHA256: `fad62a435e07f19b1b824d5e3fd2064281bc83541afb08c2f09589cd8627b99e`.
+- Parita archivio/runtime: 12/12 file.
+- Evidenze scientifiche congelate: 75/75.
+- Accettazione browser: 7/7.
+- Pubblicazione: autorizzata esplicitamente dal proprietario.
+- Giocabilita pubblica e accesso anonimo: PASS confermato dall'operatore.
+- Descrizione bilingue e devlog della release: pubblicati.
+- Verifica screenshot promozionali: pendente.
+- Archivio della distribuzione precedente: recuperato e verificato.
+- Confronto differenziale esterno: non completato.
+- Peer review umana indipendente: non effettuata.
+- La issue #167 rimane aperta.
+
+Il pacchetto editoriale seguente viene conservato come
+riferimento approvato prima della pubblicazione.
 
 ## English
 

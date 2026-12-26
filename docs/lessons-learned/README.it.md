@@ -23,6 +23,17 @@ singolarmente, non una vault né un registro di studio completato.
 - **Riutilizzo:** Migrazioni di dominio fra linguaggi o piattaforme che devono
   preservare il comportamento osservabile.
 
+**Estensione della ricerca Classic (2026-12-26):**
+Un oracolo esaustivo implementato indipendentemente permette
+di qualificare un contratto di dominio oltre le fixture campionate.
+Il confronto Python/JavaScript non ha rilevato discrepanze
+nel perimetro verificato. L'indipendenza implementativa riduce
+i rischi specifici del codice, ma non esclude errori condivisi
+nell'interpretazione della specifica.
+Il confronto differenziale esterno rimane pendente.
+
+Evidenza: [Qualificazione Classic](../../research/tre-sigilli/classic-oracle/qualification-revision.it.md).
+
 ### 2. Il dominio funzionale deve restare indipendente dai canali di utilizzo
 
 - **Problema:** Le regole devono funzionare nella CLI, nelle strategie e su
@@ -74,6 +85,32 @@ singolarmente, non una vault né un registro di studio completato.
   milestone CI SHIP-M2–SHIP-M7 e verifica su dispositivo reale.
 - **Riutilizzo:** Architetture distribuite su runtime, piattaforme o pipeline
   di rilascio con modalità di guasto differenti.
+
+**Estensione della release web (2026-12-26):**
+Un archivio deterministico generato da una revisione sorgente
+immutabile permette di verificare la parità dei file runtime
+e il checksum prima della distribuzione.
+L'accettazione pubblica nel browser resta un gate distinto.
+L'identità dei byte serviti dalla piattaforma richiede
+un recupero e una verifica indipendenti.
+
+Evidenza: [Registro della release Classic](../research/tre-sigilli-classic-publication.it.md).
+
+### 6. Separare punteggio di dominio e utilità decisionale
+
+- **Problema:** Punteggio territoriale e utilità vittoria/pareggio/sconfitta
+  rappresentano obiettivi differenti.
+- **Trade-off:** Normalizzare l'esito semplifica il confronto,
+  ma elimina i margini di vittoria e può modificare gli insiemi
+  delle mosse ottimali.
+- **Decisione:** Conservare il punteggio come contratto di dominio
+  e specificare esplicitamente l'utilità di ogni esperimento.
+- **Evidenza:** [Analisi scientifica Classic](../research/tre-sigilli-classic.it.md)
+  e [protocollo differenziale](../research/tre-sigilli-classic-differential.it.md).
+- **Riutilizzo:** Confronti fra motori decisionali, obiettivi
+  di ottimizzazione e funzioni di ricompensa alternative.
+- **Limite:** Classi di esito equivalenti non implicano
+  insiemi identici di azioni ottimali.
 
 ## Milestone verificate
 
