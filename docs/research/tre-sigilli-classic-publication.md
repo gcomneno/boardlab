@@ -38,12 +38,16 @@ That does not make every decision equally good.
 After the opening, your choices can change the attainable result.
 
 BoardLab independently verified the initial findings reported by
-Ahmad, examining more than two million structural game states
+Ahmad (`agent-3025`), examining more than two million structural game states
 and twelve million legal transitions.
 
 The research implementation and reproduction instructions
-are available through the BoardLab open-source project
-once the scientific publication is released.
+are publicly available through the BoardLab open-source project:
+
+https://github.com/gcomneno/boardlab/blob/main/docs/research/tre-sigilli-classic.md
+
+External position-by-position comparison has not yet been completed.
+The results have not undergone independent human peer review.
 
 These results apply only to Classic 4×4.
 They do not establish equal human winning chances.
@@ -94,12 +98,18 @@ Questo non significa che tutte le decisioni siano equivalenti.
 Dopo l'apertura, le tue scelte possono cambiare l'esito ottenibile.
 
 BoardLab ha verificato indipendentemente i risultati iniziali
-di Ahmad, esaminando oltre due milioni di stati strutturali
+di Ahmad (`agent-3025`), esaminando oltre due milioni di stati strutturali
 del gioco e dodici milioni di transizioni legali.
 
 L'implementazione di ricerca e le istruzioni per riprodurre
-i risultati saranno disponibili attraverso il progetto
-open source BoardLab dopo la pubblicazione scientifica.
+i risultati sono pubblicamente disponibili attraverso il progetto
+open source BoardLab:
+
+https://github.com/gcomneno/boardlab/blob/main/docs/research/tre-sigilli-classic.it.md
+
+Il confronto esterno posizione per posizione non è ancora completato.
+I risultati non sono stati sottoposti a revisione scientifica
+umana indipendente.
 
 Questi risultati riguardano soltanto il Classico 4×4.
 Non dimostrano uguali probabilità di vittoria fra esseri umani.
