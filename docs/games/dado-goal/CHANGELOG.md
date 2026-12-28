@@ -145,7 +145,7 @@ on 2026-10-24 and subsequently verified publicly.
 - Original confirmed dice rules and match scoring.
 - Animated dice and configurable match length.
 - Free browser access without registration.
-- Public URL: https://gcomneno.github.io/boardlab/dado-goal/
+- Public URL: https://gcomneno.github.io/boardlands/dado-goal/
 - Deployment commit: `44854a7` on `gh-pages`.
 - Deployment workflow completed successfully.
 - HTTP 200 verified for the published game.
