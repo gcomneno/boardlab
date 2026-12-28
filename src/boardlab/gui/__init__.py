@@ -1,1 +1,1 @@
-"""Desktop presentations for BoardLab games."""
+"""Desktop presentations for BoardLands games."""

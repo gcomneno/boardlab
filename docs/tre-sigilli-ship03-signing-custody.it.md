@@ -21,7 +21,7 @@ Materiale di firma:
 Configurazione riservata:
 `~/.config/giadaware/tre-sigilli/`
 
-Entrambe le posizioni sono esterne al repository BoardLab.
+Entrambe le posizioni sono esterne al repository BoardLands.
 
 Non memorizzare chiavi o password in repository, documentazione
 pubblica, workflow CI, cronologia shell o log.

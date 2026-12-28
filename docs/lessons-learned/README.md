@@ -1,4 +1,4 @@
-# BoardLab — Architectural Lessons Learned
+# BoardLands — Architectural Lessons Learned
 
 [English](README.md) | [Italiano](README.it.md)
 

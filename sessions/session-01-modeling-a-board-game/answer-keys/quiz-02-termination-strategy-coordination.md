@@ -162,7 +162,7 @@ If adding a new game requires changing generic `Match` because it knows details
 about an old board layout, concrete game knowledge has leaked into generic
 orchestration.
 
-That breaks BoardLab's intended dependency boundary.
+That breaks BoardLands's intended dependency boundary.
 
 Typical misconception:
 

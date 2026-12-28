@@ -72,7 +72,7 @@ endforeach()
 # Optional native 2D frontend. The deterministic C11 engine is shared with CLI.
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
-    pkg_check_modules(CHRONO_SDL2 QUIET IMPORTED_TARGET sdl2)
+    pkg_search_module(CHRONO_SDL2 QUIET IMPORTED_TARGET sdl2 sdl2-compat)
     pkg_check_modules(CHRONO_SDL2_TTF QUIET IMPORTED_TARGET SDL2_ttf)
 endif()
 

@@ -7,7 +7,7 @@
 Questa mappa definisce il confine delle fonti della Sessione 01 prima di
 scrivere unità didattiche, esempi, quiz o answer key.
 
-Identifica ciò che la sessione può derivare dal materiale BoardLab esistente,
+Identifica ciò che la sessione può derivare dal materiale BoardLands esistente,
 quale materiale fornisce contesto di supporto, cosa viene deliberatamente
 rimandato e dove sarà necessaria un'interpretazione didattica originale.
 
@@ -62,7 +62,7 @@ Ruolo: fonte primaria a livello di progetto.
 
 Materiale rilevante per questa sessione:
 
-- BoardLab è un laboratorio per motori di gioco e algoritmi, non una collezione
+- BoardLands è un laboratorio per motori di gioco e algoritmi, non una collezione
   di giochi;
 - il motore non deve conoscere giochi specifici;
 - gli algoritmi dipendono da contratti astratti;
@@ -171,7 +171,7 @@ Il materiale privato, se mai necessario per lo studio, appartiene a
 ## Conseguenza per la preparazione
 
 La copertura attuale delle fonti supporta la preparazione di una sessione
-fondamentale sul modello astratto di gioco di BoardLab.
+fondamentale sul modello astratto di gioco di BoardLands.
 
 Non supporta ancora affermazioni su specifici giochi commerciali o algoritmi di
 ricerca dettagliati.

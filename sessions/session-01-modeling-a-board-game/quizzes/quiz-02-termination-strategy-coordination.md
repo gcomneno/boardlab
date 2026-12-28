@@ -91,7 +91,7 @@ D. Define how a concrete game's pieces are represented.
 
 ## Question 6 — Dependency boundary
 
-A new concrete game is added to BoardLab.
+A new concrete game is added to BoardLands.
 
 Developers discover that they must modify generic `Match` logic because it
 contains assumptions about the previous game's board layout.

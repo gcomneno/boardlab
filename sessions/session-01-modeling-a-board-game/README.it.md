@@ -18,9 +18,9 @@ L'idea centrale è descrivere il gioco tramite stati, mosse legali, transizioni
 di stato, condizioni terminali, giocatori, strategie e coordinamento della
 partita.
 
-## Relazione con BoardLab
+## Relazione con BoardLands
 
-La sessione prepara i concetti già introdotti dall'architettura di BoardLab:
+La sessione prepara i concetti già introdotti dall'architettura di BoardLands:
 
 - `Game`;
 - `GameState`;

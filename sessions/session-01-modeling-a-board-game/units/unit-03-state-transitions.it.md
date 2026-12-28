@@ -17,7 +17,7 @@ Dopo aver studiato questa unità, il learner dovrebbe essere in grado di:
 
 ## Riferimenti alle fonti
 
-Riferimento BoardLab primario:
+Riferimento BoardLands primario:
 
 - `docs/architecture/overview.md`
 
@@ -32,7 +32,7 @@ Riferimento di supporto:
 
 - `README.md`
 
-BoardLab richiede che le responsabilità di motore, gioco e strategia rimangano
+BoardLands richiede che le responsabilità di motore, gioco e strategia rimangano
 separate e che i componenti rimangano comprensibili e testabili.
 
 Le spiegazioni e gli esempi seguenti sono materiale didattico originale
@@ -156,7 +156,7 @@ Successore A e successore B devono poter essere utilizzati indipendentemente.
 Esplorare la candidata A non deve alterare lo stato dal quale verrà poi
 derivata la candidata B.
 
-BoardLab richiede quindi transizioni che preservino l'indipendenza tra rami
+BoardLands richiede quindi transizioni che preservino l'indipendenza tra rami
 ipotetici della ricerca.
 
 Questo requisito non prescrive ancora se la futura implementazione Python userà

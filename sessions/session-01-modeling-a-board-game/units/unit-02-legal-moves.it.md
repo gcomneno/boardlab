@@ -16,7 +16,7 @@ Dopo aver studiato questa unità, il learner dovrebbe essere in grado di:
 
 ## Riferimenti alle fonti
 
-Riferimento BoardLab primario:
+Riferimento BoardLands primario:
 
 - `docs/architecture/overview.md`
 
@@ -32,7 +32,7 @@ Riferimento di supporto:
 
 - `README.md`
 
-BoardLab richiede che gli algoritmi dipendano da contratti astratti invece che
+BoardLands richiede che gli algoritmi dipendano da contratti astratti invece che
 da giochi specifici.
 
 Le spiegazioni e gli esempi seguenti sono materiale didattico originale
@@ -68,7 +68,7 @@ legalità.
 Se strategie diverse reimplementano indipendentemente le regole, possono
 essere in disaccordo su quali mosse siano consentite.
 
-La separazione delle responsabilità di BoardLab richiede invece che la legalità
+La separazione delle responsabilità di BoardLands richiede invece che la legalità
 specifica del gioco rimanga nel dominio del gioco.
 
 La rappresentazione esatta di `Move` rimane specifica del gioco.
@@ -131,7 +131,7 @@ le altre.
 
 Le strategie sarebbero quindi in disaccordo sul gioco stesso.
 
-Questo viola l'architettura prevista da BoardLab.
+Questo viola l'architettura prevista da BoardLands.
 
 Una strategia generica dovrebbe invece operare attraverso il contratto pubblico
 del gioco.
@@ -191,7 +191,7 @@ Una mossa legale non è semplicemente un'azione rappresentabile.
 
 È un'azione consentita dalle regole del gioco in uno specifico stato.
 
-BoardLab dovrebbe mantenere questa conoscenza nel dominio del gioco affinché le
+BoardLands dovrebbe mantenere questa conoscenza nel dominio del gioco affinché le
 strategie generiche possano consumare un unico insieme autorevole di scelte
 legali.
 

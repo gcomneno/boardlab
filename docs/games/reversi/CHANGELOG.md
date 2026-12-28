@@ -1,6 +1,6 @@
 # Reversi — Changelog
 
-Reversi is an independent game instance within BoardLab.
+Reversi is an independent game instance within BoardLands.
 
 Format: https://keepachangelog.com/en/1.1.0/
 
@@ -30,4 +30,4 @@ Reversi rules, evaluation functions, game-specific
 benchmarks, interfaces and releases belong here.
 
 Shared game-engine and platform changes belong
-in the root BoardLab `CHANGELOG.md`.
+in the root BoardLands `CHANGELOG.md`.

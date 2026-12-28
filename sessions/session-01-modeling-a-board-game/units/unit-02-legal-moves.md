@@ -14,7 +14,7 @@ After studying this unit, the learner should be able to:
 
 ## Source references
 
-Primary BoardLab reference:
+Primary BoardLands reference:
 
 - `docs/architecture/overview.md`
 
@@ -30,7 +30,7 @@ Supporting reference:
 
 - `README.md`
 
-BoardLab requires algorithms to depend on abstract contracts rather than on
+BoardLands requires algorithms to depend on abstract contracts rather than on
 specific games.
 
 The explanations and examples below are original BoardLab teaching material.
@@ -64,7 +64,7 @@ A strategy should not invent its own interpretation of legality.
 If different strategies independently reimplement the rules, they can disagree
 about what moves are allowed.
 
-BoardLab's separation of responsibilities instead requires game-specific
+BoardLands's separation of responsibilities instead requires game-specific
 legality to remain with the game domain.
 
 The exact representation of `Move` remains game-specific.
@@ -124,7 +124,7 @@ A future rule change could update one implementation but not the others.
 
 The strategies would then disagree about the game itself.
 
-This violates BoardLab's intended architecture.
+This violates BoardLands's intended architecture.
 
 A generic strategy should operate through the public game contract instead.
 
@@ -180,7 +180,7 @@ A legal move is not merely an action that can be represented.
 
 It is an action permitted by the game's rules in one specific state.
 
-BoardLab should keep that knowledge in the game domain so generic strategies
+BoardLands should keep that knowledge in the game domain so generic strategies
 can consume one authoritative set of legal choices.
 
 ## Learner exercise

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression tests for the BoardLab bilingual Markdown validator."""
+"""Regression tests for the BoardLands bilingual Markdown validator."""
 
 from __future__ import annotations
 

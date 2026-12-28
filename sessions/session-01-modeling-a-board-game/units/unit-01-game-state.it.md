@@ -14,7 +14,7 @@ Dopo aver studiato questa unità, il learner dovrebbe essere in grado di:
 
 ## Riferimenti alle fonti
 
-Riferimento BoardLab primario:
+Riferimento BoardLands primario:
 
 - `docs/architecture/overview.md`
 
@@ -29,7 +29,7 @@ Riferimento di progetto di supporto:
 
 - `README.md`
 
-BoardLab richiede che i componenti rimangano comprensibili, testabili e
+BoardLands richiede che i componenti rimangano comprensibili, testabili e
 sostituibili.
 
 Le spiegazioni e gli esempi seguenti sono materiale didattico originale
@@ -111,7 +111,7 @@ Gli algoritmi di ricerca devono esplorare futuri ipotetici.
 Se applicare una mossa ipotetica modifica silenziosamente lo stato corrente
 originale, diversi rami della ricerca possono interferire tra loro.
 
-BoardLab richiede quindi una rappresentazione dello stato capace di produrre
+BoardLands richiede quindi una rappresentazione dello stato capace di produrre
 uno stato successore indipendente per la ricerca.
 
 Questo non prescrive ancora una particolare implementazione Python.

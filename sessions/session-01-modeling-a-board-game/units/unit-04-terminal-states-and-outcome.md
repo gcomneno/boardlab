@@ -14,7 +14,7 @@ After studying this unit, the learner should be able to:
 
 ## Source references
 
-Primary BoardLab reference:
+Primary BoardLands reference:
 
 - `docs/architecture/overview.md`
 
@@ -30,7 +30,7 @@ Supporting reference:
 
 - `README.md`
 
-BoardLab keeps game rules separate from generic strategy algorithms.
+BoardLands keeps game rules separate from generic strategy algorithms.
 
 The explanations and examples below are original BoardLab teaching material.
 
@@ -142,7 +142,7 @@ The same terminal state can mean:
 - loss for another;
 - draw for both.
 
-BoardLab's architecture already states that evaluation must be possible from a
+BoardLands's architecture already states that evaluation must be possible from a
 player's point of view.
 
 This avoids hiding an arbitrary universal perspective inside the domain model.
@@ -190,7 +190,7 @@ A generic strategy contains this rule:
 
 "If there are no legal moves, the game is over."
 
-A future game added to BoardLab permits a player with no legal move to pass the
+A future game added to BoardLands permits a player with no legal move to pass the
 turn.
 
 The generic strategy now terminates matches incorrectly.
@@ -208,7 +208,7 @@ Outcome explains the meaning of a completed game, often from a particular
 Strategic evaluation is related but distinct and may also apply to non-terminal
 states.
 
-Keeping these concepts separate prepares BoardLab for later generic search
+Keeping these concepts separate prepares BoardLands for later generic search
 algorithms.
 
 ## Learner exercise

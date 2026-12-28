@@ -178,6 +178,7 @@ static void test_defeat_and_restart(void)
 
     SDL_Event event = {0};
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
     event.key.keysym.sym = SDLK_r;
     m004_gui_event(&gui, &event);
 
@@ -196,6 +197,7 @@ static void test_m004_keyboard_and_mouse_focus(void)
 
     SDL_Event event = {0};
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
     event.key.keysym.sym = SDLK_DOWN;
     m004_gui_event(&gui, &event);
     assert(gui.focused_action == 0);

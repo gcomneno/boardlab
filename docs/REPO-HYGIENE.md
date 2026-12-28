@@ -4,7 +4,7 @@
 
 ## Purpose
 
-BoardLab is a public software and learning repository.
+BoardLands is a public software and learning repository.
 
 Its Git history must contain only material that is appropriate to publish,
 reviewable, and compatible with the rights of game designers, publishers,
@@ -17,7 +17,7 @@ The repository may contain:
 - original source code;
 - original study notes and explanations;
 - original diagrams and examples;
-- original games and game states created for BoardLab;
+- original games and game states created for BoardLands;
 - original exercises, quizzes, and answer keys;
 - original analyses and comparisons;
 - bibliographic and source references;
@@ -47,7 +47,7 @@ without reproducing enough protected material to replace the original.
 
 Image files are not forbidden by extension alone.
 
-Original BoardLab diagrams, charts, screenshots of BoardLab itself, and other
+Original BoardLands diagrams, charts, screenshots of BoardLands itself, and other
 publication-safe images may be tracked when their origin and publication rights
 are clear.
 

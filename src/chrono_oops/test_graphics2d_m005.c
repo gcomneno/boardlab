@@ -254,6 +254,7 @@ static void test_keyboard_focus(void)
 
     SDL_Event event = {0};
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
     event.key.keysym.sym = SDLK_DOWN;
     m005_gui_event(&gui, &event);
     assert(gui.focused_action == 0);

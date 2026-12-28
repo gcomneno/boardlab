@@ -7,7 +7,7 @@
 This map defines the source boundary for Session 01 before learning units,
 examples, quizzes, or answer keys are written.
 
-It identifies what the session may derive from existing BoardLab material,
+It identifies what the session may derive from existing BoardLands material,
 what material provides supporting context, what is deliberately deferred, and
 where original teaching interpretation will be required.
 
@@ -59,7 +59,7 @@ Role: primary project-level source.
 
 Material relevant to this session:
 
-- BoardLab is a laboratory for game engines and algorithms rather than a
+- BoardLands is a laboratory for game engines and algorithms rather than a
   collection of games;
 - the engine must not know specific games;
 - algorithms depend on abstract contracts;
@@ -165,7 +165,7 @@ Private material, if ever required for study, belongs under
 ## Preparation consequence
 
 The source coverage currently supports preparation of a foundational session
-about BoardLab's abstract game model.
+about BoardLands's abstract game model.
 
 It does not yet support claims about specific commercial games or detailed
 search algorithms.

@@ -99,6 +99,7 @@ static void test_defeat_and_restart(void)
 
     SDL_Event event = {0};
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
     event.key.keysym.sym = SDLK_r;
     m002_gui_event(&gui, &event);
 
@@ -136,6 +137,7 @@ static void test_m002_hover_routing(void)
 
     SDL_Event restart = {0};
     restart.type = SDL_KEYDOWN;
+    restart.key.repeat = 0;
     restart.key.keysym.sym = SDLK_r;
     m002_gui_event(&gui, &restart);
     assert(gui.hovered_action == -1);
@@ -160,6 +162,7 @@ static void test_m002_focus_and_availability(void)
 
     SDL_Event event = {0};
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
     event.key.keysym.sym = SDLK_DOWN;
     m002_gui_event(&gui, &event);
     assert(gui.focused_action == 0);

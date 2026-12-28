@@ -209,5 +209,5 @@ Game-specific rules, mathematical models, probability
 analysis, Web interfaces, tournaments and versions
 belong here.
 
-Shared BoardLab infrastructure belongs in the root
+Shared BoardLands infrastructure belongs in the root
 `CHANGELOG.md`.

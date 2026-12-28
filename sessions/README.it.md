@@ -5,7 +5,7 @@
 ## Scopo
 
 Questa directory contiene i percorsi didattici strutturati canonici di
-BoardLab.
+BoardLands.
 
 La preparazione del repository e lo studio attivo vengono tracciati
 separatamente.

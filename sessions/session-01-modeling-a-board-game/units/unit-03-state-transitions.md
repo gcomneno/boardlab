@@ -14,7 +14,7 @@ After studying this unit, the learner should be able to:
 
 ## Source references
 
-Primary BoardLab reference:
+Primary BoardLands reference:
 
 - `docs/architecture/overview.md`
 
@@ -29,7 +29,7 @@ Supporting reference:
 
 - `README.md`
 
-BoardLab requires engine, game, and strategy responsibilities to remain
+BoardLands requires engine, game, and strategy responsibilities to remain
 separated and components to remain understandable and testable.
 
 The explanations and examples below are original BoardLab teaching material.
@@ -148,7 +148,7 @@ Successor A and successor B must be independently usable.
 Exploring candidate A must not alter the state from which candidate B is later
 derived.
 
-BoardLab therefore requires state transitions that preserve independence
+BoardLands therefore requires state transitions that preserve independence
 between hypothetical search branches.
 
 This requirement does not yet prescribe whether the future Python

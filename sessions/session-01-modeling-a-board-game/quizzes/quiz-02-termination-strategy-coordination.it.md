@@ -102,7 +102,7 @@ D. Definire come vengono rappresentati i pezzi di un gioco concreto.
 
 ## Domanda 6 — Confine delle dipendenze
 
-Viene aggiunto un nuovo gioco concreto a BoardLab.
+Viene aggiunto un nuovo gioco concreto a BoardLands.
 
 Gli sviluppatori scoprono di dover modificare la logica generica di `Match`
 perché contiene assunzioni sul layout del tabellone del gioco precedente.

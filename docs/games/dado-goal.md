@@ -162,7 +162,7 @@ The intended browser location is alongside Tre Sigilli, at
 
 The original rules contain no strategic decisions during a turn.
 Random simulation must not be presented as strategic AI.
-BoardLab strategies must not be incorporated automatically.
+BoardLands strategies must not be incorporated automatically.
 Tre Sigilli and other games remain outside this change.
 
 Future development must provide reproducible tests, preserve the confirmed

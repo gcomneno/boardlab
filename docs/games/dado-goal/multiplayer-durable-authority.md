@@ -16,7 +16,7 @@ baseline until the durable adapter passes qualification.
 
 All implementation remains specific to Dado Goal.
 
-Do not modify the shared BoardLab engine, Tre Sigilli
+Do not modify the shared BoardLands engine, Tre Sigilli
 or Reversi.
 
 ## 3. Current components

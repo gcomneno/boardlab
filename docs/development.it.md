@@ -2,7 +2,7 @@
 
 [English](development.md) | [Italiano](development.it.md)
 
-Questa guida permette di preparare e verificare BoardLab partendo da un clone
+Questa guida permette di preparare e verificare BoardLands partendo da un clone
 pulito del repository.
 
 ## Requisiti
@@ -83,7 +83,7 @@ che richiede l'aggiornamento.
 uv add nome-pacchetto
 ```
 
-Le dipendenze di runtime devono essere necessarie al funzionamento di BoardLab,
+Le dipendenze di runtime devono essere necessarie al funzionamento di BoardLands,
 non soltanto allo sviluppo.
 
 ## Aggiunta di una dipendenza di sviluppo

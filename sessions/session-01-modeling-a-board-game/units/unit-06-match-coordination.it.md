@@ -16,7 +16,7 @@ Dopo aver studiato questa unità, il learner dovrebbe essere in grado di:
 
 ## Riferimenti alle fonti
 
-Riferimento BoardLab primario:
+Riferimento BoardLands primario:
 
 - `docs/architecture/overview.md`
 
@@ -33,7 +33,7 @@ Riferimento di supporto:
 
 - `README.md`
 
-BoardLab richiede che motore, gioco e strategia rimangano separati.
+BoardLands richiede che motore, gioco e strategia rimangano separati.
 
 Le spiegazioni e gli esempi seguenti sono materiale didattico originale
 BoardLab.
@@ -153,7 +153,7 @@ Questi dettagli rimangono dietro i rispettivi confini.
 
 ## Direzione delle dipendenze
 
-L'architettura prevista da BoardLab mantiene i componenti generici dipendenti
+L'architettura prevista da BoardLands mantiene i componenti generici dipendenti
 dai contratti invece che dalla conoscenza dei giochi concreti.
 
 Concettualmente:
@@ -243,7 +243,7 @@ dall'interfaccia.
 
 ## Scenario problematico
 
-Viene aggiunto un nuovo gioco a BoardLab.
+Viene aggiunto un nuovo gioco a BoardLands.
 
 Per supportarlo è necessario modificare il coordinatore generico `Match` perché
 contiene assunzioni su come funziona il tabellone del gioco precedente.
@@ -286,14 +286,14 @@ stato corrente
 → turno successivo o risultato
 
 Questa è la base concettuale sulla quale potranno essere costruiti la futura
-implementazione BoardLab e gli algoritmi di ricerca.
+implementazione BoardLands e gli algoritmi di ricerca.
 
 ## Takeaway
 
 Un `Match` generico coordina un gioco senza possederne le regole o gli algoritmi
 decisionali.
 
-Confini chiari permettono a BoardLab di aggiungere nuovi giochi e nuove
+Confini chiari permettono a BoardLands di aggiungere nuovi giochi e nuove
 strategie indipendentemente.
 
 Il valore dell'architettura deriva non soltanto dai singoli concetti, ma anche

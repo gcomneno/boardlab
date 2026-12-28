@@ -54,19 +54,19 @@ jobs:
           -B build/chrono-oops
           -DCMAKE_BUILD_TYPE=Release
 
-      - name: Configure MSYS2 / MinGW64 (Windows)
+      - name: Configure MSYS2 / UCRT64 (Windows)
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-pkgconf
-            mingw-w64-x86_64-SDL2
-            mingw-w64-x86_64-SDL2_ttf
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-sdl2-compat
+            mingw-w64-ucrt-x86_64-sdl2-ttf
 
       - name: Configure Release (Windows)
         if: runner.os == 'Windows'
@@ -121,9 +121,25 @@ jobs:
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: |
+          set -euo pipefail
           mkdir -p dist/windows-runtime
-          for exe in build/chrono-oops/chrono-oops.exe build/chrono-oops/chrono-oops-2d.exe; do
-            ldd "$exe" | awk '{print $3}' | grep -E '^/mingw64/bin/.*\.dll$' >> dist/windows-runtime-list.txt || true
+          : > dist/windows-runtime-list.txt
+          # SDL3 may be loaded dynamically by SDL2.dll: seed it explicitly.
+          for image in build/chrono-oops/chrono-oops.exe \
+                       build/chrono-oops/chrono-oops-2d.exe \
+                       /ucrt64/bin/SDL2.dll /ucrt64/bin/SDL2_ttf.dll \
+                       /ucrt64/bin/SDL3.dll; do
+            test -f "$image"
+            case "$image" in
+              /ucrt64/bin/*.dll)
+                printf '%s\n' "$image" >> dist/windows-runtime-list.txt ;;
+            esac
+            deps="$(ldd "$image")"
+            if [[ "$deps" == *"not found"* ]]; then
+              printf '%s\n' "$deps" >&2
+              exit 1
+            fi
+            printf '%s\n' "$deps" | awk '$3 ~ /^\/ucrt64\/bin\/.*\.dll$/ { print $3 }' >> dist/windows-runtime-list.txt
           done
           sort -u dist/windows-runtime-list.txt -o dist/windows-runtime-list.txt
           while IFS= read -r dll; do
@@ -131,6 +147,7 @@ jobs:
           done < dist/windows-runtime-list.txt
           test -n "$(find dist/windows-runtime -maxdepth 1 -iname '*SDL2*.dll' -print -quit)"
           test -n "$(find dist/windows-runtime -maxdepth 1 -iname '*SDL2_ttf*.dll' -print -quit)"
+          test -f dist/windows-runtime/SDL3.dll
 
       - name: Stage native executable and instructions
         shell: pwsh

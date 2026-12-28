@@ -4,7 +4,7 @@
 
 ## Purpose
 
-This directory contains BoardLab's canonical structured learning paths.
+This directory contains BoardLands's canonical structured learning paths.
 
 Repository preparation and active study are tracked separately.
 

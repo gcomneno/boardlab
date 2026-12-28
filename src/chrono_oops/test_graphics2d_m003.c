@@ -21,6 +21,7 @@ static void turn(M003Gui *gui)
 {
     SDL_Event event = {0};
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
     event.key.keysym.sym = SDLK_SPACE;
     m003_gui_event(gui, &event);
 }
@@ -29,6 +30,7 @@ static void restart(M003Gui *gui)
 {
     SDL_Event event = {0};
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
     event.key.keysym.sym = SDLK_r;
     m003_gui_event(gui, &event);
 }
@@ -164,6 +166,7 @@ static void test_m003_hover_routing(void)
 
     SDL_Event restart = {0};
     restart.type = SDL_KEYDOWN;
+    restart.key.repeat = 0;
     restart.key.keysym.sym = SDLK_r;
     m003_gui_event(&gui, &restart);
     assert(gui.hovered_action == -1);
@@ -180,6 +183,7 @@ static void test_m003_keyboard_focus(void)
 
     SDL_Event event = {0};
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
 
     event.key.keysym.sym = SDLK_DOWN;
     m003_gui_event(&gui, &event);
@@ -232,6 +236,7 @@ static void test_m003_keyboard_focus(void)
 
     SDL_Event space = {0};
     space.type = SDL_KEYDOWN;
+    space.key.repeat = 0;
     space.key.keysym.sym = SDLK_SPACE;
     m003_gui_event(&reference, &space);
 

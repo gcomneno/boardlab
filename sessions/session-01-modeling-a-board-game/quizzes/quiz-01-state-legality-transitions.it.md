@@ -84,7 +84,7 @@ D. Il comando CLI usato per avviare la partita.
 
 ## Domanda 4 — Responsabilità della legalità
 
-BoardLab acquisisce una strategia Random Legal e una futura strategia di
+BoardLands acquisisce una strategia Random Legal e una futura strategia di
 ricerca.
 
 Entrambe implementano separatamente la regola concreta secondo cui una mossa

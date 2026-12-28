@@ -15,7 +15,7 @@ Dopo aver studiato questa unità, il learner dovrebbe essere in grado di:
 
 ## Riferimenti alle fonti
 
-Riferimento BoardLab primario:
+Riferimento BoardLands primario:
 
 - `docs/architecture/overview.md`
 
@@ -32,7 +32,7 @@ Riferimento di supporto:
 
 - `README.md`
 
-BoardLab mantiene separate le regole del gioco dagli algoritmi di strategia
+BoardLands mantiene separate le regole del gioco dagli algoritmi di strategia
 generici.
 
 Le spiegazioni e gli esempi seguenti sono materiale didattico originale
@@ -147,7 +147,7 @@ Lo stesso stato terminale può significare:
 - sconfitta per un altro;
 - pareggio per entrambi.
 
-L'architettura BoardLab stabilisce già che la valutazione debba essere possibile
+L'architettura BoardLands stabilisce già che la valutazione debba essere possibile
 dal punto di vista di un giocatore.
 
 Questo evita di nascondere nel modello di dominio una prospettiva universale
@@ -197,7 +197,7 @@ Una strategia generica contiene questa regola:
 
 "Se non esistono mosse legali, il gioco è terminato."
 
-Un futuro gioco aggiunto a BoardLab permette invece a un giocatore senza mosse
+Un futuro gioco aggiunto a BoardLands permette invece a un giocatore senza mosse
 legali di passare il turno.
 
 La strategia generica termina ora le partite in modo errato.
@@ -215,7 +215,7 @@ prospettiva di un particolare `Player`.
 La valutazione strategica è collegata ma distinta e può applicarsi anche a
 stati non terminali.
 
-Mantenere separati questi concetti prepara BoardLab ai successivi algoritmi di
+Mantenere separati questi concetti prepara BoardLands ai successivi algoritmi di
 ricerca generici.
 
 ## Esercizio per il learner

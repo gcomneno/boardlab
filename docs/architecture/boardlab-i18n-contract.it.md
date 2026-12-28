@@ -1,4 +1,4 @@
-# BoardLab — Contratto di internazionalizzazione browser (M0)
+# BoardLands — Contratto di internazionalizzazione browser (M0)
 
 [English](boardlab-i18n-contract.md) | [Italiano](boardlab-i18n-contract.it.md)
 
@@ -6,7 +6,7 @@ Stato: PROPOSTO — BoardLab #33
 
 ## 1. Scopo
 
-Fornire interfacce in inglese e italiano per i giochi browser BoardLab senza modificare le regole.
+Fornire interfacce in inglese e italiano per i giochi browser BoardLands senza modificare le regole.
 
 Destinatari iniziali:
 

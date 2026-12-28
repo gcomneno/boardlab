@@ -168,7 +168,7 @@ in `web/dado-goal`. Questo documento non crea tale implementazione.
 
 Le regole originali non prevedono decisioni strategiche durante una mano.
 Una simulazione casuale non deve essere presentata come IA strategica.
-Le strategie BoardLab non devono essere incorporate automaticamente.
+Le strategie BoardLands non devono essere incorporate automaticamente.
 Tre Sigilli e gli altri giochi restano fuori da questa modifica.
 
 Lo sviluppo futuro deve prevedere test riproducibili, preservare quantità

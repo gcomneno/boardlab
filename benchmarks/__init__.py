@@ -1,1 +1,1 @@
-"""BoardLab benchmark harnesses."""
+"""BoardLands benchmark harnesses."""

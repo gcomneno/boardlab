@@ -96,7 +96,7 @@ and readability validation.
 
 ### Game layout
 
-- Tre Sigilli title and BoardLab/GiadaWare identity.
+- Tre Sigilli title and BoardLands/GiadaWare identity.
 - Territorial scores for both players.
 - Turn, phase, and contextual instructions.
 - Classic 4×4 board with adequate touch targets.

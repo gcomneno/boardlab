@@ -176,7 +176,7 @@ diventi **Prepared**.
 
 ## Copertura delle fonti
 
-La sessione utilizza attualmente le fonti del repository BoardLab già
+La sessione utilizza attualmente le fonti del repository BoardLands già
 identificate nella source coverage map.
 
 Fonti primarie:
@@ -269,7 +269,7 @@ La checkbox di studio della Sessione 01 rimane quindi incompleta.
 Un interview bank dedicato non è necessario per questa sessione fondamentale.
 
 La Sessione 01 è focalizzata sulla costruzione del modello mentale del dominio
-BoardLab e dei confini delle responsabilità.
+BoardLands e dei confini delle responsabilità.
 
 Materiale orientato ai colloqui potrà essere introdotto successivamente quando
 l'ambito includerà review architetturale, trade-off algoritmici o discussioni

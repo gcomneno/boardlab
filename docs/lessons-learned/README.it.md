@@ -1,4 +1,4 @@
-# BoardLab — LeLe architetturali
+# BoardLands — LeLe architetturali
 
 [English](README.md) | [Italiano](README.it.md)
 

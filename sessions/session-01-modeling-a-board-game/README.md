@@ -17,9 +17,9 @@ The central idea is to describe gameplay in terms of states, legal moves,
 state transitions, terminal conditions, players, strategies, and match
 coordination.
 
-## Relationship with BoardLab
+## Relationship with BoardLands
 
-The session prepares the concepts already introduced by BoardLab's architecture:
+The session prepares the concepts already introduced by BoardLands's architecture:
 
 - `Game`;
 - `GameState`;
