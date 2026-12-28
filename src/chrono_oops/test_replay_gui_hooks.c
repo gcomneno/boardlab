@@ -15,6 +15,7 @@ static void test_restart_events(void)
     SDL_Event event = {0};
 
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
     event.key.keysym.sym = SDLK_r;
     assert(replay_restart_event(&event, 1));
     assert(replay_restart_event(&event, 5));

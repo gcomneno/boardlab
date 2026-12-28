@@ -209,6 +209,7 @@ static void test_sdl_event_routes(void)
 
         SDL_Event event = {0};
         event.type = SDL_KEYDOWN;
+        event.key.repeat = 0;
         event.key.keysym.sym = SDLK_SPACE;
         handle_event(&event, &state, message, sizeof(message), &running);
         assert(state.turn == 2);
@@ -300,6 +301,7 @@ static void test_m001_focus_and_availability(void)
 
     SDL_Event event = {0};
     event.type = SDL_KEYDOWN;
+    event.key.repeat = 0;
     event.key.keysym.sym = SDLK_DOWN;
     handle_event(&event, &state, message, sizeof(message), &running);
     assert(m001_focus.focused_action == 0);
@@ -400,6 +402,7 @@ static void test_m001_mouse_feedback(void)
 
     SDL_Event keyboard = {0};
     keyboard.type = SDL_KEYDOWN;
+    keyboard.key.repeat = 0;
     keyboard.key.keysym.sym = SDLK_DOWN;
     handle_event(&keyboard, &state, message, sizeof(message), &running);
 
