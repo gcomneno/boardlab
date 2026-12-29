@@ -41,7 +41,8 @@
       "target": [
         "AppImage"
       ],
-      "category": "Education"
+      "category": "Education",
+      "executableName": "arca-di-darwin-desktop"
     }
   }
 }
