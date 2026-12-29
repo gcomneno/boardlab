@@ -1,7 +1,7 @@
 import {
   initial, rulesFor, player, legalMoves, applyMove, territoryScore, outcome
 } from "./engine.mjs";
-import { validateStrategy } from "./strategies.mjs";
+import { validateStrategy, difficultyConfiguration } from "./strategies.mjs";
 import { analyzeMove, cellControl } from "./guided-analysis.mjs";
 import { challengeById, evaluateChallenge, fromPlayer, samePosition } from "./challenge.mjs";
 
@@ -203,6 +203,8 @@ function parseNumber(id) {
 }
 
 function selectedConfiguration() {
+  const profile = $("difficulty-profile").value;
+  if (profile !== "custom") return difficultyConfiguration(profile);
   const algorithm = $("algorithm").value;
   const parameters = {};
 
@@ -219,6 +221,20 @@ function selectedConfiguration() {
   return validateStrategy({ algorithm, parameters });
 }
 
+function applyDifficulty() {
+  const profile = $("difficulty-profile").value;
+  if (profile === "custom") return;
+  const config = difficultyConfiguration(profile);
+  $("algorithm").value = config.algorithm;
+  for (const [name, value] of Object.entries(config.parameters)) $(name).value = String(value);
+  showStrategyFields();
+}
+
+function markCustom() {
+  $("difficulty-profile").value = "custom";
+  showStrategyFields();
+}
+
 function showStrategyFields() {
   const algorithm = $("algorithm").value;
   for (const field of document.querySelectorAll(".strategy-parameter")) {
@@ -228,6 +244,7 @@ function showStrategyFields() {
 
 function describeStrategy(config) {
   const { algorithm, parameters } = config;
+  if (algorithm === "exact_classic") return translate("exactClassic");
   if (algorithm === "random") {
     return formatMessage("strategyRandom", { seed: parameters.seed });
   }
@@ -264,6 +281,8 @@ function scheduleAiTurn() {
 }
 
 function showAiError(message) {
+  if ([activeConfig, activeNorthConfig].some(c => c?.algorithm === "exact_classic"))
+    $("strategy-panel").open = true;
   if (mode === "challenge") {
     challengeRequest = null;
     challengeFailed = true;
@@ -429,7 +448,12 @@ function bindWorker(worker) {
       if (data.id !== 0 &&
           (!aiPending || data.id !== workerRequestId)) return;
 
-      showAiError(data.message ?? translate("engineError"));
+      if (data.code === "EXACT_UNAVAILABLE") {
+        $("strategy-panel").open = true;
+        showAiError(translate("exactUnavailable"));
+      } else {
+        showAiError(data.message ?? translate("engineError"));
+      }
       return;
     }
 
@@ -647,9 +671,12 @@ function reset(size = rulesFor(state).size) {
           algorithm: $("north-algorithm").value
         });
       }
+      if (size !== 4 && [nextConfig, nextNorthConfig].some(c => c?.algorithm === "exact_classic"))
+        throw new Error(translate("exactClassicOnly"));
       nextWorker = createGameWorker();
     }
   } catch (error) {
+    $("strategy-panel").open = true;
     $("strategy-error").textContent = error.message;
     return;
   }
@@ -744,7 +771,10 @@ $("mode").addEventListener("change", () => {
   $("ai-vs-ai-settings").hidden = $("mode").value !== "ai_vs_ai";
   reset();
 });
-$("algorithm").addEventListener("change", showStrategyFields);
+$("difficulty-profile").addEventListener("change", applyDifficulty);
+$("algorithm").addEventListener("change", markCustom);
+for (const name of ["depth", "simulations", "exploration", "seed"])
+  $(name).addEventListener("input", markCustom);
 initializeLocale(() => {
   updateBoardInfo();
   updateStrategyDescription();
