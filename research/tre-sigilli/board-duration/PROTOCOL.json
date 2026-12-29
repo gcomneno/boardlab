@@ -1,0 +1,45 @@
+{
+  "issue": 170,
+  "baseline": "8327d5dc2121aa83bc2800f35d6abaac332d01aa",
+  "status": "FROZEN_BEFORE_EXECUTION",
+  "researchOnly": true,
+  "budgets": [
+    {"size": 3, "seals": 2, "placement": 4, "referenceManeuver": 8, "maneuvers": [4, 8, 12], "exact": true},
+    {"size": 4, "seals": 3, "placement": 6, "referenceManeuver": 12, "maneuvers": [8, 12, 16], "exact": true},
+    {"size": 5, "seals": 4, "placement": 8, "referenceManeuver": 16, "maneuvers": [8, 16, 24], "exact": false},
+    {"size": 6, "seals": 5, "placement": 10, "referenceManeuver": 20, "maneuvers": [12, 20, 28], "exact": false}
+  ],
+  "rules": "Alternating placement, NORTH first, fixed seal count; after placement one orthogonal slide to empty cell. Territory is strictly greater occupancy influence on self and orthogonal neighbors. End at budget or no legal move, score territory, not automatic defeat. Only maneuver duration changes; even equal opportunities per side if not blocked. 2x2 excluded. Mini reference is a research candidate (four maneuvers per seal per side as in Classic), not production.",
+  "referenceGate": {
+    "initial": 0, "openingDraws": 16,
+    "postPlacement": {"south": 26236, "draw": 105532, "north": 28392},
+    "randomProbabilities": [0.373940239326, 0.251072185207, 0.374987575467],
+    "randomTolerance": 1e-10
+  },
+  "method": {
+    "exact": "Exhaustive structural layers, backward normalized minimax and random-play probability recurrence; deterministic first legal optimal policy versus uniform random independently for each role. All completed placements reachable. Mini isolated 9-cell kernel cross-checked against generic grid operations; Classic reuses qualified bitmask kernel, with only external turn stop. Initial, every opening, post-placement outcome counts, random N-minus-S and skill-net outcome.",
+    "larger": "Estimate direct dense layer count and packed bytes before any enumeration; no exact 5x5/6x6. Reuse web legalMoves/applyMove/territoryScore and createStrategy. Proxy actual maneuver turn into valid production turn preserving player and true remaining horizon up to depth <=2; research termination uses actual budget. Reference production early blocking/scoring/terminal agrees with wrapper on each sampled reference trajectory.",
+    "opening": "For each larger board and budget, all first cells x 4 distinct seeded continuations, random versus random; report cell means and pooled net outcomes, not exact opening values. Same seeds per cell across budgets for paired duration effect.",
+    "placement": "For each larger board and budget, 12 independently generated fixed legal placement histories, each with 8 seeded random continuations. Same histories and continuation seeds across budgets, report spread of configuration net means. Uniform configuration enumeration and empirical histories distinct.",
+    "skill": "For all boards/budgets, 12 paired seeds per profile: Random versus alpha-beta depth 1 and depth 2 with both roles swapped. Mini uses the same terminal-first evaluation and shallow minimax in isolated kernel. Fixed deterministic budgets and independent seeded opponent instances; report role-specific and paired mean net outcomes, timing p95 and illegal moves. Exact Mini and Classic additionally analytic exact-policy-versus-random.",
+    "seeds": "Opening seed 1000 + cell*4 + repetition; placement-history seed 2000 + history; continuations seed 3000 + history*8 + repetition; paired skill seeds 4001..4012, derive independent NORTH/SOUTH streams from seed and role. Reuse across budgets unchanged.",
+    "uncertainty": "Pointwise two-sided 95% Hoeffding interval for bounded net outcomes [-1,1]: halfwidth sqrt(2*ln(40)/n), clip to support. Paired duration differences [-2,2]: twice this halfwidth. Paired strength average by seed [-1,1], n=12. Diagnostic intervals conditional on independent draws; seeded deterministic pseudorandom screen is not a representative human sample, no multiple-comparison correction."
+  },
+  "thresholds": {
+    "note": "Operational heuristics fixed before results, not universal fairness theorem or empirical human difficulty. Exact initial draw required for KEEP as introductory candidate; larger-board fairness remains INCONCLUSIVE when exact unavailable. No REMOVE from screening or insufficient evidence.",
+    "introductoryKeep": {
+      "initialMinimax": 0,
+      "minOpeningPreserveFraction": 0.5,
+      "postPlacementDecisiveFraction": [0.1, 0.8],
+      "minEachWinnerFraction": 0.02,
+      "maxAbsRandomNet": 0.1,
+      "minExactVsRandomNetEachRoleExclusive": 0,
+      "maxAlphaBeta2P95Ms": 100,
+      "illegalMoves": 0
+    },
+    "reconfigure": "A reference exact candidate fails threshold but another tested duration meets all: suggest alternate tested research duration, not production change. If no tested duration meets all, INCONCLUSIVE or unsuitable in tested scope; do not claim universal failure.",
+    "duration": "Within each exact board: material effect if initial minimax changes or decisive post-placement share or random net changes by at least 0.10 from reference. Larger boards: paired net opening-screen change >=0.10 and pointwise 95% interval excluding zero to support a material sampled effect, otherwise INCONCLUSIVE. No global extrapolation.",
+    "playability": "No illegal moves and local warm alpha-beta depth-2 p95 <=100ms in bounded screen. Not human usability or measured browser/device performance.",
+    "stop": "120s total subprocess wall time, 512 MiB total RSS, online monitor and in-process checks; stop on first breach or reference mismatch, retain partial evidence and report unmet gates; no retuning or automatic extra runs."
+  }
+}
