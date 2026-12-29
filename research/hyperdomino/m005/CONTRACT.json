@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "mission": "HYPERDOMINO-M005",
+  "title": "Symmetry Engine",
+  "baseline_commit": "3b7786fced7f16dca1984e3bf8aeb9a90416d7b2",
+  "state": "CONTRACT_FROZEN",
+  "crc": {
+    "scope": [
+      "Geometric transformations and position orbits",
+      "Seven canonical symmetry goals",
+      "Exact weight compatibility and configuration counts",
+      "Game contract and terminal conditions",
+      "Deterministic solvable challenge generation",
+      "Exact bounded goal-set search",
+      "Structural symmetry feedback",
+      "Candidate symmetry lower bounds"
+    ],
+    "baseline": [
+      "M001 canonical specification",
+      "M002 immutable mathematical core",
+      "M003 reconstruction architecture",
+      "M004 solver evidence and limitations"
+    ],
+    "advantage": "Support structural goal sets without enumerating all symmetric target configurations",
+    "falsification": [
+      "Incorrect geometric transformation or orbit",
+      "Incorrect combinatorial count",
+      "Invalid weight compatibility decision",
+      "Invalid generated witness",
+      "Incorrect terminal outcome",
+      "False optimality or impossibility certificate",
+      "Heuristic admissibility or consistency violation"
+    ],
+    "stop": [
+      "Unresolved mandatory correctness violation",
+      "Experimental budget exhausted",
+      "No demonstrated benefit for optional optimization"
+    ],
+    "budget": {
+      "experimental_seconds": 120,
+      "additional_cost_eur": 0,
+      "planned_remote_ci_runs": 1,
+      "automatic_experiment_retries": 0
+    }
+  },
+  "geometry": {
+    "coordinates": "x=cell,z=depth",
+    "dimensions": [
+      8,
+      8
+    ],
+    "bit_order": "MSB_FIRST",
+    "goals": {
+      "VERTICAL_MIRROR": {
+        "orbit_histogram": {
+          "2": 32
+        },
+        "weight_32_count": 601080390
+      },
+      "HORIZONTAL_MIRROR": {
+        "orbit_histogram": {
+          "2": 32
+        },
+        "weight_32_count": 601080390
+      },
+      "CENTRAL_SYMMETRY": {
+        "orbit_histogram": {
+          "2": 32
+        },
+        "weight_32_count": 601080390
+      },
+      "DOUBLE_MIRROR": {
+        "orbit_histogram": {
+          "4": 16
+        },
+        "weight_32_count": 12870
+      },
+      "DIAGONAL_SYMMETRY": {
+        "orbit_histogram": {
+          "1": 8,
+          "2": 28
+        },
+        "weight_32_count": 4965766470
+      },
+      "QUARTER_TURN": {
+        "orbit_histogram": {
+          "4": 16
+        },
+        "weight_32_count": 12870
+      },
+      "FULL_D4": {
+        "orbit_histogram": {
+          "4": 4,
+          "8": 6
+        },
+        "weight_32_count": 150
+      }
+    }
+  },
+  "game_contract": {
+    "operators": [
+      "R_UP",
+      "R_DOWN",
+      "F",
+      "S",
+      "T"
+    ],
+    "restricted_alphabets_supported": true,
+    "unit_move_cost": true,
+    "effective_moves_only": true,
+    "victory_before_budget_exhaustion": true,
+    "initially_satisfied_manual_level": "WIN",
+    "initially_satisfied_generated_level": "REJECT",
+    "incompatible_weight": "REJECT",
+    "compatible_weight_implies_bounded_reachability": false,
+    "compatible_weight_implies_restricted_reachability": false
+  },
+  "generation": {
+    "construct_compatible_symmetric_target": true,
+    "seeded_determinism": true,
+    "reversible_effective_scrambling": true,
+    "inverse_witness_verification": true,
+    "reject_immobile_target_before_scrambling": true,
+    "bounded_attempts": true,
+    "maximum_attempts": 32,
+    "reject_initially_satisfied_goal": true,
+    "witness_terminates_at_first_goal": true,
+    "scramble_length_is_exact_distance": false,
+    "silent_replacement": false
+  },
+  "solver": {
+    "objective": "MINIMUM_DISTANCE_TO_GOAL_SET",
+    "reference": "BFS",
+    "goal_set_enumeration": false,
+    "geometric_canonicalization_for_search": false,
+    "reuse_search_limits_and_status_contract": true,
+    "resource_limit_implies_impossibility": false,
+    "heuristics": {
+      "H06": "MAX_OVER_ASSIGNED_GENERATORS_CEIL_V_OVER_32",
+      "H07": "CEIL_ORBIT_DEFECT_OVER_16",
+      "composition": "MAX",
+      "weight_constrained_orbit_defect": "OPTIONAL_RESEARCH"
+    },
+    "informed_solver_promotion": "NOT_AUTOMATIC"
+  },
+  "feedback": {
+    "goal_satisfied": true,
+    "violating_positions": true,
+    "mixed_orbits": true,
+    "orbit_defect": true,
+    "human_difficulty_inference": false
+  },
+  "qualification": {
+    "Q05": "MANDATORY",
+    "Q02": "APPLICABLE",
+    "Q03": "APPLICABLE",
+    "Q04": "APPLICABLE",
+    "coordinate_checks": "ALL_64_POSITIONS_PER_TRANSFORMATION",
+    "weight_checks": "ALL_65_WEIGHTS_PER_GOAL",
+    "independent_predicate_oracle": true,
+    "independent_small_distance_oracle": true,
+    "negative_generation_controls": "SEPARATE_FROM_ELIGIBLE_CASES",
+    "certificate_violations_allowed": 0,
+    "mandatory_correctness_violations_allowed": 0
+  },
+  "deferred": [
+    "Antisymmetry",
+    "Web integration M007",
+    "Human difficulty qualification M008",
+    "Geometric move-graph quotient without proof",
+    "Exhaustive enumeration of full goal sets"
+  ],
+  "protected_sources": {
+    "docs/games/hyperdomino/SYMMETRY.md": "18252b969d9f9621307f999df73b28f280dde4a49e6d6582d5314348f0479f68",
+    "docs/games/hyperdomino/SOLVER-MODEL.md": "51474717cbf6a8a388692f5e3c2eac005923b4b26de49ac4bb66cc2e1fb56ad4",
+    "docs/games/hyperdomino/QUALIFICATION-PLAN.md": "b9b69f600be0280277935b7bfe09a3ff2f0b40c806b60c4de46c9519dc54c7e0",
+    "docs/games/hyperdomino/IMPLEMENTATION-ROADMAP.md": "cebae783f7ee4e087776162b9c969b01bc409f1d17c01ad7f15eb00a4955b111",
+    "src/boardlab/games/hyperdomino.py": "35793a0d719d98fcb5e4642da833fde4185b385f77742fc86b361093204e43b2",
+    "src/boardlab/games/hyperdomino_reconstruction.py": "6c702c92323bcb76b3eecb8ba78e8f26ffc605644d446612cdcd7bac7b86c471",
+    "src/boardlab/games/hyperdomino_generator.py": "788e82490dee77d31ec223582b11abf49129eeacb08d94921082dfd5f683cf91",
+    "src/boardlab/games/hyperdomino_solver.py": "feea8e1f65d6725aa3237c8806bcce8638df00ec5fa06552902ffdc8a8d94113",
+    "research/hyperdomino/m004/SHA256SUMS": "4628d65f138b49709d63c0468db33d1e143cba89d6c6b19580a4852d43eaa383"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "mission": "HYPERDOMINO-M005",
+  "state": "LOCALLY_QUALIFIED",
+  "publication_status": "PENDING",
+  "engineering_verdict": "PASS",
+  "scientific_verdict": "PARTIAL",
+  "qualification": {
+    "Q02": "PASS_WITHIN_TESTED_SCOPE",
+    "Q03": "PASS_WITHIN_TESTED_SCOPE",
+    "Q04": "PASS_WITHIN_TESTED_SCOPE",
+    "Q05": "PASS_WITHIN_TESTED_SCOPE"
+  },
+  "geometry": {
+    "goals": 7,
+    "coordinate_cases": 320,
+    "weight_count_cases": 455,
+    "predicate_feedback_samples": 1358
+  },
+  "generation": {
+    "constructive_cases": 252,
+    "reproducible_cases": 252,
+    "odd_diagonal_weight_cases": 4,
+    "extreme_weight_controls": 14,
+    "goal_preserving_alphabet_controls": 2,
+    "exp005_immobile_target_regression": "PASS",
+    "universal_generation_claim": false
+  },
+  "solver": {
+    "reference": "BFS",
+    "independent_distance_cases": 84,
+    "insufficient_budget_cases": 84,
+    "resource_limit_controls": 3,
+    "certificate_violations": 0,
+    "goal_set_enumeration": false,
+    "geometric_quotient": false
+  },
+  "heuristics": {
+    "correctness": "PASS_WITHIN_TESTED_SCOPE",
+    "certified_cases": 84,
+    "consistency_population": 910,
+    "distance_histogram": {
+      "1": 44,
+      "2": 40
+    },
+    "mean_tightness": 0.7619047619047619,
+    "exact_cases": 44,
+    "all_estimates_equal_one": true,
+    "h06_dominated_by_h07": true,
+    "dominance_argument": "Generator mismatches are bounded by twice the orbit minority population.",
+    "maximum_composition_redundant": true,
+    "operational_advantage": "NOT_DEMONSTRATED",
+    "disposition": "STOP_OPTIONAL_OPTIMIZATION",
+    "informed_solver_promotion": "NO_GO",
+    "independent_holdout": false
+  },
+  "incidents": [
+    {
+      "id": "M005-A4",
+      "issue": "Game outcome contract mismatch",
+      "resolution": "Contract alignment and foreign-level guard",
+      "status": "RESOLVED"
+    },
+    {
+      "id": "M005-A5",
+      "issue": "Ruff B010",
+      "resolution": "Direct assignments with targeted typing ignores",
+      "status": "RESOLVED"
+    },
+    {
+      "id": "M005-A12",
+      "status": "TIMEOUT",
+      "exit_code": 124,
+      "wall_ms": 40015
+    },
+    {
+      "id": "M005-A12-R2",
+      "status": "TIMEOUT",
+      "exit_code": 124,
+      "wall_ms": 55011
+    }
+  ],
+  "crc": {
+    "scope": "PASS",
+    "baseline": "PASS",
+    "advantage": "PASS_STRUCTURAL_GOAL_SET_SUPPORT",
+    "falsification": "NO_OBSERVED_MANDATORY_VIOLATIONS",
+    "stop": "OPTIONAL_HEURISTIC_OPTIMIZATION_STOPPED",
+    "budget": {
+      "experimental_limit_seconds": 120,
+      "a7_wall_ms": 1488,
+      "a9_wall_ms": 1992,
+      "a11_qualification_wall_ms": 16685,
+      "a11_screening_wall_ms": 486,
+      "recorded_experimental_wall_ms": 20651,
+      "original_recorded_total_wall_ms": 115677,
+      "original_regression": "INCOMPLETE_TIMEOUT",
+      "additional_engineering_qa": {
+        "approval": "EXPLICIT_OPERATOR_APPROVAL_2026-12-29",
+        "limit_ms": 180000,
+        "wall_ms": 71289,
+        "result": "PASS",
+        "tests_passed": 1970,
+        "tests_failed": 0,
+        "execution": "SINGLE_FULL_RUN"
+      },
+      "combined_recorded_wall_ms": 186966,
+      "timing_scope": "Recorded blocks, not total development time",
+      "additional_cost_eur": 0,
+      "planned_remote_ci_runs": 1,
+      "automatic_retries": 0
+    }
+  },
+  "limitations": [
+    "Finite sampled qualification, not exhaustive 64-bit search",
+    "Restricted alphabets may prevent generation or reachability",
+    "Scramble length is not certified optimal distance",
+    "Heuristic screening reused shallow solver fixtures",
+    "No operational speedup established",
+    "Human difficulty remains unqualified",
+    "Violating positions identify mixed-orbit membership, not a unique minimum correction set"
+  ],
+  "deferred": [
+    "Antisymmetry",
+    "Web integration M007",
+    "Human difficulty qualification M008",
+    "Geometric move-graph quotient without proof",
+    "Exhaustive enumeration of full goal sets"
+  ],
+  "next_mission": "HYPERDOMINO-M006"
+}
