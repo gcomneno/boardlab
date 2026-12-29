@@ -1462,6 +1462,24 @@ test("SP-02 completed and archived Cups round-trip into fresh browsers without n
           );
           await expect(target.locator("#cup-shootout-sequence li")).toHaveCount(6);
           await expect(target.locator("#cup-shootout-kick")).toBeHidden();
+          // #160: an identical re-import is a domain no-op, not a lost ownership lifetime.
+          await expect(target.locator("#tournament-close")).toBeEnabled();
+          await expect(target.locator("#cup-storage-status")).not.toContainText("sola lettura");
+          if (i === 1) {
+            // A second tab must still see the completed Cup as read-only.
+            const reader = await fresh.newPage();
+            try {
+              await reader.goto(GAME_URL);
+              await openCup(reader);
+              await expect(reader.locator("#tournament-status")).toContainText("Campione:");
+              await expect(reader.locator("#tournament-close")).toBeDisabled();
+              await expect(reader.locator("#cup-storage-status")).toContainText("sola lettura");
+              await expect(target.locator("#tournament-close")).toBeEnabled();
+              expect(await storage(target)).toEqual(imported);
+            } finally {
+              await reader.close();
+            }
+          }
         }
       }
       expect(pageErrors).toEqual([]);
