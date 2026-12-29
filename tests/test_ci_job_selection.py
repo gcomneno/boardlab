@@ -68,6 +68,26 @@ def run_selector(repo: Path, base: str, head: str, event: str = "pull_request") 
     ("paths", "expected"),
     [
         (["src/chrono_oops/main.c"], NONE),
+        (["web/tre-sigilli/i18n.mjs", "web/tre-sigilli/index.html"], NONE),
+        (["research/tre-sigilli/classic-oracle/solver.mjs"], NONE),
+        (["research/hyperdomino/exp001/evaluate.py"], NONE),
+        (["README.md", "README.it.md", "docs/games/tre-sigilli.md"], NONE),
+        ([".github/bilingual-docs.json", "docs/research/tre-sigilli-classic.md"], NONE),
+        (["docs/games/dado-goal/distribution-contract.json"], ALL),
+        (["research/new-project/evaluate.py"], ALL),
+        (["web/new-game/app.mjs"], ALL),
+        (["docs/unknown-config.json"], ALL),
+        (["web/tre-sigilli/app.mjs", "web/dado-goal/app.mjs"], {**NONE, "dado": "true"}),
+        (
+            ["research/tre-sigilli/classic-oracle/state.mjs", "kotlin/shared.kt"],
+            {**ALL, "dado": "false"},
+        ),
+        (
+            ["docs/games/tre-sigilli.md", "android/app/src/main/AndroidManifest.xml"],
+            {**NONE, "android": "true"},
+        ),
+        (["research/hyperdomino/exp001/evaluate.py", "src/boardlab/games/hyperdomino.py"], ALL),
+        (["README.md", "scripts/select-ci-jobs.py"], ALL),
         (["web/dado-goal/app.mjs"], {**NONE, "dado": "true"}),
         (["cloudflare/dado-goal/migrations/0001.sql"], {**NONE, "dado": "true"}),
         (["tests/dado-goal-browser/package-lock.json"], {**NONE, "dado": "true"}),
@@ -94,6 +114,40 @@ def test_pr_selection(
     repo, base = history
     head = commit(repo, paths)
     assert run_selector(repo, base, head) == expected
+
+
+def test_diagnostic_reasons(history: tuple[Path, str], capsys: pytest.CaptureFixture[str]) -> None:
+    repo, base = history
+    head = commit(repo, ["README.md", "web/tre-sigilli/app.mjs", "web/dado-goal/app.mjs"])
+    assert run_selector(repo, base, head) == {**NONE, "dado": "true"}
+    diagnostics = capsys.readouterr().out
+    assert "Selection: documentation (repository validation): 1 path(s)" in diagnostics
+    assert (
+        "Selection: Tre Sigilli web (module tests in repository validation): 1 path(s)"
+        in diagnostics
+    )
+    assert "Selection: Dado Goal: 1 path(s)" in diagnostics
+
+    unknown = commit(repo, ["unknown-shared-input"])
+    assert run_selector(repo, head, unknown) == ALL
+    assert "Unclassified or shared input 'unknown-shared-input'" in capsys.readouterr().out
+
+
+def test_rename_between_newly_classified_and_shared_inputs(history: tuple[Path, str]) -> None:
+    repo, _ = history
+    head = commit(repo, ["src/shared.mjs"])
+    (repo / "web/tre-sigilli").mkdir(parents=True)
+    git(repo, "mv", "src/shared.mjs", "web/tre-sigilli/shared.mjs")
+    git(repo, "commit", "-qm", "move shared input to independent subtree")
+    assert run_selector(repo, head, git(repo, "rev-parse", "HEAD")) == ALL
+
+    before_delete = commit(repo, ["web/dado-goal/deleted.mjs"])
+    git(repo, "rm", "web/dado-goal/deleted.mjs")
+    git(repo, "commit", "-qm", "delete Dado input")
+    assert run_selector(repo, before_delete, git(repo, "rev-parse", "HEAD")) == {
+        **NONE,
+        "dado": "true",
+    }
 
 
 def test_push_runs_everything(history: tuple[Path, str]) -> None:
@@ -154,6 +208,10 @@ def test_workflow_guards_run_on_selector_failure() -> None:
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     jobs = dict(re.findall(r"^  ([\w-]+):\n(.*?)(?=^  [\w-]+:|\Z)", workflow, re.M | re.S))
     assert "needs:" not in jobs["validate"] and "    if:" not in jobs["validate"]
+    assert "run: scripts/check-repository.sh" in jobs["validate"]
+    assert (
+        "run: node --test web/tre-sigilli/*.test.mjs web/tre-sigilli/test.mjs" in jobs["validate"]
+    )
     for job in (
         "android-ui-test",
         "android-debug-apk",
