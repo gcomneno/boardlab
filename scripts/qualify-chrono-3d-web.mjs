@@ -59,27 +59,29 @@ try{
  async function start(page=p){await page.goto(url);await page.locator('#storage[data-state="ready"]').waitFor({timeout:30000});await wait(()=>logs.some(l=>l.includes('Framebuffer object created successfully')),'WebGL startup');await page.waitForTimeout(700);assert.equal(await page.locator('#error').isVisible(),false);await page.locator('#canvas').click({position:{x:12,y:12}});}
  function native(m,route){const r=spawnSync(oracle,[String(m),...route.map(String)],{env:{PATH:process.env.PATH,XDG_DATA_HOME:nativeDir,HOME:nativeDir},encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim().split('\n').filter(l=>m===1?l.startsWith('P2_'):l.startsWith('WEB_TRACE'));}
  async function expectedAt(m,expected,i){await wait(()=>trace(m).length>i,'trace '+expected[i]);assert.equal(trace(m)[i],expected[i]);}
+ async function playMission001(){
+  const ref=native(1,routes[1]),offset=trace(1).length;
+  let menuOpen=false,i=0;
+  for(const id of routes[1]){
+   const expect=async()=>{await wait(()=>trace(1).length>offset+i,'Mission 001 '+ref[i]);assert.equal(trace(1)[offset+i],ref[i]);i++;};
+   if(id===-1){
+    if(ref[i].includes('turn=5 '))await key(' ');
+    await expect();await p.waitForTimeout(1200);continue;
+   }
+   if(!menuOpen){await key('Tab');menuOpen=true;}
+   const idx=menu1.indexOf(id);assert.notEqual(idx,-1);
+   await hit(167+Math.floor(idx/13)*485+100,180+idx%13*29+12);
+   await expect();
+   if(ref[i]?.startsWith('P2_ACTION_APPLY')){
+    await expect();menuOpen=false;await p.waitForTimeout(3250);
+   }
+  }
+  assert.deepEqual(trace(1).slice(offset),ref);return ref;
+ }
  await start();await key('e');await key('1');await key('1');await p.waitForTimeout(500);
  await canvas.screenshot({path:path.join(out,'mission001-start.png')});
  // Start with a rejected other-character action; it must not consume AP.
- let menuOpen=false,ref=native(1,routes[1]),i=0;
- for(const id of routes[1]){
-  if(id===-1){
-   if(ref[i].includes('turn=5 ')){await key(' ');}
-   await expectedAt(1,ref,i++);
-   await p.waitForTimeout(1200);
-   continue;
-  }
-  if(!menuOpen){await key('Tab');menuOpen=true;}
-  const idx=menu1.indexOf(id);assert.notEqual(idx,-1);
-  await hit(167+Math.floor(idx/13)*485+100,180+idx%13*29+12);
-  await expectedAt(1,ref,i++);
-  if(ref[i]?.startsWith('P2_ACTION_APPLY')){
-   await expectedAt(1,ref,i++);menuOpen=false;
-   await p.waitForTimeout(3250);
-  }
- }
- assert.deepEqual(trace(1),ref);
+ let ref=await playMission001(),i=0;
  // Actual Hall of Fame entry through three initials + Enter.
  await p.waitForTimeout(1500);for(const char of 'abc')await key(char);await key('Enter');
  await status.and(p.locator('[data-state="saved"]')).waitFor({timeout:20000});
@@ -109,7 +111,10 @@ try{
    const rows=await new Promise((ok,no)=>{const tx=db.transaction('FILE_DATA','readonly'),store=tx.objectStore('FILE_DATA'),req=store.openCursor(),result={};req.onsuccess=()=>{const c=req.result;if(!c)return ok(result);if(c.value.contents)result[c.key]=new TextDecoder().decode(c.value.contents);c.continue();};req.onerror=()=>no(req.error);});return rows;
   }finally{db.close();}});
  }
- const saved=await durable();const hall=Object.entries(saved).find(([k])=>k.endsWith('/hall-v1.dat'))?.[1];const replay=Object.entries(saved).find(([k])=>k.endsWith('/progress.v1'))?.[1];
+ const saved=await durable();
+ assert.equal(Object.keys(saved).length,2);
+ assert.ok(Object.keys(saved).every(k=>!k.includes('.tmp.')));
+ const hall=Object.entries(saved).find(([k])=>k.endsWith('/hall-v1.dat'))?.[1];const replay=Object.entries(saved).find(([k])=>k.endsWith('/progress.v1'))?.[1];
  assert.match(hall,/CHRONO_HALL_V1\n/);assert.match(hall,/ABC /);assert.match(replay,/CHRONO_REPLAY_V1\n/);
  for(let m=2;m<=5;m++)assert.match(replay,new RegExp('^'+m+' 1 6 ', 'm'));
  // Concurrent tab cannot own or overwrite the save.
@@ -125,16 +130,27 @@ try{
  // Exercise an actual second completion after reload, but force the
  // IndexedDB write transaction to abort. The durable old scores must
  // survive and the status must not falsely show "saved".
- await p.evaluate(()=>{
-   const put=IDBObjectStore.prototype.put;
+ async function injectAbort(){
+  await p.evaluate(()=>{
+   const put=IDBObjectStore.prototype.put;window.__chronoWritePaths=[];
    IDBObjectStore.prototype.put=function(...args){
-     if(this.transaction.db.name==='/chrono-web-saves-v1'){
-       this.transaction.abort();
-       throw new DOMException('Synthetic quota failure','QuotaExceededError');
-     }
-     return put.apply(this,args);
+    if(this.transaction.db.name==='/chrono-web-saves-v1'){
+     window.__chronoWritePaths.push(String(args[1]));
+     if(window.__chronoWritePaths.length===1)this.transaction.abort();
+     throw new DOMException('Synthetic quota failure','QuotaExceededError');
+    }
+    return put.apply(this,args);
    };
- });
+  });
+ }
+ async function verifyAbort(expectedFile){
+  await status.and(p.locator('[data-state="failed"]')).waitFor({timeout:20000});
+  const paths=await p.evaluate(()=>window.__chronoWritePaths);
+  assert.ok(paths.some(k=>k.endsWith(expectedFile)),JSON.stringify(paths));
+  assert.ok(paths.every(k=>!k.includes('.tmp.')),JSON.stringify(paths));
+  assert.deepEqual(await durable(),saved);
+ }
+ await injectAbort();
  const failRoute=routes[4].slice(2);
  const failRef=native(4,failRoute);
  const prior=trace(4).length-1; // already opened from selector after reload
@@ -147,9 +163,20 @@ try{
   assert.equal(trace(4)[prior+j+1],failRef[j+1]);
   if(id>=0 || failRef[j+1].endsWith('changed=1'))await p.waitForTimeout(3400);
  }
- await status.and(p.locator('[data-state="failed"]')).waitFor({timeout:20000});
- assert.deepEqual(await durable(),saved);
+ await verifyAbort('/progress.v1');
  await canvas.screenshot({path:path.join(out,'save-failure.png')});
+ // Reacquire the lock on reload, preserve prior committed data, and
+ // exercise the Hall path separately. Both stores must avoid persisting
+ // any temporary filename before their atomic virtual rename.
+ await p.reload();await status.and(p.locator('[data-state="ready"]')).waitFor({timeout:30000});
+ assert.deepEqual(await durable(),saved);await p.waitForTimeout(1000);
+ await canvas.click({position:{x:12,y:12}});await key('e');await key('1');await key('1');
+ await p.waitForTimeout(400);await injectAbort();
+ await playMission001();await p.waitForTimeout(1500);
+ for(const char of 'xyz')await key(char);await key('Enter');
+ await verifyAbort('/hall-v1.dat');await canvas.screenshot({path:path.join(out,'hall-failure.png')});
+ await p.reload();await status.and(p.locator('[data-state="ready"]')).waitFor({timeout:30000});
+ assert.deepEqual(await durable(),saved);
  await ctx.close();
  // Restricted browser: play UI still initializes, status says not saved.
  const blocked=await browser.newContext();await blocked.addInitScript(()=>{Object.defineProperty(window,'indexedDB',{value:undefined});});
@@ -158,5 +185,5 @@ try{
  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
  fs.writeFileSync(path.join(out,'durable.json'),JSON.stringify(saved,null,2));
  fs.writeFileSync(path.join(out,'browser.log'),logs.join('\n')+'\n');
- console.log('ALL_MISSIONS_PARITY=PASS DURABLE_RELOAD=PASS SECOND_TAB=PASS STORAGE_UNAVAILABLE=PASS TRANSACTION_ABORT_PRESERVES_OLD=PASS RESIZE=PASS');
+ console.log('ALL_MISSIONS_PARITY=PASS DURABLE_RELOAD=PASS SECOND_TAB=PASS STORAGE_UNAVAILABLE=PASS REPLAY_AND_HALL_ABORT_PRESERVE_OLD=PASS RELOAD_AFTER_FAILURE=PASS RESIZE=PASS');
 }finally{await browser?.close();server.close();}

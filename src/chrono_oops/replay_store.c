@@ -193,8 +193,13 @@ ChronoStoreResult chrono_store_save(
     if (ok) {
 #ifdef _WIN32
         ok = _commit(_fileno(stream)) == 0;
-#else
+#elif !defined(__EMSCRIPTEN__)
         ok = fsync(fileno(stream)) == 0;
+#else
+        /* Emscripten Asyncify fd_sync flushes the entire IDBFS mount,
+         * including this temporary name, before the atomic rename.
+         * MEMFS needs only fflush/fclose; the sole durable flush follows
+         * the successful rename below, with the adapter's error status. */
 #endif
     }
     if (fclose(stream) != 0)

@@ -1,0 +1,103 @@
+# ChronoOops! 3D Web Edition
+
+[English](web-edition.md) | [Italiano](web-edition.it.md)
+
+Issue [#176](https://github.com/gcomneno/boardlands/issues/176). Una build web
+o questo documento non implicano una pubblicazione. Il riferimento gameplay
+è il tag nativo `chrono-oops-v1.4.0`
+`af0f9c281a16b385da1e4e0c2a0ebd01e60e2b53`. La baseline P0 di main
+`7cd6bcf461e89b9fa97dcf6bb9778997161efb34` differisce, tra i sorgenti
+ChronoOops, solo in CMake, documentazione e test 2D, non nelle regole 3D.
+
+## Architettura e limiti
+
+Gli stessi motori deterministici C11 e i cinque frontend 3D esistenti di
+raylib/diorama sono compilati in WASM. L'unico ramo di portabilità del
+renderer è la sintassi GLSL ES 100 dello shader di illuminazione.
+La tela logica e la corrispondenza delle coordinate del puntatore
+rimangono invariate. L'implementazione Web di `WindowShouldClose()`
+di raylib 5.5 cede il controllo in modo asincrono tramite
+`emscripten_sleep`; la build web usa Asyncify per preservare il ciclo
+dei frame esistente, incluse le animazioni. Questa implementazione è
+qualificata su browser reali, non dichiarata equivalente nelle prestazioni
+alla GPU nativa. ESC rimane nel gioco e ritorna al selettore invece di
+chiudere una scheda. Le etichette inglesi della Missione 001 usano l'ID
+dell'azione, non l'indice del menu rimescolato.
+
+La shell del browser ospita il canvas, la descrizione dei controlli
+con focus, i messaggi di caricamento/errore e lo stato del salvataggio.
+Il gioco è un'applicazione canvas desktop con tastiera e mouse, non
+un gioco HTML interamente utilizzabile con uno screen reader. Il supporto
+mobile/touch e le combinazioni hardware/browser al di fuori degli ambienti
+qualificati non sono dichiarati. Nessun backend remoto, multiplayer di rete,
+account, telemetria, sorgente audio o accesso ai salvataggi nativi.
+
+La persistenza web usa un mount IDBFS versionato separato
+`/chrono-web-saves-v1`, un Web Lock esclusivo per origine (una scheda
+possiede i salvataggi), un caricamento asincrono iniziale prima di aprire
+la sessione, i file C11 esistenti e la rinomina virtuale atomica, e attende
+il flush IndexedDB prima di dichiarare il successo. Nel browser non si
+esegue fsync sul file temporaneo: Emscripten con Asyncify lo renderebbe
+persistente prima della rinomina virtuale. L'unico flush durevole avviene
+dopo la rinomina; fsync nativo resta invariato. In caso di errore del
+mount/lock il gameplay prosegue senza salvataggi persistenti. In caso di
+errore di scrittura l'adattatore blocca i flush successivi e segnala
+l'errore, lasciando autorevole la precedente transazione confermata:
+ricaricare per riprovare. Attendere la conferma prima di uscire.
+Si salvano solo vittorie e punteggi conclusi, non una partita in corso.
+I dati della stessa origine possono essere eliminati dal browser o
+dall'utente; modalità privata e cambio di origine non costituiscono
+un backup durevole. Percorsi e contratti di salvataggio nativi invariati.
+
+## Toolchain vincolata e pacchetto locale riproducibile
+
+Usare Emscripten SDK tag 3.1.64 (commit
+`0b3bcbc3b005cbb811d48e497eabcc6846d43001`,
+compilatore `a1fe3902bf73a3802eae0357d273d0e37ea79898`) e raylib tag 5.5
+(`c1ab645ca298a2801097931d1079b10ff7eb9df8`). Recuperare l'SDK dal
+[repository ufficiale](https://github.com/emscripten-core/emsdk) e attivare
+`./emsdk install 3.1.64; ./emsdk activate 3.1.64`. Recuperare
+[raylib 5.5](https://github.com/raysan5/raylib/tree/5.5) dal repository
+ufficiale. Usare Debian fonts-dejavu-core 2.37-8, SHA-256 del pacchetto
+`86635b3d25b3655fc11cb3ecc3af59f0bf19643b02b94f2de48bd10253cdba12`.
+Lo script verifica le identità dei singoli file TTF.
+
+```sh
+scripts/build-chrono-3d-web.sh /path/to/emsdk /path/to/raylib \
+    /path/to/extracted/usr/share/fonts/truetype/dejavu \
+    /path/to/extracted/usr/share/doc/fonts-dejavu-core/copyright \
+    /path/to/new-output
+```
+
+Lo script verifica revisioni dei sorgenti e compilatore, costruisce in
+una nuova directory e non installa pacchetti di sistema, modifica il
+checkout o pubblica. Il pacchetto contiene index.html, index.js,
+index.wasm, index.data, README bilingue e licenze. I modelli esistenti
+dell'autore e gli elementi Kenney Nature Kit CC0 sono precaricati insieme
+ai font DejaVu vincolati. Le licenze includono BoardLands MIT, raylib e
+dipendenze esterne, Emscripten, DejaVu, Kenney. Nessuna richiesta remota
+a runtime. Avviare il pacchetto estratto con
+`python3 -m http.server 8000 --bind 127.0.0.1`, aprire localhost porta 8000.
+Non usare file://. Lo ZIP è predisposto per la futura qualificazione
+itch.io; hosting e persistenza effettiva nella sua iframe richiedono
+approvazione e verifica separate.
+
+## Qualificazione
+
+L'harness verifica l'interfaccia reale tastiera/mouse, non una
+implementazione parallela. Compilare il riferimento nativo e avviare
+l'harness Playwright 1.61.1 vincolato come in
+`.github/workflows/chrono-oops-web.yml`; Chromium può usare il binario
+headless vincolato, Firefox può richiedere un ambiente Xvfb/Mesa con
+display. L'evidenza confronta azioni accettate/rifiutate, turno/PA,
+stato propagato, vittoria e restart rispetto alle funzioni C11 native
+e di sessione effettive. L'harness copre inserimento Hall, vittorie REPLAY,
+ricaricamento della stessa origine, esclusione della seconda scheda,
+scrittura IndexedDB fallita e storage indisponibile, canvas ridimensionato
+ed errori del browser. Il lavoro web non sostituisce la CI delle
+regressioni native o l'indagine Windows/SDL separata.
+
+Esaminare le evidenze del run esatto prima di dichiarare una release
+o chiudere qualunque attività di hosting. Fonti primarie per la toolchain:
+[raylib web](https://github.com/raysan5/raylib/wiki/Working-for-Web-(HTML5)),
+[Emscripten runtime](https://emscripten.org/docs/porting/emscripten-runtime-environment.html).

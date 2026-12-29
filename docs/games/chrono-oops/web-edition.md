@@ -1,5 +1,7 @@
 # ChronoOops! 3D Web Edition
 
+[English](web-edition.md) | [Italiano](web-edition.it.md)
+
 Issue [#176](https://github.com/gcomneno/boardlands/issues/176). No public release
 is implied by a web build or this document. The gameplay reference is the
 native `chrono-oops-v1.4.0` tag
@@ -31,7 +33,10 @@ Web persistence uses a separate versioned IDBFS mount
 `/chrono-web-saves-v1`, an exclusive per-origin Web Lock (one tab owns
 writes), an asynchronous initial load before session open, the existing
 validated C11 files/atomic virtual rename, and an awaited IndexedDB flush
-before reporting success. On mount/lock failure the gameplay continues
+before reporting success. On the Web we do not call POSIX fsync on the
+temporary file: Emscripten Asyncify would flush the entire IDBFS mount
+before the virtual rename. The sole durable flush follows the rename;
+native fsync is unchanged. On mount/lock failure the gameplay continues
 without durable saves. On write failure the adapter stops subsequent
 flushes and reports failure, leaving the previous committed transaction
 authoritative; reload to retry. Wait for save confirmation before leaving.
