@@ -1,4 +1,7 @@
 const it = Object.freeze({
+  visualStyle: "Visualizzazione",
+  dominoStyle: "Domino",
+  numericStyle: "Binaria",
   modeSelector: "Modalità",
   symmetry: "Simmetria",
   exploration: "Esplorazione",
@@ -74,6 +77,9 @@ const it = Object.freeze({
 });
 
 const en = Object.freeze({
+  visualStyle: "Display",
+  dominoStyle: "Domino",
+  numericStyle: "Binary",
   modeSelector: "Mode",
   symmetry: "Symmetry",
   exploration: "Exploration",

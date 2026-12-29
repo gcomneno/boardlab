@@ -10,7 +10,9 @@ Global Binary Reconfiguration Game.
 - Primary platform: Web.
 - Reference implementation: Python.
 - Web implementation: JavaScript.
-- Implementation status: NOT_STARTED.
+- Implementation status: IMPLEMENTED.
+- Product qualification: PASS_WITH_LIMITATIONS.
+- Publication status: PENDING.
 - Specification freeze: FROZEN.
 
 ## Game modes
@@ -41,6 +43,30 @@ You must reconfigure what you possess.
 
 Scientific heritage must be preserved, including
 negative and inconclusive experimental results.
+
+## Current product status
+
+The web release candidate includes all three game modes,
+25 verified levels and an unrestricted scientific sandbox.
+
+The default Domino display groups 64 independent bits
+into 32 visual tiles. Binary display remains available.
+Changing the display does not change the game state.
+
+Select a bit, then apply an available operator.
+R rotates a column, F reverses its depth, S swaps adjacent
+columns, T swaps adjacent bits at the selected depth,
+and C complements a column in extended modes.
+Undo and restart are available.
+
+Desktop visual inspection, automated browser qualification,
+keyboard navigation and simulated touch checks passed.
+Human playtest and physical smartphone touch passed
+according to user-reported acceptance.
+
+Human difficulty calibration remains incomplete.
+Competitive scoring is not qualified.
+Historical negative research results remain valid.
 
 ## Specification freeze record
 

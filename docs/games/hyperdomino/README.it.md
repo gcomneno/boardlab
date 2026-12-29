@@ -10,7 +10,9 @@ Gioco di riconfigurazione binaria globale.
 - Piattaforma primaria: Web.
 - Implementazione di riferimento: Python.
 - Implementazione Web: JavaScript.
-- Stato dell'implementazione: NOT_STARTED.
+- Stato dell'implementazione: IMPLEMENTED.
+- Qualificazione del prodotto: PASS_WITH_LIMITATIONS.
+- Stato della pubblicazione: PENDING.
 - Congelamento della specifica: FROZEN.
 
 ## Modalità di gioco
@@ -41,6 +43,32 @@ Devi riconfigurare ciò che possiedi.
 
 Il patrimonio scientifico deve essere preservato,
 compresi i risultati sperimentali negativi e inconcludenti.
+
+## Stato attuale del prodotto
+
+La candidata al rilascio Web comprende tutte e tre le
+modalità di gioco, 25 livelli verificati e un laboratorio libero.
+
+La visualizzazione Domino predefinita raggruppa 64 bit
+indipendenti in 32 tessere grafiche. La visualizzazione
+binaria rimane disponibile. Cambiare visualizzazione
+non modifica lo stato del gioco.
+
+Seleziona un bit, quindi applica un operatore disponibile.
+R ruota una colonna, F ne inverte la profondità, S scambia
+colonne adiacenti, T scambia bit adiacenti alla profondità
+selezionata e C complementa una colonna nelle modalità estese.
+Sono disponibili annullamento e riavvio.
+
+L'ispezione visiva desktop, la qualificazione automatizzata
+del browser, la navigazione da tastiera e i controlli touch
+simulati sono stati superati.
+Il playtest umano e il touch su smartphone reale sono stati
+superati secondo l'accettazione dichiarata dall'utente.
+
+La calibrazione della difficoltà umana rimane incompleta.
+Il punteggio competitivo non è qualificato.
+I risultati scientifici negativi precedenti rimangono validi.
 
 ## Registro di congelamento della specifica
 
