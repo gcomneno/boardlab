@@ -102,13 +102,21 @@ jobs:
       - name: Validate repository
         run: scripts/check-repository.sh
 
-      - name: Set up Node.js 22 for Tre Sigilli module checks
+      - name: Set up Node.js 22 for web module checks
         uses: actions/setup-node@v6
         with:
           node-version: '22'
 
       - name: Verify Tre Sigilli web modules
         run: node --test web/tre-sigilli/*.test.mjs web/tre-sigilli/test.mjs
+
+      - name: Verify Hyperdomino fixture reproducibility
+        run: |
+          uv run --locked python scripts/generate-hyperdomino-fixtures.py
+          git diff --exit-code -- web/hyperdomino/fixtures.json web/hyperdomino/levels.json
+
+      - name: Verify Hyperdomino web modules
+        run: node --test web/hyperdomino/*.test.mjs
 
   kotlin-parity:
     needs: changes

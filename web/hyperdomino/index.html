@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10241f">
+  <meta name="description" content="Hyperdomino — deterministic binary reconfiguration puzzle.">
+  <title>Hyperdomino — BoardLands</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <p class="eyebrow">GIADAWARE · BOARDLANDS</p>
+      <h1>HYPERDOMINO</h1>
+      <p data-i18n="subtitle">Sessantaquattro bit. Una configurazione da ricostruire.</p>
+      <span class="mode" data-i18n="mode">Ricostruzione</span>
+    </header>
+
+    <section class="panel settings">
+      <label>
+        <span data-i18n="language">Lingua</span>
+        <select id="language">
+          <option value="it">Italiano</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="level">Livello</span>
+        <select id="level" disabled></select>
+      </label>
+      <button id="restart" type="button" disabled data-i18n="restart">
+        Ricomincia
+      </button>
+    </section>
+
+    <section class="metrics" aria-live="polite">
+      <div class="metric">
+        <span data-i18n="remaining">Mosse residue</span>
+        <strong id="remaining">—</strong>
+      </div>
+      <div class="metric">
+        <span data-i18n="consumed">Mosse utilizzate</span>
+        <strong id="consumed">—</strong>
+      </div>
+      <div class="metric">
+        <span data-i18n="differences">Bit differenti</span>
+        <strong id="differences">—</strong>
+      </div>
+    </section>
+
+    <p id="status" role="status" aria-live="polite">
+      Caricamento…
+    </p>
+
+    <section class="boards">
+      <article class="panel board-panel">
+        <h2 id="current-title" data-i18n="current">
+          Configurazione corrente
+        </h2>
+        <div id="current-board" class="board"
+             role="group" aria-labelledby="current-title"></div>
+        <code id="current-hex" class="hex"></code>
+      </article>
+      <article class="panel board-panel">
+        <h2 id="target-title" data-i18n="target">Obiettivo</h2>
+        <div id="target-board" class="board"
+             role="group" aria-labelledby="target-title"></div>
+        <code id="target-hex" class="hex"></code>
+      </article>
+    </section>
+
+    <section class="legend">
+      <span><i class="sample zero">0</i> Bit 0</span>
+      <span><i class="sample one">1</i> Bit 1</span>
+      <span><i class="sample mismatch">!</i>
+        <span data-i18n="mismatch">Differenza</span>
+      </span>
+    </section>
+
+    <section class="panel controls">
+      <h2 data-i18n="operators">Operatori</h2>
+      <p data-i18n="selectionHelp">
+        Seleziona un bit della configurazione corrente.
+      </p>
+      <p id="selection" aria-live="polite"></p>
+
+      <div class="operator-grid">
+        <button type="button" data-operator="R_UP" disabled>
+          <strong>R ↑</strong>
+          <span data-i18n="rotateUp">Ruota in alto</span>
+        </button>
+        <button type="button" data-operator="R_DOWN" disabled>
+          <strong>R ↓</strong>
+          <span data-i18n="rotateDown">Ruota in basso</span>
+        </button>
+        <button type="button" data-operator="F" disabled>
+          <strong>F</strong>
+          <span data-i18n="reflect">Inverti profondità</span>
+        </button>
+        <button type="button" data-operator="S" disabled>
+          <strong>S ↔</strong>
+          <span data-i18n="swapCells">Scambia celle</span>
+        </button>
+        <button type="button" data-operator="T" disabled>
+          <strong>T ↔</strong>
+          <span data-i18n="swapBits">Scambia bit</span>
+        </button>
+      </div>
+
+      <p class="muted" data-i18n="adjacencyHelp">
+        S e T agiscono sulla cella selezionata e su quella alla sua destra.
+      </p>
+
+      <button id="undo" type="button" disabled data-i18n="undo">
+        Annulla ultima mossa
+      </button>
+    </section>
+
+    <details class="panel">
+      <summary data-i18n="rules">Regole del gioco</summary>
+      <p data-i18n="rulesText">
+        Riproduci esattamente l'obiettivo entro il budget.
+        Ogni trasformazione effettiva costa una mossa.
+        Le mosse inefficaci non sono consentite.
+        La popolazione dei bit rimane invariata.
+      </p>
+      <p data-i18n="qualification">
+        I livelli disponibili hanno una soluzione verificata,
+        ma non sono necessariamente ottimali.
+      </p>
+    </details>
+
+    <footer>
+      HYPERDOMINO · BoardLands ·
+      <span data-i18n="prototype">Prototipo sperimentale</span>
+    </footer>
+  </main>
+</body>
+</html>

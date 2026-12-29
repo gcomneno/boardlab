@@ -1,0 +1,98 @@
+const it = Object.freeze({
+  subtitle: "Sessantaquattro bit. Una configurazione da ricostruire.",
+  mode: "Ricostruzione",
+  language: "Lingua",
+  level: "Livello",
+  restart: "Ricomincia",
+  remaining: "Mosse residue",
+  consumed: "Mosse utilizzate",
+  differences: "Bit differenti",
+  current: "Configurazione corrente",
+  target: "Obiettivo",
+  mismatch: "Differenza",
+  operators: "Operatori",
+  selectionHelp: "Seleziona un bit della configurazione corrente.",
+  rotateUp: "Ruota in alto",
+  rotateDown: "Ruota in basso",
+  reflect: "Inverti profondità",
+  swapCells: "Scambia celle",
+  swapBits: "Scambia bit",
+  adjacencyHelp: "S e T agiscono sulla cella selezionata e su quella alla sua destra.",
+  undo: "Annulla ultima mossa",
+  rules: "Regole del gioco",
+  rulesText: "Riproduci esattamente l'obiettivo entro il budget. Ogni trasformazione effettiva costa una mossa. Le mosse inefficaci non sono consentite. La popolazione dei bit rimane invariata.",
+  qualification: "I livelli disponibili hanno una soluzione verificata, ma non sono necessariamente ottimali.",
+  prototype: "Prototipo sperimentale",
+  loading: "Caricamento…",
+  ongoing: "Ricostruisci la configurazione obiettivo.",
+  win: "Obiettivo raggiunto!",
+  loss: "Budget esaurito. Puoi annullare una mossa o ricominciare.",
+  stuck: "Nessuna mossa disponibile. Puoi ricominciare.",
+  error: "Impossibile caricare il gioco.",
+  moveError: "Mossa non consentita.",
+  selection: "Cella {cell} · Profondità {depth}",
+  bitLabel: "Cella {cell}, profondità {depth}, bit {value}",
+  mismatchLabel: ", diverso dall'obiettivo",
+  cell: "Cella",
+  depth: "Profondità",
+  tier: "Gruppo",
+  unavailable: "Mossa non disponibile",
+  available: "Mossa disponibile",
+});
+
+const en = Object.freeze({
+  subtitle: "Sixty-four bits. One configuration to reconstruct.",
+  mode: "Reconstruction",
+  language: "Language",
+  level: "Level",
+  restart: "Restart",
+  remaining: "Moves remaining",
+  consumed: "Moves used",
+  differences: "Different bits",
+  current: "Current configuration",
+  target: "Target",
+  mismatch: "Difference",
+  operators: "Operators",
+  selectionHelp: "Select a bit in the current configuration.",
+  rotateUp: "Rotate up",
+  rotateDown: "Rotate down",
+  reflect: "Reverse depth",
+  swapCells: "Swap cells",
+  swapBits: "Swap bits",
+  adjacencyHelp: "S and T act on the selected cell and its right-hand neighbour.",
+  undo: "Undo last move",
+  rules: "Game rules",
+  rulesText: "Reproduce the target exactly within the move budget. Each effective transformation costs one move. Ineffective moves are not allowed. The bit population remains unchanged.",
+  qualification: "Available levels have verified solutions, but are not necessarily optimal.",
+  prototype: "Experimental prototype",
+  loading: "Loading…",
+  ongoing: "Reconstruct the target configuration.",
+  win: "Target reached!",
+  loss: "Move budget exhausted. Undo a move or restart.",
+  stuck: "No available moves. You can restart.",
+  error: "Unable to load the game.",
+  moveError: "Move not allowed.",
+  selection: "Cell {cell} · Depth {depth}",
+  bitLabel: "Cell {cell}, depth {depth}, bit {value}",
+  mismatchLabel: ", different from target",
+  cell: "Cell",
+  depth: "Depth",
+  tier: "Group",
+  unavailable: "Move unavailable",
+  available: "Move available",
+});
+
+export const messages = Object.freeze({ it, en });
+
+export function translate(language, key, values = {}) {
+  const dictionary = messages[language] ?? messages.it;
+
+  if (!Object.hasOwn(dictionary, key)) {
+    throw new RangeError(`Unknown translation key: ${key}`);
+  }
+
+  return dictionary[key].replace(
+    /\{(\w+)\}/g,
+    (_, name) => String(values[name] ?? `{${name}}`),
+  );
+}
