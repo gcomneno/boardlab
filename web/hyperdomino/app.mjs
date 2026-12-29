@@ -68,6 +68,7 @@ function buildBoard(container, interactive, collection) {
       );
 
       element.className = "bit";
+      element.dataset.half = depth % 2 === 0 ? "upper" : "lower";
 
       if (interactive) {
         element.type = "button";
@@ -340,6 +341,11 @@ function startLevel(id) {
 
   render();
 }
+
+byId("visual-style").addEventListener("change", (event) => {
+  document.body.dataset.visualStyle =
+    event.target.value === "numeric" ? "numeric" : "domino";
+});
 
 byId("language").addEventListener("change", (event) => {
   language = event.target.value === "en" ? "en" : "it";
