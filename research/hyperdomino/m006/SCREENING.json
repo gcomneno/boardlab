@@ -1,0 +1,5675 @@
+{
+  "experiments": [
+    "EXP010",
+    "EXP011"
+  ],
+  "protocol_sha256": "e1e7d7d724d663dba475eb02372990a5190d95ed450113df2481e422f69120d0",
+  "contract_sha256": "3b4a1f93bc89622cc0ccd4b23958b1b339263c69f70b3941586b3b8210de0f81",
+  "baseline_revision": "a7ce05f792013413f6affd45bff15ba873957009",
+  "source_sha256": {
+    "src/boardlab/games/hyperdomino.py": "35793a0d719d98fcb5e4642da833fde4185b385f77742fc86b361093204e43b2",
+    "src/boardlab/games/hyperdomino_descriptors.py": "5b19f4a3d2b7ec738723bd1321886381986458095fe31488f13125e7f5f65e19",
+    "src/boardlab/games/hyperdomino_exploration.py": "5d2615b3d308e437cbf0189eeb5c845c7d13ba8d04bd43d8363bdbdc72137151",
+    "src/boardlab/games/hyperdomino_exploration_session.py": "612c65737ca500db258755e48b3ad9724d863c98609b91565cd18132f0cd6078",
+    "src/boardlab/games/hyperdomino_generator.py": "788e82490dee77d31ec223582b11abf49129eeacb08d94921082dfd5f683cf91",
+    "src/boardlab/games/hyperdomino_geometry.py": "462e5c02a550f0c6b78dc03ff951534b2f8f493a384e6e9974630163505ea4cf",
+    "src/boardlab/games/hyperdomino_heuristics.py": "e5ec499b9205b5652405b6a82cd1c4f8f4d3f5a6ba597af4e5bcf2f8ea415c95",
+    "src/boardlab/games/hyperdomino_informed.py": "6647bfb06250f4ad197f5e0bf193396258097dbfd17d629250d083affec7fee6",
+    "src/boardlab/games/hyperdomino_reconstruction.py": "6c702c92323bcb76b3eecb8ba78e8f26ffc605644d446612cdcd7bac7b86c471",
+    "src/boardlab/games/hyperdomino_solver.py": "feea8e1f65d6725aa3237c8806bcce8638df00ec5fa06552902ffdc8a8d94113",
+    "src/boardlab/games/hyperdomino_symmetry.py": "48cdb4e71572540a5b8e704249ab3a92382400d846da245784c1682d484b2c99",
+    "src/boardlab/games/hyperdomino_symmetry_generator.py": "a2ecfc16ccf6a75033776e9d24ff6c880678c7fdd27e4e526749491ae9b11ed8",
+    "src/boardlab/games/hyperdomino_symmetry_heuristics.py": "859e08612f803b9d140f8dd8247771f57adaddb704d4b50bc5fcc3fc46fd7134",
+    "src/boardlab/games/hyperdomino_symmetry_solver.py": "978371c3a3575e21f2a91d001a335bc960b7b7cb02ec52706b9bce30d4c2e903"
+  },
+  "environment": {
+    "python": "3.12.13 (main, Jun 11 2026, 04:03:26) [Clang 22.1.3 ]",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43"
+  },
+  "seeds": [
+    20270101,
+    20270102,
+    20270103,
+    20270104,
+    20270105,
+    20270106,
+    20270107,
+    20270108,
+    20270109,
+    20270110,
+    20270111,
+    20270112,
+    20270113,
+    20270114,
+    20270115,
+    20270116,
+    20270117,
+    20270118,
+    20270119,
+    20270120,
+    20270121,
+    20270122,
+    20270123,
+    20270124
+  ],
+  "move_budget": 12,
+  "records": [
+    {
+      "seed": 20270101,
+      "strategy": "random",
+      "initial": "d68c5fdcd5d7e0f6",
+      "score": 22,
+      "new_classes": 12,
+      "new_properties": 1,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 10,
+      "combination_reward": 0,
+      "generated_successors": 761,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.007126165000954643,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=0, depth=None)",
+          "configuration": "6b8c5fdcd5d7e0f6",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "6b8c5fdcd528e0f6",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "6b8c5fdcd528e06f",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=6)",
+          "configuration": "6b8e5ddcd528e06f",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=7)",
+          "configuration": "6b8e5dddd428e06f",
+          "score": 15,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=0, depth=None)",
+          "configuration": "d68e5dddd428e06f",
+          "score": 16,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=5, depth=None)",
+          "configuration": "d68e5dddd414e06f",
+          "score": 17,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=3)",
+          "configuration": "c69e5dddd414e06f",
+          "score": 18,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=6, depth=None)",
+          "configuration": "c69e5dddd4141f6f",
+          "score": 19,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=2, depth=None)",
+          "configuration": "c69ebaddd4141f6f",
+          "score": 20,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=1)",
+          "configuration": "86debaddd4141f6f",
+          "score": 21,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=4)",
+          "configuration": "8ed6baddd4141f6f",
+          "score": 22,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270101,
+      "strategy": "greedy",
+      "initial": "d68c5fdcd5d7e0f6",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 786,
+      "candidate_evaluations": 786,
+      "elapsed_seconds": 0.23182999499840662,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=7)",
+          "configuration": "d68c5eddd5d7e0f6",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=6, depth=None)",
+          "configuration": "d68c5eddd5d7f6e0",
+          "score": 12,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "d68c5eeed5d7f6e0",
+          "score": 13,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=2)",
+          "configuration": "d68c5eeed5f7d6e0",
+          "score": 14,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "d68c5eeed508d6e0",
+          "score": 50,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=4)",
+          "configuration": "d68c5ee6dd08d6e0",
+          "score": 51,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=0, depth=None)",
+          "configuration": "6b8c5ee6dd08d6e0",
+          "score": 52,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "6b8c5ee6dd086be0",
+          "score": 53,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "6b8c5ee622086be0",
+          "score": 54,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=0)",
+          "configuration": "6b0cdee622086be0",
+          "score": 55,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=6, depth=None)",
+          "configuration": "6b0cdee6220894e0",
+          "score": 56,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "6b0cdee6dd0894e0",
+          "score": 57,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270102,
+      "strategy": "random",
+      "initial": "e02e13f83b5f6c80",
+      "score": 47,
+      "new_classes": 12,
+      "new_properties": 1,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 10,
+      "combination_reward": 25,
+      "generated_successors": 841,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.00684117000491824,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "e02e13f8c45f6c80",
+          "score": 1,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=7)",
+          "configuration": "e02e12f9c45f6c80",
+          "score": 2,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=3)",
+          "configuration": "e02e12e9d45f6c80",
+          "score": 3,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "e02e1297d45f6c80",
+          "score": 4,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=0)",
+          "configuration": "e02e1297d45fec00",
+          "score": 5,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=3, depth=None)",
+          "configuration": "e02e122fd45fec00",
+          "score": 6,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=0, depth=None)",
+          "configuration": "2ee0122fd45fec00",
+          "score": 7,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=6)",
+          "configuration": "2ee0122fd65dec00",
+          "score": 8,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=2)",
+          "configuration": "2ee0122fd67dcc00",
+          "score": 44,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=0, depth=None)",
+          "configuration": "d1e0122fd67dcc00",
+          "score": 45,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=7)",
+          "configuration": "d1e0132ed67dcc00",
+          "score": 46,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=3)",
+          "configuration": "d1f0032ed67dcc00",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270102,
+      "strategy": "greedy",
+      "initial": "e02e13f83b5f6c80",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 834,
+      "candidate_evaluations": 834,
+      "elapsed_seconds": 0.235481728996092,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=4)",
+          "configuration": "e02e13f83b5f6488",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=7)",
+          "configuration": "e02e12f93b5f6488",
+          "score": 37,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=6)",
+          "configuration": "e02e12fb395f6488",
+          "score": 38,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "e02e12df395f6488",
+          "score": 39,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=2)",
+          "configuration": "e02e12ff195f6488",
+          "score": 50,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=4, depth=None)",
+          "configuration": "e02e12ff325f6488",
+          "score": 51,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "e0122eff325f6488",
+          "score": 52,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=4)",
+          "configuration": "e0122eff32576c88",
+          "score": 53,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=0)",
+          "configuration": "e0122eff3257ec08",
+          "score": 54,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=3, depth=None)",
+          "configuration": "e0122e003257ec08",
+          "score": 55,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=6)",
+          "configuration": "e0122c023257ec08",
+          "score": 56,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=3)",
+          "configuration": "f0022c023257ec08",
+          "score": 57,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270103,
+      "strategy": "random",
+      "initial": "c896d5cdbcd332f2",
+      "score": 21,
+      "new_classes": 11,
+      "new_properties": 1,
+      "new_combinations": 0,
+      "class_reward": 11,
+      "property_reward": 10,
+      "combination_reward": 0,
+      "generated_successors": 794,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.007054519002849702,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "c8d596cdbcd332f2",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=2)",
+          "configuration": "c8d596ed9cd332f2",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=5)",
+          "configuration": "c8d596ed98d732f2",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "c8d596ed67d732f2",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=0, depth=None)",
+          "configuration": "37d596ed67d732f2",
+          "score": 5,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=3)",
+          "configuration": "37d586fd67d732f2",
+          "score": 6,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "37d5fd8667d732f2",
+          "score": 7,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=5, depth=None)",
+          "configuration": "37d5fd8667eb32f2",
+          "score": 8,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "37d586fd67eb32f2",
+          "score": 9,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=3)",
+          "configuration": "37d586ed77eb32f2",
+          "score": 20,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "37d586ed77d732f2",
+          "score": 21,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "37d586ed77eb32f2",
+          "score": 21,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270103,
+      "strategy": "greedy",
+      "initial": "c896d5cdbcd332f2",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 774,
+      "candidate_evaluations": 774,
+      "elapsed_seconds": 0.22421138700156007,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=7)",
+          "configuration": "c896d5cdbcd233f2",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "c8d596cdbcd233f2",
+          "score": 12,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=3)",
+          "configuration": "c8d596ddacd233f2",
+          "score": 13,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=6)",
+          "configuration": "c8d596ddaed033f2",
+          "score": 14,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "c8d596ddae2f33f2",
+          "score": 15,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=6)",
+          "configuration": "c8d594dfae2f33f2",
+          "score": 16,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=3, depth=None)",
+          "configuration": "c8d59420ae2f33f2",
+          "score": 52,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "c8d59420512f33f2",
+          "score": 53,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=5)",
+          "configuration": "c8d59024512f33f2",
+          "score": 54,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=3, depth=None)",
+          "configuration": "c8d59051242f33f2",
+          "score": 55,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=7)",
+          "configuration": "c8d59051242f32f3",
+          "score": 56,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=7)",
+          "configuration": "c8d59051242e33f3",
+          "score": 57,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270104,
+      "strategy": "random",
+      "initial": "1308c5f5b1f2cf5a",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 757,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006762406002962962,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "1308e2f5b1f2cf5a",
+          "score": 1,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=6, depth=None)",
+          "configuration": "1308e2f5b1f2305a",
+          "score": 2,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=1, depth=None)",
+          "configuration": "1310e2f5b1f2305a",
+          "score": 3,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=6)",
+          "configuration": "1310e2f5b3f0305a",
+          "score": 4,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "1310f5e2b3f0305a",
+          "score": 5,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=6, depth=None)",
+          "configuration": "1310f5e2b3f00c5a",
+          "score": 6,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=3)",
+          "configuration": "1310f5e2b3e01c5a",
+          "score": 7,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "1310f5e2b3071c5a",
+          "score": 8,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=6, depth=None)",
+          "configuration": "1310f5e2b3075a1c",
+          "score": 9,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=5)",
+          "configuration": "1310f5e2b7035a1c",
+          "score": 10,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "1310f571b7035a1c",
+          "score": 11,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "13f51071b7035a1c",
+          "score": 12,
+          "properties": [
+            "fragmentation"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270104,
+      "strategy": "greedy",
+      "initial": "1308c5f5b1f2cf5a",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 768,
+      "candidate_evaluations": 768,
+      "elapsed_seconds": 0.22651572999893688,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=6)",
+          "configuration": "110ac5f5b1f2cf5a",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=4)",
+          "configuration": "1902c5f5b1f2cf5a",
+          "score": 37,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=1, depth=None)",
+          "configuration": "1904c5f5b1f2cf5a",
+          "score": 38,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=3)",
+          "configuration": "1904c5f5b1e2df5a",
+          "score": 39,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=2)",
+          "configuration": "1904c5f5b1c2ff5a",
+          "score": 50,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "1904f5c5b1c2ff5a",
+          "score": 51,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=5)",
+          "configuration": "1904f5c1b5c2ff5a",
+          "score": 52,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=4)",
+          "configuration": "1904f5c1b5caf75a",
+          "score": 53,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "1904f5c1b553f75a",
+          "score": 54,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=1, depth=None)",
+          "configuration": "19fbf5c1b553f75a",
+          "score": 55,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=5)",
+          "configuration": "19fbf5c1b157f75a",
+          "score": 56,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "19fbf5c1b1aef75a",
+          "score": 57,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270105,
+      "strategy": "random",
+      "initial": "a54ba849b208c47c",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 852,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006883613998070359,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "a54ba849b208c43e",
+          "score": 1,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=3, depth=None)",
+          "configuration": "a54ba8b6b208c43e",
+          "score": 2,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=1)",
+          "configuration": "a50be8b6b208c43e",
+          "score": 3,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "a50be85bb208c43e",
+          "score": 4,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=0, depth=None)",
+          "configuration": "4b0be85bb208c43e",
+          "score": 5,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=6)",
+          "configuration": "4b09ea5bb208c43e",
+          "score": 6,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=2)",
+          "configuration": "4b29ca5bb208c43e",
+          "score": 7,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=2, depth=None)",
+          "configuration": "4b29955bb208c43e",
+          "score": 8,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "4b2995dab208c43e",
+          "score": 9,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "4b2995da4d08c43e",
+          "score": 10,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=2)",
+          "configuration": "4b2995da4d08e41e",
+          "score": 11,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "4b29cada4d08e41e",
+          "score": 12,
+          "properties": [
+            "fragmentation"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270105,
+      "strategy": "greedy",
+      "initial": "a54ba849b208c47c",
+      "score": 47,
+      "new_classes": 12,
+      "new_properties": 1,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 10,
+      "combination_reward": 25,
+      "generated_successors": 834,
+      "candidate_evaluations": 834,
+      "elapsed_seconds": 0.23469175899663242,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=2)",
+          "configuration": "a54b8869b208c47c",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=1)",
+          "configuration": "a50bc869b208c47c",
+          "score": 37,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "a50bc8b4b208c47c",
+          "score": 38,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=0, depth=None)",
+          "configuration": "4b0bc8b4b208c47c",
+          "score": 39,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=1, depth=None)",
+          "configuration": "4bf4c8b4b208c47c",
+          "score": 40,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=5)",
+          "configuration": "4ff0c8b4b208c47c",
+          "score": 41,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=6)",
+          "configuration": "4df2c8b4b208c47c",
+          "score": 42,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=2, depth=None)",
+          "configuration": "4df291b4b208c47c",
+          "score": 43,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "4df291b44d08c47c",
+          "score": 44,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "4df291b44d10c47c",
+          "score": 45,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=0)",
+          "configuration": "4df291b44d1044fc",
+          "score": 46,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "4df2c8b44d1044fc",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270106,
+      "strategy": "random",
+      "initial": "64debe161bae2304",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 803,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006831693994172383,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "64debe161b5d2304",
+          "score": 1,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=0, depth=None)",
+          "configuration": "32debe161b5d2304",
+          "score": 2,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "32de16be1b5d2304",
+          "score": 3,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=3, depth=None)",
+          "configuration": "32de167d1b5d2304",
+          "score": 4,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=6)",
+          "configuration": "32de167d1b5d2106",
+          "score": 5,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=2)",
+          "configuration": "32de167d1b7d0106",
+          "score": 6,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=5)",
+          "configuration": "32de167d1b7d0502",
+          "score": 7,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=4, depth=None)",
+          "configuration": "32de167d8d7d0502",
+          "score": 8,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=0, depth=None)",
+          "configuration": "19de167d8d7d0502",
+          "score": 9,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "19de167d8d820502",
+          "score": 10,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=0, depth=None)",
+          "configuration": "de19167d8d820502",
+          "score": 11,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=1)",
+          "configuration": "9e59167d8d820502",
+          "score": 12,
+          "properties": [
+            "fragmentation"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270106,
+      "strategy": "greedy",
+      "initial": "64debe161bae2304",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 723,
+      "candidate_evaluations": 723,
+      "elapsed_seconds": 0.21325274999981048,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=2)",
+          "configuration": "44febe161bae2304",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=4, depth=None)",
+          "configuration": "44febe1636ae2304",
+          "score": 37,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "44febe1636ae9104",
+          "score": 38,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=5)",
+          "configuration": "44febe1636ae9500",
+          "score": 39,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=7, depth=None)",
+          "configuration": "44febe1636ae95ff",
+          "score": 50,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=2)",
+          "configuration": "64debe1636ae95ff",
+          "score": 51,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=5, depth=None)",
+          "configuration": "64debe163695aeff",
+          "score": 52,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=6, depth=None)",
+          "configuration": "64debe16369551ff",
+          "score": 53,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=6)",
+          "configuration": "64debe16349751ff",
+          "score": 54,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=2)",
+          "configuration": "64fe9e16349751ff",
+          "score": 55,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "64fe9e16346851ff",
+          "score": 56,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=2)",
+          "configuration": "64fe9e16346871df",
+          "score": 57,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270107,
+      "strategy": "random",
+      "initial": "67f3999cbbe29554",
+      "score": 10,
+      "new_classes": 10,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 10,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 783,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006901562999701127,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "67f3cc9cbbe29554",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=2, depth=None)",
+          "configuration": "67f3999cbbe29554",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=6, depth=None)",
+          "configuration": "67f3999cbbe25495",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=3, depth=None)",
+          "configuration": "67f39939bbe25495",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=4)",
+          "configuration": "67fb9139bbe25495",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=2, depth=None)",
+          "configuration": "67fb8939bbe25495",
+          "score": 5,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=5)",
+          "configuration": "67fb8939bbe65095",
+          "score": 6,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "67fb893944e65095",
+          "score": 7,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "67fb899c44e65095",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "67fb893944e65095",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "67fb893944cd5095",
+          "score": 9,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=1)",
+          "configuration": "67bbc93944cd5095",
+          "score": 10,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270107,
+      "strategy": "greedy",
+      "initial": "67f3999cbbe29554",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 824,
+      "candidate_evaluations": 824,
+      "elapsed_seconds": 0.24891972800105577,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "67f3cc9cbbe29554",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=3, depth=None)",
+          "configuration": "67f3cc39bbe29554",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=0)",
+          "configuration": "e773cc39bbe29554",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=7, depth=None)",
+          "configuration": "e773cc39bbe295a8",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "e773cc39dde295a8",
+          "score": 5,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=5)",
+          "configuration": "e773cc39d9e695a8",
+          "score": 6,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=5)",
+          "configuration": "e773cc39d9e691ac",
+          "score": 7,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "e773cc9cd9e691ac",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=6, depth=None)",
+          "configuration": "e773cc9cd9e689ac",
+          "score": 9,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "e773cc9cd9cd89ac",
+          "score": 10,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "e773cc39d9cd89ac",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=3, depth=None)",
+          "configuration": "e773ccd939cd89ac",
+          "score": 12,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270108,
+      "strategy": "random",
+      "initial": "ccec7c3b9ebdbc4b",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 724,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.007026858998870011,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "ccec7c3b79bdbc4b",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=1)",
+          "configuration": "ccec7c3b79bdfc0b",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "ccec7c3b79bdfcd0",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=1, depth=None)",
+          "configuration": "ccd97c3b79bdfcd0",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=3, depth=None)",
+          "configuration": "ccd97c793bbdfcd0",
+          "score": 5,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "ccd97c9e3bbdfcd0",
+          "score": 6,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=3)",
+          "configuration": "dcc97c9e3bbdfcd0",
+          "score": 7,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=2, depth=None)",
+          "configuration": "dcc9839e3bbdfcd0",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=0, depth=None)",
+          "configuration": "23c9839e3bbdfcd0",
+          "score": 9,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "23c99e833bbdfcd0",
+          "score": 10,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "23c99e833bbd7ed0",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=1, depth=None)",
+          "configuration": "23939e833bbd7ed0",
+          "score": 12,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270108,
+      "strategy": "greedy",
+      "initial": "ccec7c3b9ebdbc4b",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 734,
+      "candidate_evaluations": 734,
+      "elapsed_seconds": 0.21869676600181265,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "ccec7c3b79bdbc4b",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=2)",
+          "configuration": "ccec7c3b79bd9c6b",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "ccec7c3b79bd9cd6",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=1, depth=None)",
+          "configuration": "ccd97c3b79bd9cd6",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=4, depth=None)",
+          "configuration": "ccd97c3bbd799cd6",
+          "score": 5,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=3, depth=None)",
+          "configuration": "ccd97cc4bd799cd6",
+          "score": 6,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=3)",
+          "configuration": "ccd96cd4bd799cd6",
+          "score": 7,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "ccd96cd4bd869cd6",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=3)",
+          "configuration": "ccd96cd4bd968cd6",
+          "score": 9,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "ccd96cd4bd9646d6",
+          "score": 10,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=1, depth=None)",
+          "configuration": "ccec6cd4bd9646d6",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "ccec6cd4bd6946d6",
+          "score": 12,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270109,
+      "strategy": "random",
+      "initial": "1ee9683581d51e7d",
+      "score": 11,
+      "new_classes": 11,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 11,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 804,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006808414000261109,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=3, depth=None)",
+          "configuration": "1ee968ca81d51e7d",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=3, depth=None)",
+          "configuration": "1ee9683581d51e7d",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=7, depth=None)",
+          "configuration": "1ee9683581d51e82",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=1, depth=None)",
+          "configuration": "1e16683581d51e82",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=5, depth=None)",
+          "configuration": "1e16683581ea1e82",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "1e16683581ea0f82",
+          "score": 5,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "1e1668357eea0f82",
+          "score": 6,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "1e6816357eea0f82",
+          "score": 7,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=4, depth=None)",
+          "configuration": "1e681635ea7e0f82",
+          "score": 8,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=0, depth=None)",
+          "configuration": "681e1635ea7e0f82",
+          "score": 9,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=6, depth=None)",
+          "configuration": "681e1635ea7e1e82",
+          "score": 10,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=5)",
+          "configuration": "681e1635ea7e1a86",
+          "score": 11,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "seed": 20270109,
+      "strategy": "greedy",
+      "initial": "1ee9683581d51e7d",
+      "score": 67,
+      "new_classes": 12,
+      "new_properties": 3,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 30,
+      "combination_reward": 25,
+      "generated_successors": 788,
+      "candidate_evaluations": 788,
+      "elapsed_seconds": 0.237873808000586,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=4)",
+          "configuration": "1ee9683581dd167d",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=0)",
+          "configuration": "1ee968b501dd167d",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=4)",
+          "configuration": "1ee968b501dd1e75",
+          "score": 48,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "1ee968b5fedd1e75",
+          "score": 49,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=7)",
+          "configuration": "1ee968b5ffdc1e75",
+          "score": 60,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=7, depth=None)",
+          "configuration": "1ee968b5ffdc1eba",
+          "score": 61,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=1, depth=None)",
+          "configuration": "1ef468b5ffdc1eba",
+          "score": 62,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=0)",
+          "configuration": "1e74e8b5ffdc1eba",
+          "score": 63,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=5)",
+          "configuration": "1e74ecb1ffdc1eba",
+          "score": 64,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=1)",
+          "configuration": "1e74acf1ffdc1eba",
+          "score": 65,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=0, depth=None)",
+          "configuration": "e174acf1ffdc1eba",
+          "score": 66,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "e174acf1ffdc0fba",
+          "score": 67,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270110,
+      "strategy": "random",
+      "initial": "a79dd87931566225",
+      "score": 22,
+      "new_classes": 12,
+      "new_properties": 1,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 10,
+      "combination_reward": 0,
+      "generated_successors": 779,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006941311999980826,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "a79dd879316a6225",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=3, depth=None)",
+          "configuration": "a79dd8f2316a6225",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=4)",
+          "configuration": "a79dd0fa316a6225",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=6)",
+          "configuration": "a79dd2f8316a6225",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=6, depth=None)",
+          "configuration": "a79dd2f8316a2562",
+          "score": 5,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=7, depth=None)",
+          "configuration": "a79dd2f8316a2531",
+          "score": 6,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=7)",
+          "configuration": "a79dd2f9306a2531",
+          "score": 7,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=3, depth=None)",
+          "configuration": "a79dd2f3306a2531",
+          "score": 8,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "a79dd2f330952531",
+          "score": 9,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=1)",
+          "configuration": "a79dd2b370952531",
+          "score": 10,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=5)",
+          "configuration": "a799d6b370952531",
+          "score": 21,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "a799b3d670952531",
+          "score": 22,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270110,
+      "strategy": "greedy",
+      "initial": "a79dd87931566225",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 770,
+      "candidate_evaluations": 770,
+      "elapsed_seconds": 0.22306426899740472,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=2)",
+          "configuration": "a79dd87911766225",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=7)",
+          "configuration": "a79dd87910776225",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=1)",
+          "configuration": "a79dd83950776225",
+          "score": 48,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=6, depth=None)",
+          "configuration": "a79dd83950772562",
+          "score": 49,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=7, depth=None)",
+          "configuration": "a79dd83950772531",
+          "score": 50,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=6, depth=None)",
+          "configuration": "a79dd8395077da31",
+          "score": 51,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=2)",
+          "configuration": "a79dd8397057da31",
+          "score": 52,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=3, depth=None)",
+          "configuration": "a79dd8727057da31",
+          "score": 53,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=6, depth=None)",
+          "configuration": "a79dd87270572531",
+          "score": 54,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=2)",
+          "configuration": "a79dd87250772531",
+          "score": 55,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "a79dd84e50772531",
+          "score": 56,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=2, depth=None)",
+          "configuration": "a79d274e50772531",
+          "score": 57,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270111,
+      "strategy": "random",
+      "initial": "192aa1cd3762b62e",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 815,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006874108003103174,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=7, depth=None)",
+          "configuration": "192aa1cd3762b6d1",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "192aa1cd37625bd1",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=4, depth=None)",
+          "configuration": "192aa1cd9b625bd1",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=3)",
+          "configuration": "192aa1cd8b725bd1",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=5)",
+          "configuration": "192aa5c98b725bd1",
+          "score": 5,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=0, depth=None)",
+          "configuration": "2a19a5c98b725bd1",
+          "score": 6,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=7, depth=None)",
+          "configuration": "2a19a5c98b725b2e",
+          "score": 7,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "2aa519c98b725b2e",
+          "score": 8,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=3)",
+          "configuration": "2aa519c99b625b2e",
+          "score": 9,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "2aa519c99bc45b2e",
+          "score": 10,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=5)",
+          "configuration": "2aa519c99fc05b2e",
+          "score": 11,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=2, depth=None)",
+          "configuration": "2aa598c99fc05b2e",
+          "score": 12,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "seed": 20270111,
+      "strategy": "greedy",
+      "initial": "192aa1cd3762b62e",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 796,
+      "candidate_evaluations": 796,
+      "elapsed_seconds": 0.22681027300131973,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=4)",
+          "configuration": "1922a9cd3762b62e",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=2)",
+          "configuration": "3902a9cd3762b62e",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=3)",
+          "configuration": "3902a9cd2772b62e",
+          "score": 48,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=2)",
+          "configuration": "390289ed2772b62e",
+          "score": 49,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "390289ed2772b674",
+          "score": 50,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "398902ed2772b674",
+          "score": 51,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=1)",
+          "configuration": "398902ed6732b674",
+          "score": 52,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "398902ed6764b674",
+          "score": 53,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=0)",
+          "configuration": "398902ed67e43674",
+          "score": 54,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=1, depth=None)",
+          "configuration": "399102ed67e43674",
+          "score": 55,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=1, depth=None)",
+          "configuration": "39c802ed67e43674",
+          "score": 56,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "3902c8ed67e43674",
+          "score": 57,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270112,
+      "strategy": "random",
+      "initial": "4c4650e94f24ebe5",
+      "score": 22,
+      "new_classes": 12,
+      "new_properties": 1,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 10,
+      "combination_reward": 0,
+      "generated_successors": 775,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006734294001944363,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "4c4650f44f24ebe5",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=6)",
+          "configuration": "4c4650f64d24ebe5",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "4c4650f6b224ebe5",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=0)",
+          "configuration": "4c46d076b224ebe5",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=4)",
+          "configuration": "444ed076b224ebe5",
+          "score": 15,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=6)",
+          "configuration": "444ed076b224e9e7",
+          "score": 16,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=6, depth=None)",
+          "configuration": "444ed076b224d3e7",
+          "score": 17,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=0)",
+          "configuration": "444ed07632a4d3e7",
+          "score": 18,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "444e76d032a4d3e7",
+          "score": 19,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "444e766832a4d3e7",
+          "score": 20,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=5)",
+          "configuration": "444e726c32a4d3e7",
+          "score": 21,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=3)",
+          "configuration": "444e727c22a4d3e7",
+          "score": 22,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270112,
+      "strategy": "greedy",
+      "initial": "4c4650e94f24ebe5",
+      "score": 67,
+      "new_classes": 12,
+      "new_properties": 3,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 30,
+      "combination_reward": 25,
+      "generated_successors": 785,
+      "candidate_evaluations": 785,
+      "elapsed_seconds": 0.22043758100335253,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=3)",
+          "configuration": "4c4640f94f24ebe5",
+          "score": 11,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=4)",
+          "configuration": "444e40f94f24ebe5",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=5)",
+          "configuration": "444e40fd4b24ebe5",
+          "score": 48,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=6)",
+          "configuration": "444e40ff4924ebe5",
+          "score": 59,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=5)",
+          "configuration": "444a44ff4924ebe5",
+          "score": 60,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=6)",
+          "configuration": "444a44ff4924e9e7",
+          "score": 61,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=7, depth=None)",
+          "configuration": "444a44ff4924e9cf",
+          "score": 62,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=1)",
+          "configuration": "444a44ff0964e9cf",
+          "score": 63,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=4, depth=None)",
+          "configuration": "444a44ff6409e9cf",
+          "score": 64,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "444a44ff64f6e9cf",
+          "score": 65,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=6, depth=None)",
+          "configuration": "444a44ff64f6d3cf",
+          "score": 66,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=6, depth=None)",
+          "configuration": "444a44ff64f6cbcf",
+          "score": 67,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270113,
+      "strategy": "random",
+      "initial": "dcb60ea05a122429",
+      "score": 21,
+      "new_classes": 11,
+      "new_properties": 1,
+      "new_combinations": 0,
+      "class_reward": 11,
+      "property_reward": 10,
+      "combination_reward": 0,
+      "generated_successors": 803,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.007144725001126062,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=3)",
+          "configuration": "dcb60ea05a023429",
+          "score": 11,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=3)",
+          "configuration": "dcb60ea05a122429",
+          "score": 11,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=2)",
+          "configuration": "dc962ea05a122429",
+          "score": 12,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=4)",
+          "configuration": "dc962ea0521a2429",
+          "score": 13,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=3, depth=None)",
+          "configuration": "dc962e52a01a2429",
+          "score": 14,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=1, depth=None)",
+          "configuration": "dc692e52a01a2429",
+          "score": 15,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "dc692e4aa01a2429",
+          "score": 16,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=7, depth=None)",
+          "configuration": "dc692e4aa01a2494",
+          "score": 17,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=2, depth=None)",
+          "configuration": "dc69d14aa01a2494",
+          "score": 18,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "dc69d14aa0e52494",
+          "score": 19,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=5)",
+          "configuration": "dc69d14aa4e12494",
+          "score": 20,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "dc69d152a4e12494",
+          "score": 21,
+          "properties": [
+            "fragmentation"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270113,
+      "strategy": "greedy",
+      "initial": "dcb60ea05a122429",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 789,
+      "candidate_evaluations": 789,
+      "elapsed_seconds": 0.21104429299884941,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=5)",
+          "configuration": "dcb60ea05a162029",
+          "score": 11,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=6)",
+          "configuration": "dcb60ea05a142229",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=0)",
+          "configuration": "dc368ea05a142229",
+          "score": 48,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=3, depth=None)",
+          "configuration": "dc368e5aa0142229",
+          "score": 49,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=2, depth=None)",
+          "configuration": "dc36715aa0142229",
+          "score": 50,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "dc36715aa0282229",
+          "score": 51,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=7, depth=None)",
+          "configuration": "dc36715aa0282252",
+          "score": 52,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=2)",
+          "configuration": "fc16715aa0282252",
+          "score": 53,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=4)",
+          "configuration": "fc16715aa8202252",
+          "score": 54,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=4)",
+          "configuration": "fc167952a8202252",
+          "score": 55,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "fc16794aa8202252",
+          "score": 56,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=2)",
+          "configuration": "fc16794aa8200272",
+          "score": 57,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270114,
+      "strategy": "random",
+      "initial": "d421cec4f82499d7",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 789,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.00693536399921868,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=0)",
+          "configuration": "d421cec4f8a419d7",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=0)",
+          "configuration": "d421cec4f8a49957",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=4, depth=None)",
+          "configuration": "d421cec47ca49957",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=1, depth=None)",
+          "configuration": "d4decec47ca49957",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=3)",
+          "configuration": "d4decec47cb48957",
+          "score": 5,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=3, depth=None)",
+          "configuration": "d4dece7cc4b48957",
+          "score": 6,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=3)",
+          "configuration": "d4dece7cc4a49957",
+          "score": 7,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=0, depth=None)",
+          "configuration": "6adece7cc4a49957",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "6adece7c23a49957",
+          "score": 9,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "6adece7cdca49957",
+          "score": 10,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=3)",
+          "configuration": "6adede6cdca49957",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=5)",
+          "configuration": "6adede6cdca49d53",
+          "score": 12,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270114,
+      "strategy": "greedy",
+      "initial": "d421cec4f82499d7",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 815,
+      "candidate_evaluations": 815,
+      "elapsed_seconds": 0.23875085700274212,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=2)",
+          "configuration": "d421cec4f804b9d7",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=3)",
+          "configuration": "d421cec4e814b9d7",
+          "score": 37,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=2)",
+          "configuration": "d421cec4e81499f7",
+          "score": 38,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=4)",
+          "configuration": "d421cec4e81491ff",
+          "score": 49,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "d421cec4e8eb91ff",
+          "score": 50,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=2)",
+          "configuration": "d421cec4e8ebb1df",
+          "score": 51,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=2)",
+          "configuration": "d421cee4c8ebb1df",
+          "score": 52,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=1, depth=None)",
+          "configuration": "d484cee4c8ebb1df",
+          "score": 53,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "d484cee4c8d7b1df",
+          "score": 54,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=1)",
+          "configuration": "d484cee4c897f1df",
+          "score": 55,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=1)",
+          "configuration": "94c4cee4c897f1df",
+          "score": 56,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=2)",
+          "configuration": "94c4cec4e897f1df",
+          "score": 57,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270115,
+      "strategy": "random",
+      "initial": "191b3c363af9afbf",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 777,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.0070468330013682134,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=7)",
+          "configuration": "191b3c363bf8afbf",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=4, depth=None)",
+          "configuration": "191b3c369df8afbf",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=2, depth=None)",
+          "configuration": "191bc3369df8afbf",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=0)",
+          "configuration": "199b43369df8afbf",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=6)",
+          "configuration": "199b43349ff8afbf",
+          "score": 5,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=3, depth=None)",
+          "configuration": "199b43689ff8afbf",
+          "score": 6,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=0, depth=None)",
+          "configuration": "329b43689ff8afbf",
+          "score": 7,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=5)",
+          "configuration": "329b436c9bf8afbf",
+          "score": 8,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=3)",
+          "configuration": "329b436c9bf8bfaf",
+          "score": 9,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=7)",
+          "configuration": "329b436d9af8bfaf",
+          "score": 10,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=7, depth=None)",
+          "configuration": "329b436d9af8bf5f",
+          "score": 11,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=1, depth=None)",
+          "configuration": "32d9436d9af8bf5f",
+          "score": 12,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "seed": 20270115,
+      "strategy": "greedy",
+      "initial": "191b3c363af9afbf",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 692,
+      "candidate_evaluations": 692,
+      "elapsed_seconds": 0.2030302130006021,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=7, depth=None)",
+          "configuration": "191b3c363af9af40",
+          "score": 11,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=5)",
+          "configuration": "191b3c363af9ab44",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "191b3c363af9ab22",
+          "score": 48,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=1, depth=None)",
+          "configuration": "19363c363af9ab22",
+          "score": 49,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=0, depth=None)",
+          "configuration": "32363c363af9ab22",
+          "score": 50,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "323c36363af9ab22",
+          "score": 51,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=6)",
+          "configuration": "303e36363af9ab22",
+          "score": 52,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=7)",
+          "configuration": "303e36363bf8ab22",
+          "score": 53,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "30363e363bf8ab22",
+          "score": 54,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=3, depth=None)",
+          "configuration": "30363e6c3bf8ab22",
+          "score": 55,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=6)",
+          "configuration": "30363c6e3bf8ab22",
+          "score": 56,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=0, depth=None)",
+          "configuration": "18363c6e3bf8ab22",
+          "score": 57,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270116,
+      "strategy": "random",
+      "initial": "f01b6dee119bd6d3",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 814,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006993802002398297,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=4, depth=None)",
+          "configuration": "f01b6dee229bd6d3",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=6)",
+          "configuration": "f2196dee229bd6d3",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "f2196dee229bd6cb",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=1)",
+          "configuration": "b2596dee229bd6cb",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=2, depth=None)",
+          "configuration": "b259daee229bd6cb",
+          "score": 5,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "b259da77229bd6cb",
+          "score": 6,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=6)",
+          "configuration": "b25bd877229bd6cb",
+          "score": 7,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=3)",
+          "configuration": "b25bd867329bd6cb",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "b25bd867329b6bcb",
+          "score": 9,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=0, depth=None)",
+          "configuration": "595bd867329b6bcb",
+          "score": 10,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=6, depth=None)",
+          "configuration": "595bd867329bcb6b",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=4, depth=None)",
+          "configuration": "595bd8679b32cb6b",
+          "score": 12,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270116,
+      "strategy": "greedy",
+      "initial": "f01b6dee119bd6d3",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 813,
+      "candidate_evaluations": 813,
+      "elapsed_seconds": 0.24497671999415616,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=3)",
+          "configuration": "f01b6dfe019bd6d3",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=7)",
+          "configuration": "f01b6dff009bd6d3",
+          "score": 47,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=5, depth=None)",
+          "configuration": "f01b6dff00d69bd3",
+          "score": 48,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=3)",
+          "configuration": "f00b7dff00d69bd3",
+          "score": 49,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=2, depth=None)",
+          "configuration": "f00bfaff00d69bd3",
+          "score": 50,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "f00bfffa00d69bd3",
+          "score": 51,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=7)",
+          "configuration": "f00bfffa00d79ad3",
+          "score": 52,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=7)",
+          "configuration": "f00bfefb00d79ad3",
+          "score": 53,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=4)",
+          "configuration": "f00bfef308d79ad3",
+          "score": 54,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "f00bfef3f7d79ad3",
+          "score": 55,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=7, depth=None)",
+          "configuration": "f00bfef3f7d79aa7",
+          "score": 56,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=0, depth=None)",
+          "configuration": "780bfef3f7d79aa7",
+          "score": 57,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270117,
+      "strategy": "random",
+      "initial": "d74f6532c7542288",
+      "score": 47,
+      "new_classes": 12,
+      "new_properties": 1,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 10,
+      "combination_reward": 25,
+      "generated_successors": 818,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006849184996099211,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=4)",
+          "configuration": "df476532c7542288",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=3)",
+          "configuration": "cf576532c7542288",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=6)",
+          "configuration": "cf556732c7542288",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=3)",
+          "configuration": "df456732c7542288",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=6)",
+          "configuration": "df456732c5562288",
+          "score": 5,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=1, depth=None)",
+          "configuration": "dfa26732c5562288",
+          "score": 6,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=3)",
+          "configuration": "dfa26722d5562288",
+          "score": 7,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=6, depth=None)",
+          "configuration": "dfa26722d5564488",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "dfa26744d5564488",
+          "score": 9,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "dfa26744d5562288",
+          "score": 10,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=6)",
+          "configuration": "dfa26744d556208a",
+          "score": 46,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=6)",
+          "configuration": "dfa26744d554228a",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270117,
+      "strategy": "greedy",
+      "initial": "d74f6532c7542288",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 817,
+      "candidate_evaluations": 817,
+      "elapsed_seconds": 0.23096986600285163,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=6)",
+          "configuration": "d74f6532c754208a",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=4)",
+          "configuration": "df476532c754208a",
+          "score": 37,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=3)",
+          "configuration": "cf576532c754208a",
+          "score": 38,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=1)",
+          "configuration": "cf572572c754208a",
+          "score": 39,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=3)",
+          "configuration": "df472572c754208a",
+          "score": 40,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=1)",
+          "configuration": "df472572c714608a",
+          "score": 41,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=1, depth=None)",
+          "configuration": "dfe22572c714608a",
+          "score": 42,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=2)",
+          "configuration": "ffc22572c714608a",
+          "score": 53,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "ff25c272c714608a",
+          "score": 54,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=6, depth=None)",
+          "configuration": "ff25c272c714068a",
+          "score": 55,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=1, depth=None)",
+          "configuration": "ffa4c272c714068a",
+          "score": 56,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=3)",
+          "configuration": "efb4c272c714068a",
+          "score": 57,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270118,
+      "strategy": "random",
+      "initial": "356a15ebd45581f9",
+      "score": 11,
+      "new_classes": 11,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 11,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 808,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006886623996251728,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=4, depth=None)",
+          "configuration": "356a15eba95581f9",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=1, depth=None)",
+          "configuration": "359515eba95581f9",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=0, depth=None)",
+          "configuration": "ac9515eba95581f9",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=1)",
+          "configuration": "ac9515eba955c1b9",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=1)",
+          "configuration": "ac9515eba95581f9",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "ac1595eba95581f9",
+          "score": 5,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "ac1595eb565581f9",
+          "score": 6,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=6)",
+          "configuration": "ac1597e9565581f9",
+          "score": 7,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=0, depth=None)",
+          "configuration": "531597e9565581f9",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=6, depth=None)",
+          "configuration": "531597e95655f981",
+          "score": 9,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=2)",
+          "configuration": "531597c97655f981",
+          "score": 10,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=0, depth=None)",
+          "configuration": "ca1597c97655f981",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270118,
+      "strategy": "greedy",
+      "initial": "356a15ebd45581f9",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 805,
+      "candidate_evaluations": 805,
+      "elapsed_seconds": 0.23313435199816013,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=0)",
+          "configuration": "356a15ebd4d501f9",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=1, depth=None)",
+          "configuration": "359515ebd4d501f9",
+          "score": 37,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=0, depth=None)",
+          "configuration": "ac9515ebd4d501f9",
+          "score": 38,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=1)",
+          "configuration": "ac9515ebd4d541b9",
+          "score": 39,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=2)",
+          "configuration": "ac9515ebd4d56199",
+          "score": 40,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "ac1595ebd4d56199",
+          "score": 41,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=6, depth=None)",
+          "configuration": "ac1595ebd4d59e99",
+          "score": 42,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "ac1595eb2bd59e99",
+          "score": 43,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=3, depth=None)",
+          "configuration": "ac1595142bd59e99",
+          "score": 44,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=6, depth=None)",
+          "configuration": "ac1595142bd5999e",
+          "score": 45,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=7)",
+          "configuration": "ac1595152ad5999e",
+          "score": 46,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=0)",
+          "configuration": "ac159515aa55999e",
+          "score": 57,
+          "properties": [
+            "checkerboard",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270119,
+      "strategy": "random",
+      "initial": "1c9447424364f015",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 760,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006724587998178322,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=7, depth=None)",
+          "configuration": "1c9447424364f02a",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "1c9447214364f02a",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=6)",
+          "configuration": "1c9447234164f02a",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "1c944723be64f02a",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=0)",
+          "configuration": "1c944723bee4702a",
+          "score": 5,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=3)",
+          "configuration": "1c944723bef4602a",
+          "score": 6,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=3, depth=None)",
+          "configuration": "1c9447dcbef4602a",
+          "score": 7,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=4, depth=None)",
+          "configuration": "1c9447dc7df4602a",
+          "score": 8,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=6)",
+          "configuration": "1c9645dc7df4602a",
+          "score": 9,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "1c96456e7df4602a",
+          "score": 10,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=6, depth=None)",
+          "configuration": "1c96456e7df4c02a",
+          "score": 11,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=7, depth=None)",
+          "configuration": "1c96456e7df4c0d5",
+          "score": 12,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "seed": 20270119,
+      "strategy": "greedy",
+      "initial": "1c9447424364f015",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 767,
+      "candidate_evaluations": 767,
+      "elapsed_seconds": 0.21230341699993005,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=2)",
+          "configuration": "1c9447426344f015",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=5)",
+          "configuration": "1c9447426740f015",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=2)",
+          "configuration": "1c9447426760d015",
+          "score": 48,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "1c944742679fd015",
+          "score": 49,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=4)",
+          "configuration": "1c9447426797d815",
+          "score": 50,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=5)",
+          "configuration": "1c9443466797d815",
+          "score": 51,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=2)",
+          "configuration": "1c94434647b7d815",
+          "score": 52,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=0)",
+          "configuration": "1c94434647b75895",
+          "score": 53,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=6)",
+          "configuration": "1c94434647b55a95",
+          "score": 54,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=1, depth=None)",
+          "configuration": "1c4a434647b55a95",
+          "score": 55,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "1c434a4647b55a95",
+          "score": 56,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=4, depth=None)",
+          "configuration": "1c434a46a3b55a95",
+          "score": 57,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270120,
+      "strategy": "random",
+      "initial": "6ef5d6a213eadd3e",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 826,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.007122173999960069,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "6ef5d6a213eadd7c",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "6ef56ba213eadd7c",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=7)",
+          "configuration": "6ef56ba312eadd7c",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=0)",
+          "configuration": "6ef5eb2312eadd7c",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "6ef5eb231257dd7c",
+          "score": 5,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "6ef5eb2312aedd7c",
+          "score": 6,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "6ef523eb12aedd7c",
+          "score": 7,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=7)",
+          "configuration": "6ef523eb12aedc7d",
+          "score": 8,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=1, depth=None)",
+          "configuration": "6eeb23eb12aedc7d",
+          "score": 9,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=1, depth=None)",
+          "configuration": "6e1423eb12aedc7d",
+          "score": 10,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=5, depth=None)",
+          "configuration": "6e1423eb12dcae7d",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=2)",
+          "configuration": "6e3403eb12dcae7d",
+          "score": 12,
+          "properties": [
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270120,
+      "strategy": "greedy",
+      "initial": "6ef5d6a213eadd3e",
+      "score": 47,
+      "new_classes": 12,
+      "new_properties": 1,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 10,
+      "combination_reward": 25,
+      "generated_successors": 799,
+      "candidate_evaluations": 799,
+      "elapsed_seconds": 0.24531548399681924,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "6ef5d6a213eadd7c",
+          "score": 1,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "6ef56ba213eadd7c",
+          "score": 2,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=1)",
+          "configuration": "6ef56ba253aadd7c",
+          "score": 3,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=0)",
+          "configuration": "6ef5eb2253aadd7c",
+          "score": 4,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=2)",
+          "configuration": "6ef5eb0273aadd7c",
+          "score": 40,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "6ef5f50273aadd7c",
+          "score": 41,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=4, depth=None)",
+          "configuration": "6ef5f502aa73dd7c",
+          "score": 42,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "6ef5f502aa8cdd7c",
+          "score": 43,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=0, depth=None)",
+          "configuration": "dcf5f502aa8cdd7c",
+          "score": 44,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=2)",
+          "configuration": "dcf5f5228a8cdd7c",
+          "score": 45,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=0)",
+          "configuration": "dcf575a28a8cdd7c",
+          "score": 46,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=1, depth=None)",
+          "configuration": "dc0a75a28a8cdd7c",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270121,
+      "strategy": "random",
+      "initial": "8596012f0a00f5aa",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 804,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006745386999682523,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=6)",
+          "configuration": "8594032f0a00f5aa",
+          "score": 1,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=1)",
+          "configuration": "8594032f0a40b5aa",
+          "score": 2,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=6, depth=None)",
+          "configuration": "8594032f0a406baa",
+          "score": 3,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "8594032ff5406baa",
+          "score": 4,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=2, depth=None)",
+          "configuration": "85942f03f5406baa",
+          "score": 5,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=1)",
+          "configuration": "85942f03f5402bea",
+          "score": 6,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "852f9403f5402bea",
+          "score": 7,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "852f94c0f5402bea",
+          "score": 8,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=7)",
+          "configuration": "852f94c0f5412aea",
+          "score": 9,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=6, depth=None)",
+          "configuration": "852f94c0f541ea2a",
+          "score": 10,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=7)",
+          "configuration": "852e95c0f541ea2a",
+          "score": 11,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=1)",
+          "configuration": "852e95c0f541aa6a",
+          "score": 12,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270121,
+      "strategy": "greedy",
+      "initial": "8596012f0a00f5aa",
+      "score": 22,
+      "new_classes": 12,
+      "new_properties": 1,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 10,
+      "combination_reward": 0,
+      "generated_successors": 783,
+      "candidate_evaluations": 783,
+      "elapsed_seconds": 0.2275835160035058,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=5, depth=None)",
+          "configuration": "8596012f0afff5aa",
+          "score": 11,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=7, depth=None)",
+          "configuration": "8596012f0afff555",
+          "score": 12,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=1, depth=None)",
+          "configuration": "8569012f0afff555",
+          "score": 13,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=2)",
+          "configuration": "a549012f0afff555",
+          "score": 14,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=2)",
+          "configuration": "a549012f0affd575",
+          "score": 15,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "a549012f0affea75",
+          "score": 16,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=7)",
+          "configuration": "a549012f0afeeb75",
+          "score": 17,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "a549012f50feeb75",
+          "score": 18,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=4)",
+          "configuration": "a549012f50fee37d",
+          "score": 19,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=0)",
+          "configuration": "25c9012f50fee37d",
+          "score": 20,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=5)",
+          "configuration": "25c9052b50fee37d",
+          "score": 21,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=6, depth=None)",
+          "configuration": "25c9052b50fe1c7d",
+          "score": 22,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270122,
+      "strategy": "random",
+      "initial": "97b7b26ba9186896",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 804,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006889297001180239,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=6, depth=5)",
+          "configuration": "97b7b26ba9186c92",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=1, depth=None)",
+          "configuration": "97dbb26ba9186c92",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=4, depth=None)",
+          "configuration": "97dbb26b53186c92",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=4)",
+          "configuration": "97d3ba6b53186c92",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "97d35d6b53186c92",
+          "score": 5,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=4, depth=None)",
+          "configuration": "97d35d6ba6186c92",
+          "score": 6,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=7, depth=None)",
+          "configuration": "97d35d6ba6186c49",
+          "score": 7,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=7)",
+          "configuration": "97d35d6aa7186c49",
+          "score": 8,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=7)",
+          "configuration": "97d35c6ba7186c49",
+          "score": 9,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=0, depth=None)",
+          "configuration": "e9d35c6ba7186c49",
+          "score": 10,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "e9d35c6ba7306c49",
+          "score": 11,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=3, depth=None)",
+          "configuration": "e9d35cd6a7306c49",
+          "score": 12,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "seed": 20270122,
+      "strategy": "greedy",
+      "initial": "97b7b26ba9186896",
+      "score": 67,
+      "new_classes": 12,
+      "new_properties": 3,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 30,
+      "combination_reward": 25,
+      "generated_successors": 819,
+      "candidate_evaluations": 819,
+      "elapsed_seconds": 0.24139299400121672,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=3)",
+          "configuration": "97b7b26bb9086896",
+          "score": 11,
+          "properties": [
+            "fragmentation"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=6)",
+          "configuration": "97b7b269bb086896",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=0)",
+          "configuration": "97b732e9bb086896",
+          "score": 48,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "97b719e9bb086896",
+          "score": 49,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "97b719e9bb106896",
+          "score": 50,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=0, depth=None)",
+          "configuration": "e9b719e9bb106896",
+          "score": 51,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=1)",
+          "configuration": "e9b719a9fb106896",
+          "score": 52,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=6)",
+          "configuration": "e9b51ba9fb106896",
+          "score": 53,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=0, depth=None)",
+          "configuration": "97b51ba9fb106896",
+          "score": 54,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=5, depth=None)",
+          "configuration": "97b51ba9fb206896",
+          "score": 55,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "97b51ba9df206896",
+          "score": 56,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=2)",
+          "configuration": "97b51b89ff206896",
+          "score": 67,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270123,
+      "strategy": "random",
+      "initial": "89ac6ec2178db395",
+      "score": 12,
+      "new_classes": 12,
+      "new_properties": 0,
+      "new_combinations": 0,
+      "class_reward": 12,
+      "property_reward": 0,
+      "combination_reward": 0,
+      "generated_successors": 793,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.007046842998533975,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "89ac6ec2e88db395",
+          "score": 1,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "89ac6e61e88db395",
+          "score": 2,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=5, depth=None)",
+          "configuration": "89ac6e61e8b38d95",
+          "score": 3,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "89ac6e6117b38d95",
+          "score": 4,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "89ac6e6117b38da9",
+          "score": 5,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=6)",
+          "configuration": "89ac6e6117b18fa9",
+          "score": 6,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=2)",
+          "configuration": "a98c6e6117b18fa9",
+          "score": 7,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=2)",
+          "configuration": "a9ac4e6117b18fa9",
+          "score": 8,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "a9ac4e6117b18f95",
+          "score": 9,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=4)",
+          "configuration": "a9ac466917b18f95",
+          "score": 10,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=3, depth=1)",
+          "configuration": "a9ac462957b18f95",
+          "score": 11,
+          "properties": []
+        },
+        {
+          "move": "Move(operator=<Operator.R_UP: 'R_UP'>, cell=7, depth=None)",
+          "configuration": "a9ac462957b18f2b",
+          "score": 12,
+          "properties": []
+        }
+      ]
+    },
+    {
+      "seed": 20270123,
+      "strategy": "greedy",
+      "initial": "89ac6ec2178db395",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 779,
+      "candidate_evaluations": 779,
+      "elapsed_seconds": 0.22418464200018207,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=4)",
+          "configuration": "89ac66ca178db395",
+          "score": 11,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=7, depth=None)",
+          "configuration": "89ac66ca178db36a",
+          "score": 12,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "89ac6665178db36a",
+          "score": 13,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=0, depth=2)",
+          "configuration": "a98c6665178db36a",
+          "score": 14,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=5, depth=None)",
+          "configuration": "a98c666517b1b36a",
+          "score": 15,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "a98c66b217b1b36a",
+          "score": 16,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=4, depth=None)",
+          "configuration": "a98c66b2b117b36a",
+          "score": 17,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=7, depth=None)",
+          "configuration": "a98c66b2b117b335",
+          "score": 18,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=5)",
+          "configuration": "a98c62b6b117b335",
+          "score": 19,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=2)",
+          "configuration": "a9ac42b6b117b335",
+          "score": 20,
+          "properties": [
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=1)",
+          "configuration": "a9ac02f6b117b335",
+          "score": 56,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "a9ac02f6b117b3ac",
+          "score": 57,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270124,
+      "strategy": "random",
+      "initial": "96ce04b1df2682f3",
+      "score": 47,
+      "new_classes": 12,
+      "new_properties": 1,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 10,
+      "combination_reward": 25,
+      "generated_successors": 812,
+      "candidate_evaluations": 0,
+      "elapsed_seconds": 0.006790154002374038,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=6)",
+          "configuration": "96cc06b1df2682f3",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=1, depth=1)",
+          "configuration": "968c46b1df2682f3",
+          "score": 37,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=0)",
+          "configuration": "968c46b15fa682f3",
+          "score": 38,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=3, depth=None)",
+          "configuration": "968c465fb1a682f3",
+          "score": 39,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "968c46afb1a682f3",
+          "score": 40,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=1, depth=None)",
+          "configuration": "96468cafb1a682f3",
+          "score": 41,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=2, depth=None)",
+          "configuration": "964631afb1a682f3",
+          "score": 42,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "964631afb1a682cf",
+          "score": 43,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=3, depth=None)",
+          "configuration": "96463150b1a682cf",
+          "score": 44,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=4, depth=None)",
+          "configuration": "964631508da682cf",
+          "score": 45,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=6, depth=None)",
+          "configuration": "964631508da641cf",
+          "score": 46,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=7, depth=None)",
+          "configuration": "964631508da64130",
+          "score": 47,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 20270124,
+      "strategy": "greedy",
+      "initial": "96ce04b1df2682f3",
+      "score": 57,
+      "new_classes": 12,
+      "new_properties": 2,
+      "new_combinations": 1,
+      "class_reward": 12,
+      "property_reward": 20,
+      "combination_reward": 25,
+      "generated_successors": 815,
+      "candidate_evaluations": 815,
+      "elapsed_seconds": 0.23370924499613466,
+      "trajectory": [
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=5, depth=5)",
+          "configuration": "96ce04b1df2286f3",
+          "score": 36,
+          "properties": [
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=2)",
+          "configuration": "96ce04b1ff0286f3",
+          "score": 47,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=2)",
+          "configuration": "96ce2491ff0286f3",
+          "score": 48,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=4, depth=7)",
+          "configuration": "96ce2491fe0386f3",
+          "score": 49,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=4, depth=None)",
+          "configuration": "96ce249103fe86f3",
+          "score": 50,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=3, depth=None)",
+          "configuration": "96ce24c803fe86f3",
+          "score": 51,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.S: 'S'>, cell=3, depth=None)",
+          "configuration": "96ce2403c8fe86f3",
+          "score": 52,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.T: 'T'>, cell=2, depth=2)",
+          "configuration": "96ce0423c8fe86f3",
+          "score": 53,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.F: 'F'>, cell=7, depth=None)",
+          "configuration": "96ce0423c8fe86cf",
+          "score": 54,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.C: 'C'>, cell=4, depth=None)",
+          "configuration": "96ce042337fe86cf",
+          "score": 55,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=2, depth=None)",
+          "configuration": "96ce022337fe86cf",
+          "score": 56,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        },
+        {
+          "move": "Move(operator=<Operator.R_DOWN: 'R_DOWN'>, cell=0, depth=None)",
+          "configuration": "4bce022337fe86cf",
+          "score": 57,
+          "properties": [
+            "concentration",
+            "fragmentation",
+            "periodicity"
+          ]
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "random": {
+      "score": 18.208333333333332,
+      "new_classes": 11.75,
+      "new_properties": 0.3333333333333333,
+      "new_combinations": 0.125,
+      "class_reward": 11.75,
+      "property_reward": 3.3333333333333335,
+      "combination_reward": 3.125,
+      "generated_successors": 795.6666666666666,
+      "candidate_evaluations": 0.0,
+      "elapsed_seconds": 0.006915045583506678,
+      "class_only_runs": 16
+    },
+    "greedy": {
+      "score": 52.208333333333336,
+      "new_classes": 12.0,
+      "new_properties": 1.8333333333333333,
+      "new_combinations": 0.875,
+      "class_reward": 12.0,
+      "property_reward": 18.333333333333332,
+      "combination_reward": 21.875,
+      "generated_successors": 787.875,
+      "candidate_evaluations": 787.875,
+      "elapsed_seconds": 0.22867422391633832,
+      "class_only_runs": 2
+    }
+  },
+  "elapsed_seconds": 5.681595565001771,
+  "limitations": [
+    "Equal move budgets, unequal computational budgets",
+    "Single timing measurement per run",
+    "Memory not measured",
+    "No independent holdout",
+    "No human gameplay evidence",
+    "Beam, MCTS and MAP-Elites deferred",
+    "No competitive scoring qualification"
+  ]
+}
