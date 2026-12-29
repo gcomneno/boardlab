@@ -1,0 +1,38 @@
+{
+  "experiment": "EXP003",
+  "mission": "HYPERDOMINO-M004",
+  "experiment_state": "CLOSED",
+  "correctness_gate": "PASS",
+  "qualification": {
+    "single_bit_pairs": 4096,
+    "multibit_certificates": 48,
+    "canonical_local_orbits": 30,
+    "violations": 0
+  },
+  "supplemental_qualification": {
+    "step": "M004-A26",
+    "source": "Observed terminal qualification",
+    "byte_domain": 256,
+    "orbit_invariance_checks": 4096,
+    "oracle_discrepancies": 0,
+    "invariance_violations": 0,
+    "gate": "PASS",
+    "original_evidence_modified": false
+  },
+  "disposition": {
+    "H00": "REFERENCE_ZERO_HEURISTIC",
+    "H01": "RETAIN",
+    "H02": "DOMINATED_BY_H01",
+    "H03": "RETAIN_SPECIALIZED_BOUND",
+    "H05": "RETAIN_RESEARCH_COMPARATOR",
+    "H08": "RETAIN_ADAPTIVE_RESEARCH_HEURISTIC",
+    "production_promotion": "NONE"
+  },
+  "limitations": [
+    "Original runner did not explicitly check every transformed member",
+    "Supplemental qualification closes the orbit invariance omission",
+    "Single-bit fixtures dominate aggregate tightness statistics",
+    "Multibit sample is small and purposively selected",
+    "Admissibility evidence does not establish operational advantage"
+  ]
+}

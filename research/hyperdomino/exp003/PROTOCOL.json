@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP003",
+  "mission": "HYPERDOMINO-M004",
+  "baseline_commit": "7cd6bcf461e89b9fa97dcf6bb9778997161efb34",
+  "scope": "Conservative reconstruction heuristics",
+  "hypotheses": {
+    "mathematical": "H01, H02, H03 and H05 are admissible and consistent",
+    "computational": "At least one informed heuristic reduces exact search effort sufficiently to justify its evaluation cost"
+  },
+  "heuristics": {
+    "H00": "Zero heuristic",
+    "H01": "ceil(Hamming / 16)",
+    "H02": "ceil(population_vector_L1 / 16)",
+    "H03": "ceil(local_D8_orbit_histogram_L1 / 4)",
+    "H05": "max(H01, H02, H03)"
+  },
+  "comparators": [
+    "Independent exact single-bit distance oracle",
+    "Qualified bidirectional BFS",
+    "Zero heuristic"
+  ],
+  "fixtures": {
+    "single_bit": {
+      "geometry": [8, 8],
+      "ordered_source_target_pairs": 4096,
+      "alphabet": "full_conservative"
+    },
+    "multibit": {
+      "targets": [
+        "a53cc35a9966f00f",
+        "0123456789abcdef"
+      ],
+      "operator_alphabets": [
+        ["R_UP", "R_DOWN"],
+        ["R_UP", "R_DOWN", "F"],
+        ["R_UP", "R_DOWN", "F", "S"],
+        ["R_UP", "R_DOWN", "F", "S", "T"]
+      ],
+      "scramble_lengths": [1, 2, 3],
+      "seeds": [20261229, 20261230],
+      "planned_cases": 48
+    },
+    "orbit_canonicalization": {
+      "all_byte_values": 256,
+      "dihedral_transformations_per_byte": 16,
+      "complement_included": false
+    }
+  },
+  "required_checks": [
+    "Nonnegative integer heuristic values",
+    "Zero heuristic at the target",
+    "Admissibility against certified exact distances",
+    "Consistency across effective legal transitions",
+    "Independent local dihedral canonicalization oracle",
+    "Deterministic reproducibility",
+    "Composite dominance over individual bounds"
+  ],
+  "metrics": [
+    "admissibility_violations",
+    "consistency_violations",
+    "certified_distance_coverage",
+    "zero_bound_rate_on_non_goal_states",
+    "mean_bound_to_distance_ratio",
+    "exact_distance_match_rate",
+    "heuristic_evaluation_time",
+    "resource_limited_cases"
+  ],
+  "acceptance": {
+    "admissibility_violations_max": 0,
+    "consistency_violations_max": 0,
+    "orbit_oracle_disagreements_max": 0,
+    "single_bit_distance_coverage_required": 4096,
+    "multibit_certified_cases_min": 36,
+    "incomplete_coverage_disposition": "INCONCLUSIVE",
+    "computational_promotion": {
+      "experiment": "EXP002",
+      "minimum_aggregate_expansion_reduction_vs_astar_zero": 0.10,
+      "minimum_matched_completed_cases": 24,
+      "runtime_and_memory_tradeoffs_required": true,
+      "bidirectional_bfs_comparison_required": true,
+      "automatic_production_promotion": false
+    }
+  },
+  "crc": {
+    "scope": "Elementary reconstruction heuristics",
+    "baseline": "M003 exact reference solvers",
+    "advantage": "Reduced search effort without loss of exactness",
+    "falsification": "Any counterexample to admissibility or consistency",
+    "stop_conditions": [
+      "Unresolved mathematical discrepancy",
+      "Insufficient certified reference coverage",
+      "Experimental budget exhausted"
+    ],
+    "budget": {
+      "mission_experimental_seconds": 300,
+      "EXP003_seconds": 45,
+      "EXP002_seconds": 120,
+      "EXP004_seconds": 75,
+      "EXP005_seconds": 60,
+      "additional_cost_eur": 0,
+      "planned_remote_ci_campaigns": 1
+    }
+  },
+  "limitations": [
+    "Finite tests supplement but do not replace mathematical proofs",
+    "Scramble lengths are not certified optimal distances",
+    "Resource-limited reference cases are not unreachable cases",
+    "Mathematical qualification does not establish computational benefit",
+    "Computational effort does not establish human difficulty",
+    "H06 and H07 are deferred to symmetry qualification",
+    "Advanced pattern databases are non-blocking"
+  ]
+}
