@@ -1,0 +1,287 @@
+{
+  "histories": 16,
+  "uniquePositions": 273,
+  "profiles": {
+    "random": {
+      "north": {
+        "positions": 129,
+        "optimal": 72,
+        "discriminating": 94,
+        "optimalDiscriminating": 37,
+        "avoidableLosses": 39
+      },
+      "south": {
+        "positions": 144,
+        "optimal": 88,
+        "discriminating": 99,
+        "optimalDiscriminating": 43,
+        "avoidableLosses": 33
+      },
+      "costMs": {
+        "median": 0.0024020000000746222,
+        "p95": 0.014225000000351429,
+        "max": 0.12653799999998228
+      }
+    },
+    "random42": {
+      "north": {
+        "positions": 129,
+        "optimal": 72,
+        "discriminating": 94,
+        "optimalDiscriminating": 37,
+        "avoidableLosses": 39
+      },
+      "south": {
+        "positions": 144,
+        "optimal": 88,
+        "discriminating": 99,
+        "optimalDiscriminating": 43,
+        "avoidableLosses": 33
+      },
+      "costMs": {
+        "median": 0.0009999999997489795,
+        "p95": 0.004065999999966152,
+        "max": 0.06815000000005966
+      }
+    },
+    "alpha1": {
+      "north": {
+        "positions": 129,
+        "optimal": 104,
+        "discriminating": 94,
+        "optimalDiscriminating": 69,
+        "avoidableLosses": 10
+      },
+      "south": {
+        "positions": 144,
+        "optimal": 118,
+        "discriminating": 99,
+        "optimalDiscriminating": 73,
+        "avoidableLosses": 12
+      },
+      "costMs": {
+        "median": 0.055723999999827356,
+        "p95": 0.22038599999996222,
+        "max": 1.0303429999999025
+      }
+    },
+    "alpha2": {
+      "north": {
+        "positions": 129,
+        "optimal": 105,
+        "discriminating": 94,
+        "optimalDiscriminating": 70,
+        "avoidableLosses": 14
+      },
+      "south": {
+        "positions": 144,
+        "optimal": 119,
+        "discriminating": 99,
+        "optimalDiscriminating": 74,
+        "avoidableLosses": 10
+      },
+      "costMs": {
+        "median": 0.08343999999988228,
+        "p95": 0.4591690000002018,
+        "max": 1.075123000000076
+      }
+    },
+    "alpha3": {
+      "north": {
+        "positions": 129,
+        "optimal": 104,
+        "discriminating": 94,
+        "optimalDiscriminating": 69,
+        "avoidableLosses": 14
+      },
+      "south": {
+        "positions": 144,
+        "optimal": 125,
+        "discriminating": 99,
+        "optimalDiscriminating": 80,
+        "avoidableLosses": 9
+      },
+      "costMs": {
+        "median": 0.30924800000002506,
+        "p95": 2.8506240000001526,
+        "max": 4.690417999999681
+      }
+    },
+    "alpha4": {
+      "north": {
+        "positions": 129,
+        "optimal": 112,
+        "discriminating": 94,
+        "optimalDiscriminating": 77,
+        "avoidableLosses": 10
+      },
+      "south": {
+        "positions": 144,
+        "optimal": 127,
+        "discriminating": 99,
+        "optimalDiscriminating": 82,
+        "avoidableLosses": 8
+      },
+      "costMs": {
+        "median": 0.8272550000001502,
+        "p95": 13.704302000000098,
+        "max": 34.54157799999939
+      }
+    },
+    "minimax2": {
+      "north": {
+        "positions": 129,
+        "optimal": 105,
+        "discriminating": 94,
+        "optimalDiscriminating": 70,
+        "avoidableLosses": 14
+      },
+      "south": {
+        "positions": 144,
+        "optimal": 118,
+        "discriminating": 99,
+        "optimalDiscriminating": 73,
+        "avoidableLosses": 11
+      },
+      "costMs": {
+        "median": 0.13523699999950622,
+        "p95": 0.8615989999998419,
+        "max": 2.4088229999997566
+      }
+    },
+    "mcts40": {
+      "north": {
+        "positions": 129,
+        "optimal": 95,
+        "discriminating": 94,
+        "optimalDiscriminating": 60,
+        "avoidableLosses": 20
+      },
+      "south": {
+        "positions": 144,
+        "optimal": 120,
+        "discriminating": 99,
+        "optimalDiscriminating": 75,
+        "avoidableLosses": 10
+      },
+      "costMs": {
+        "median": 0.7586810000002515,
+        "p95": 1.8070340000003853,
+        "max": 3.2431950000000143
+      }
+    },
+    "exact": {
+      "north": {
+        "positions": 129,
+        "optimal": 129,
+        "discriminating": 94,
+        "optimalDiscriminating": 94,
+        "avoidableLosses": 0
+      },
+      "south": {
+        "positions": 144,
+        "optimal": 144,
+        "discriminating": 99,
+        "optimalDiscriminating": 99,
+        "avoidableLosses": 0
+      },
+      "costMs": {
+        "median": 0.005436999999801628,
+        "p95": 0.026568999999653897,
+        "max": 0.5274390000004132
+      }
+    }
+  },
+  "matches": {
+    "random": [
+      {
+        "role": "north",
+        "seed": 1,
+        "result": 1
+      },
+      {
+        "role": "north",
+        "seed": 2,
+        "result": 1
+      },
+      {
+        "role": "north",
+        "seed": 3,
+        "result": 1
+      },
+      {
+        "role": "north",
+        "seed": 4,
+        "result": 1
+      },
+      {
+        "role": "south",
+        "seed": 1,
+        "result": 1
+      },
+      {
+        "role": "south",
+        "seed": 2,
+        "result": 1
+      },
+      {
+        "role": "south",
+        "seed": 3,
+        "result": 1
+      },
+      {
+        "role": "south",
+        "seed": 4,
+        "result": 1
+      }
+    ],
+    "random42": [
+      {
+        "role": "north",
+        "seed": 42,
+        "result": 1
+      },
+      {
+        "role": "south",
+        "seed": 42,
+        "result": 1
+      }
+    ],
+    "alpha1": [
+      {
+        "role": "north",
+        "seed": null,
+        "result": 0
+      },
+      {
+        "role": "south",
+        "seed": null,
+        "result": 1
+      }
+    ],
+    "alpha4": [
+      {
+        "role": "north",
+        "seed": null,
+        "result": 0
+      },
+      {
+        "role": "south",
+        "seed": null,
+        "result": 1
+      }
+    ],
+    "exact": [
+      {
+        "role": "north",
+        "seed": null,
+        "result": 0
+      },
+      {
+        "role": "south",
+        "seed": null,
+        "result": 0
+      }
+    ]
+  }
+}

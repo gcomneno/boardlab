@@ -1,0 +1,18 @@
+{
+  "browser": "Chromium",
+  "tableBytes": 534655,
+  "coldWorkerConfigurationMs": 44.09999999997672,
+  "moves": 18,
+  "warmWorkerMedianMs": 0.3999999999650754,
+  "warmWorkerP95Ms": 1.3999999999650754,
+  "warmWorkerMaxMs": 1.8000000000465661,
+  "perfectVsPerfect": "draw",
+  "bothRoles": true,
+  "interruptedFetch": "PASS",
+  "digestFailure": "PASS",
+  "experimentalGuard": "PASS",
+  "inactiveTableTransfer": "PASS",
+  "existingModes": "PASS",
+  "pageErrors": 0
+}
+EXACT_CLASSIC_BROWSER_QUALIFICATION=PASS
