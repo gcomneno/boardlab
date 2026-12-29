@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "levels": [
+    {
+      "id": "R1-01",
+      "tier": 1,
+      "initial": "a53c875a9966f00f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "R_DOWN",
+        "R_UP"
+      ],
+      "budget": 3
+    },
+    {
+      "id": "R1-02",
+      "tier": 1,
+      "initial": "a53c87b49966f00f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "R_DOWN",
+        "R_UP"
+      ],
+      "budget": 4
+    },
+    {
+      "id": "R1-04",
+      "tier": 1,
+      "initial": "a53cc32d9933f00f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "R_DOWN",
+        "R_UP"
+      ],
+      "budget": 6
+    },
+    {
+      "id": "R2-01",
+      "tier": 2,
+      "initial": "4b3cc35a9966f00f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP"
+      ],
+      "budget": 3
+    },
+    {
+      "id": "R2-02",
+      "tier": 2,
+      "initial": "a53cc35a9966f078",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP"
+      ],
+      "budget": 4
+    },
+    {
+      "id": "R2-04",
+      "tier": 2,
+      "initial": "d21ee15a9933f00f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP"
+      ],
+      "budget": 6
+    },
+    {
+      "id": "R3-01",
+      "tier": 3,
+      "initial": "a53cc35a99660f0f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S"
+      ],
+      "budget": 3
+    },
+    {
+      "id": "R3-02",
+      "tier": 3,
+      "initial": "a53cc35a99f0cc0f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S"
+      ],
+      "budget": 4
+    },
+    {
+      "id": "R3-04",
+      "tier": 3,
+      "initial": "a578c35accf06687",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S"
+      ],
+      "budget": 6
+    },
+    {
+      "id": "R4-01",
+      "tier": 4,
+      "initial": "a53cc3da1966f00f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 3
+    },
+    {
+      "id": "R4-02",
+      "tier": 4,
+      "initial": "a53cc3da1d62f00f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 4
+    },
+    {
+      "id": "R4-04",
+      "tier": 4,
+      "initial": "a5f0c35ad964f00f",
+      "target": "a53cc35a9966f00f",
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 6
+    }
+  ]
+}

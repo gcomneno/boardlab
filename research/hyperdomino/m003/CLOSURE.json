@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "mission": "HYPERDOMINO-M003",
+  "baseline_commit": "bf3368338ef21270c84699459b2ead4654358f92",
+  "status": "LOCALLY_QUALIFIED",
+  "publication_status": "PENDING",
+  "qualification": {
+    "Q01_regression": "PASS",
+    "Q02": "PASS",
+    "Q03": "PASS",
+    "Q04_baseline": "PASS",
+    "Q07_applicable": "PASS",
+    "python_tests": {
+      "core": 68,
+      "reconstruction": 54,
+      "generator": 160,
+      "solver": 152,
+      "total": 434
+    },
+    "javascript_tests": {
+      "core": 29,
+      "reconstruction": 21,
+      "total": 50
+    },
+    "browser_e2e": "PASS",
+    "functional_playability": "PASS",
+    "human_smoke_execution": "PASS",
+    "human_playtest_qualification": "DEFERRED_M008",
+    "full_accessibility_qualification": "DEFERRED_M007",
+    "remote_ci": "PENDING"
+  },
+  "scientific_evidence": {
+    "seeded_generation_cases": 128,
+    "ordered_one_bit_solver_pairs": 4096,
+    "one_bit_solver_comparisons_per_pair": 2,
+    "multibit_differential_cases": 48,
+    "solver_budget_boundary_cases": 378,
+    "transition_fixture_cases": 24,
+    "parameterized_action_checks": 2184,
+    "effective_transition_checks": 786,
+    "no_op_rejection_checks": 1398,
+    "bit_coordinate_checks": 1536,
+    "verified_catalogue_levels": 12,
+    "browser_witness_transitions": 28,
+    "browser_undo_transitions": 28,
+    "browser_responsive_cases": 8,
+    "browser_runtime_errors": 0,
+    "deterministic_regenerations": 2,
+    "qualified_json_hashes_preserved": true
+  },
+  "architecture": {
+    "reference": "Python",
+    "web": "JavaScript ES modules",
+    "generic_engine_modified": false,
+    "runtime_dependencies_added": 0,
+    "reference_solvers": [
+      "BFS",
+      "bidirectional BFS"
+    ],
+    "catalogue_generation": "Deterministic seeded reversible scrambling",
+    "catalogue_optimality_certified": false,
+    "web_solver_implemented": false
+  },
+  "crc": {
+    "scope": "PASS",
+    "baseline": "PASS",
+    "advantage": "PASS_WITHIN_FUNCTIONAL_SCOPE",
+    "falsification": "OBSERVED_DEFECTS_CORRECTED_AND_RETESTED",
+    "stop_conditions": "NO_UNRESOLVED_BLOCKING_CONDITION",
+    "budget": {
+      "solver_successful_campaign_elapsed_ms": 45776,
+      "solver_campaign_limit_seconds": 60,
+      "initial_javascript_parity_elapsed_ms": 598,
+      "javascript_parity_limit_seconds": 15,
+      "browser_initial_campaign_elapsed_ms": 10656,
+      "browser_initial_campaign_limit_seconds": 90,
+      "browser_successful_regression_elapsed_ms": 8841,
+      "browser_regression_limit_seconds": 30,
+      "additional_cost_eur": 0,
+      "remote_ci_campaigns": "PENDING"
+    }
+  },
+  "incidents": [
+    {
+      "checkpoint": "M003-A10",
+      "classification": "EXECUTION_ENVIRONMENT",
+      "observation": "Solver campaign suspended by terminal job control",
+      "elapsed_ms": 2365700,
+      "process_exit_status": 137,
+      "resolution": "Foreground timeout and direct virtual environment Python",
+      "coverage_reduced": false,
+      "retest": "PASS"
+    },
+    {
+      "checkpoint": "M003-A12",
+      "classification": "STATIC_QUALIFICATION",
+      "observation": "Generator import resolution and heterogeneous dictionary typing",
+      "resolution": "Explicit module search path and typed transition counter",
+      "retest": "PASS"
+    },
+    {
+      "checkpoint": "M003-A17-C2-A",
+      "classification": "DEPENDENCY_CACHE",
+      "observation": "Pinned Playwright package unavailable offline",
+      "resolution": "Restore existing lockfile dependencies from npm registry",
+      "new_project_dependencies": 0,
+      "browser_download": false,
+      "retest": "PASS"
+    },
+    {
+      "checkpoint": "M003-A17-C2-B",
+      "classification": "RESPONSIVE_LAYOUT",
+      "observation": "Native level selector caused horizontal overflow at 320px",
+      "overflow_px": {
+        "it": 18,
+        "en": 8
+      },
+      "resolution": "Stack settings controls on narrow screens",
+      "overflow_masking": false,
+      "coverage_reduced": false,
+      "responsive_retest_cases": 8,
+      "retest": "PASS"
+    }
+  ],
+  "limitations": [
+    "Finite sampled parity is not exhaustive full-size equivalence",
+    "Scramble length is an upper bound, not an optimal distance",
+    "Solver performance superiority has not been demonstrated",
+    "Advanced heuristics and difficulty qualification remain pending",
+    "Desktop ergonomics refinement remains pending",
+    "Human smoke execution does not establish gameplay value",
+    "Browser qualification is locally reproducible but not yet integrated into CI",
+    "Remote CI and publication remain pending",
+    "The suspended initial solver invocation exceeded the intended wall-clock limit; the corrected successful campaign remained within its limit"
+  ],
+  "reproduction": {
+    "python_regression": ".venv/bin/python -m pytest tests/test_hyperdomino_core.py tests/test_hyperdomino_reconstruction.py tests/test_hyperdomino_generator.py -q",
+    "solver": "timeout --foreground --kill-after=5s 60s .venv/bin/python -u -m pytest tests/test_hyperdomino_solver.py -v --maxfail=1",
+    "fixtures": ".venv/bin/python scripts/generate-hyperdomino-fixtures.py",
+    "javascript": "node --test web/hyperdomino/*.test.mjs",
+    "browser": "timeout --foreground --kill-after=5s 30s node web/hyperdomino/browser-qualification.mjs",
+    "browser_prerequisite": "Existing tests/dado-goal-browser lockfile dependencies and compatible installed Chromium"
+  },
+  "next_mission": "HYPERDOMINO-M004",
+  "next_mission_gate": "PENDING_PUBLICATION"
+}
