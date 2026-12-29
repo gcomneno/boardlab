@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "mission": "HYPERDOMINO-M004",
+  "title": "Solver and Difficulty",
+  "baseline_commit": "7cd6bcf461e89b9fa97dcf6bb9778997161efb34",
+  "mission_state": "LOCALLY_QUALIFIED",
+  "scientific_outcome": "PARTIAL",
+  "publication_status": "PENDING",
+  "experiments": {
+    "EXP002": {
+      "verdict": "exp002/VERDICT.json",
+      "correctness": "PASS",
+      "heuristic_advantage": "PASS",
+      "general_operational_advantage": "FAIL",
+      "optimization": "STOPPED"
+    },
+    "EXP003": {
+      "verdict": "exp003/VERDICT.json",
+      "correctness": "PASS",
+      "supplemental_orbit_qualification": "PASS"
+    },
+    "EXP004": {
+      "verdict": "exp004/VERDICT.json",
+      "correctness": "PASS",
+      "advantage": "FAIL",
+      "pdb_development": "STOPPED"
+    },
+    "EXP005": {
+      "verdict": "exp005/VERDICT.json",
+      "correctness": "PASS",
+      "generation": "FAIL",
+      "coverage": "PASS",
+      "catalogue_certified": 12,
+      "unique_generated_certificates": 202,
+      "qualification": "PARTIAL"
+    }
+  },
+  "qualification": {
+    "Q04": "PASS_WITHIN_TESTED_SCOPE",
+    "Q09": "PARTIAL_DOCUMENTED_LIMITATIONS",
+    "targeted_regression": {
+      "passed": 160,
+      "failed": 0,
+      "elapsed_seconds": 1.83
+    },
+    "ruff": "PASS",
+    "mypy": "PASS",
+    "mypy_source_files": 3,
+    "m003_integrity": "PASS",
+    "remote_ci": "PENDING"
+  },
+  "operational_disposition": {
+    "reference_solver": "BIDIRECTIONAL_BFS",
+    "informed_solvers": "RESEARCH_ONLY",
+    "production_promotion": "NONE",
+    "catalogue_modified": false,
+    "difficulty_labels": "PROVISIONAL",
+    "human_difficulty": "DEFERRED_EXP006_M008",
+    "deception_metric": "DEFERRED",
+    "aggregate_difficulty_score": null,
+    "next_mission": "M005_SYMMETRY"
+  },
+  "scientific_heritage": {
+    "negative_results_retained": true,
+    "frozen_protocols_retained": true,
+    "raw_evidence_retained": true,
+    "H09": "STOPPED_NO_IMPROVEMENT",
+    "H10": "SPECIALIZED_RESEARCH_BOUND",
+    "H11": "SPECIALIZED_ORBITAL_BOUND_NO_T",
+    "pair_population_pdb": "STOPPED_NO_ADDITIONAL_TIGHTNESS",
+    "larger_pdb_domains": "DEFERRED_UNQUALIFIED"
+  },
+  "methodological_incidents": [
+    {
+      "experiment": "EXP003",
+      "issue": "Incomplete explicit orbit invariance validation",
+      "resolution": "Supplemental A26 qualification",
+      "original_evidence_preserved": true
+    },
+    {
+      "experiment": "EXP005",
+      "issue": "Generation population includes 32 immobile cases",
+      "maximum_possible_original_success_rate": 0.875,
+      "original_required_success_rate": 0.9,
+      "original_gate": "FAIL",
+      "resolution": "Document design flaw without changing verdict",
+      "post_hoc_eligible_success": "224/224",
+      "post_hoc_diagnostic_only": true
+    },
+    {
+      "experiment": "EXP005",
+      "issue": "Internal and external elapsed measurements differ",
+      "runner_seconds": 6.044462130004831,
+      "external_seconds": 6.015,
+      "budget_exceeded": false
+    }
+  ],
+  "limitations": [
+    "No randomized independent holdout",
+    "Timing comparisons use single measured runs",
+    "Search expansion semantics differ across solver implementations",
+    "IDA-star discovered count is not a unique-state count",
+    "IDA-star and A-star state limits have different meanings",
+    "Memory measurements use traced allocations rather than RSS",
+    "EXP002 stores witness validity but not all witness move sequences",
+    "Preliminary H09-H11 screening was not persisted as standalone runners",
+    "PDB tightness is not a measured solver speed advantage",
+    "EXP005 full-alphabet length-six coverage is only 5/16",
+    "Computational difficulty does not establish human difficulty",
+    "No human difficulty threshold has been qualified"
+  ],
+  "crc": {
+    "scope": "COMPLETED_WITH_DOCUMENTED_LIMITATIONS",
+    "baseline": "PASS",
+    "advantage": "PARTIAL",
+    "falsification": "NEGATIVE_RESULTS_PRESERVED",
+    "stop": "ENFORCED",
+    "budget": "PASS",
+    "experimental_budget_seconds": 300,
+    "campaign_budgets_seconds": {
+      "EXP002": 120,
+      "EXP003": 45,
+      "EXP004": 75,
+      "EXP005": 60
+    },
+    "conservative_accounted_campaign_seconds": {
+      "EXP002": 23.069,
+      "EXP003": 0.467,
+      "EXP004_including_screening_envelopes": 12.291,
+      "EXP005": 6.044462130004831
+    },
+    "additional_cost_eur": 0,
+    "planned_remote_ci_runs": 1,
+    "further_experiment_campaigns": "STOP",
+    "total_accounted_campaign_seconds": 41.87146213000483
+  },
+  "publication_exclusions": [
+    "exp001/execution.stderr"
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP002",
+  "mission": "HYPERDOMINO-M004",
+  "baseline_commit": "7cd6bcf461e89b9fa97dcf6bb9778997161efb34",
+  "scope": "Exact conservative reconstruction search",
+  "dependencies": {
+    "EXP003": "PASS",
+    "evidence_sha256": "e8ad3d254348c144ec6711fb15694d16624aa3cb9ab7ac339fc2179cc3c0bdf2"
+  },
+  "hypotheses": {
+    "correctness": "All completed exact searches agree on certified optimal distances",
+    "heuristic_advantage": "At least one informed A-star variant reduces aggregate expansions by at least 10 percent against A-star H00",
+    "operational_advantage": "Informed search provides a measurable resource advantage over the existing exact solver portfolio"
+  },
+  "comparators": [
+    "BFS",
+    "BIDIRECTIONAL_BFS",
+    "ASTAR_H00",
+    "ASTAR_H01",
+    "ASTAR_H05",
+    "ASTAR_H08",
+    "IDASTAR_H08"
+  ],
+  "heuristics": {
+    "H00": "Zero",
+    "H01": "Qualified Hamming bound",
+    "H05": "Qualified max(H01,H02,H03)",
+    "H08": {
+      "without_T": "H01",
+      "with_T": "max(H01,H03)",
+      "status": "CANDIDATE",
+      "rationale": "H02 is dominated by H01; without T local orbit histograms are invariant",
+      "required_qualification": [
+        "Nonnegative integer values",
+        "Zero at goal",
+        "Consistency within fixed allowed alphabet",
+        "Admissibility on reachable instances",
+        "Agreement with H05 on reachable sampled instances"
+      ]
+    }
+  },
+  "fixtures": {
+    "shallow": {
+      "source": "EXP003 frozen multibit evidence",
+      "cases": 48,
+      "budget": "original scramble length"
+    },
+    "extended": {
+      "targets": [
+        "a53cc35a9966f00f",
+        "0123456789abcdef"
+      ],
+      "operator_alphabets": [
+        ["R_UP", "R_DOWN", "F", "S"],
+        ["R_UP", "R_DOWN", "F", "S", "T"]
+      ],
+      "scramble_lengths": [4, 5, 6],
+      "seed": 20261231,
+      "cases": 12,
+      "budget": "scramble length"
+    },
+    "total_cases": 60,
+    "duplicate_policy": "Record duplicates and report both raw and unique-instance analyses",
+    "generation_failure_policy": "Record failure without silently replacing fixtures"
+  },
+  "execution": {
+    "ordering": "Frozen fixture order; deterministic rotation of comparator order by fixture index",
+    "repetitions": 1,
+    "warmup": "No measured fixture warmup",
+    "per_search_limits": {
+      "max_states": 100000,
+      "max_expansions": 20000,
+      "max_seconds": 0.20
+    },
+    "campaign_wall_clock_seconds": 120,
+    "additional_cost_eur": 0,
+    "automatic_retries": 0,
+    "memory_measurement": {
+      "metric": "Peak Python-traced allocation bytes",
+      "separate_from_primary_runtime": true,
+      "fixture_selection": "First shallow fixture of each alphabet and first extended fixture of each alphabet",
+      "per_search_seconds": 0.20,
+      "interpretation": "Allocation tracing perturbs runtime; report separately from primary measurements"
+    }
+  },
+  "solver_contract": {
+    "preserve_M003_reference_implementations": true,
+    "unit_move_cost": true,
+    "effective_moves_only": true,
+    "verify_every_returned_witness": true,
+    "optimality_requires_sound_termination": true,
+    "astar": {
+      "priority": ["f", "insertion_order"],
+      "best_g_tracking": true,
+      "stale_queue_entry_rejection": true,
+      "goal_certification": "Goal removed from priority queue",
+      "budget_pruning": "g+h exceeds move budget"
+    },
+    "idastar": {
+      "threshold": "Minimum exceeded f value",
+      "cycle_prevention": "Current path",
+      "global_transposition_pruning": false,
+      "budget_pruning": "g+h exceeds move budget"
+    },
+    "resource_limit": "Never certify impossibility or optimality solely from interruption"
+  },
+  "metrics": [
+    "status",
+    "certified_distance",
+    "verified_witness",
+    "expanded_states",
+    "discovered_states",
+    "generated_successors_where_instrumented",
+    "elapsed_seconds",
+    "peak_traced_allocation_bytes",
+    "completion_rate",
+    "resource_limit_reason"
+  ],
+  "analysis": {
+    "stratify_by": [
+      "operator_alphabet",
+      "fixture_family",
+      "certified_distance"
+    ],
+    "paired_comparison": "Identical completed unique instances",
+    "expansion_reduction": "1 - sum(candidate_expansions) / sum(baseline_expansions)",
+    "report_completion_rates_separately": true,
+    "report_extended_cases_separately": true,
+    "missing_metrics_policy": "Unavailable, never estimated from discovered states",
+    "timing_limitation": "Single-run measurements are exploratory and not statistically robust"
+  },
+  "acceptance": {
+    "optimal_distance_disagreements_max": 0,
+    "invalid_witnesses_max": 0,
+    "incorrect_certificates_max": 0,
+    "minimum_matched_completed_cases": 24,
+    "minimum_aggregate_expansion_reduction_vs_astar_zero": 0.10,
+    "bidirectional_bfs_comparison_required": true,
+    "runtime_and_memory_tradeoffs_required": true,
+    "insufficient_coverage": "INCONCLUSIVE",
+    "no_measurable_operational_advantage": "DO_NOT_PROMOTE",
+    "automatic_production_promotion": false
+  },
+  "crc": {
+    "scope": "Bounded exact solver comparison",
+    "baseline": "M003 BFS and bidirectional BFS; A-star H00 control",
+    "advantage": "Correctness-preserving resource reduction",
+    "falsification": "Distance disagreement, invalid certificate, or insufficient measurable advantage",
+    "stop_conditions": [
+      "Unresolved correctness discrepancy",
+      "Campaign budget exhausted",
+      "Insufficient evidence for operational promotion"
+    ],
+    "budget": {
+      "EXP002_seconds": 120,
+      "mission_experimental_seconds": 300,
+      "additional_cost_eur": 0,
+      "planned_remote_ci_campaigns": 1
+    }
+  },
+  "limitations": [
+    "Scramble length is only a verified upper bound",
+    "Matched completion comparisons can introduce selection bias",
+    "Discovered-state counts differ semantically between algorithms",
+    "Reference solvers do not currently expose generated-successor counters",
+    "Traced Python allocations are not total process RSS",
+    "Computational difficulty is not human difficulty",
+    "No full configuration-space enumeration"
+  ]
+}

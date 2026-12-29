@@ -1,0 +1,3 @@
+3a61a1a4b5c71123c2090f5c174fe00d54da10fc182cbbe2c35b32e9ce90b3d8  research/hyperdomino/exp002/evaluate.py
+6647bfb06250f4ad197f5e0bf193396258097dbfd17d629250d083affec7fee6  src/boardlab/games/hyperdomino_informed.py
+2d6db0ded413ce56d8c8906d9ce5727e19036174bb32df0f41c52eefc37d2676  tests/test_hyperdomino_informed.py
