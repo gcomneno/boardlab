@@ -23,6 +23,7 @@ const assets = new Map([
   ["levels.json", "application/json"],
   ["structure.mjs", "text/javascript; charset=utf-8"],
   ["sessions.mjs", "text/javascript; charset=utf-8"],
+  ["gameplay.mjs", "text/javascript; charset=utf-8"],
   ["structure-levels.json", "application/json"],
 ]);
 
@@ -101,7 +102,7 @@ try {
       .toHaveText(String(state.consumed));
 
     await expect(page.locator("#status"))
-      .toHaveAttribute("data-result", state.result ?? "ongoing");
+      .toHaveAttribute("data-result", "ongoing");
 
     const expected = [];
     let differences = 0;
@@ -167,10 +168,10 @@ try {
     }
 
     await expect(page.locator("#status"))
-      .toHaveAttribute("data-result", "win");
+      .toHaveAttribute("data-result", "ongoing");
 
-    await expect(page.locator("[data-operator]:visible:disabled"))
-      .toHaveCount(5);
+    await expect(page.locator("#score")).toHaveText("—");
+    await expect(page.locator("#domino")).toBeEnabled();
 
     for (let index = level.witness.length - 1; index >= 0; index--) {
       await page.locator("#undo").click();
@@ -180,9 +181,35 @@ try {
 
     await expect(page.locator("#undo")).toBeDisabled();
 
-    await play(level.witness[0]);
+    await expect(page.locator("#undone"))
+      .toHaveText(String(level.witness.length));
+
+    for (const move of level.witness) {
+      await play(move);
+    }
+
+    await page.locator("#domino").click();
+
+    await expect(page.locator("#status"))
+      .toHaveAttribute("data-result", "win");
+
+    const expectedScore = Math.floor(
+      1000 * (level.budget + 1 - level.witness.length) /
+      (level.budget + 1 + level.witness.length),
+    );
+
+    await expect(page.locator("#score"))
+      .toHaveText(String(expectedScore));
+
+    await expect(page.locator("#undo")).toBeDisabled();
+    await expect(page.locator("#domino")).toBeDisabled();
+    await expect(page.locator("[data-operator]:visible:enabled"))
+      .toHaveCount(0);
+
     await page.locator("#restart").click();
     await checkState(level.trace[0], level.target);
+    await expect(page.locator("#undone")).toHaveText("0");
+    await expect(page.locator("#score")).toHaveText("—");
 
     console.log(`BROWSER_LEVEL_${level.id}=PASS`);
   }
@@ -208,11 +235,27 @@ try {
 
   assert.equal(first.budget, 3);
 
+  await page.locator("#domino").click();
+
+  await expect(page.locator("#status"))
+    .toHaveAttribute("data-result", "ongoing");
+
+  await expect(page.locator("#consumed")).toHaveText("0");
+  await expect(page.locator("#score")).toHaveText("—");
+
+  console.log("BROWSER_WRONG_CONFIRMATION=PASS");
+
   await play(opposite);
   await play(witness);
   await play(opposite);
 
   await expect(page.locator("#remaining")).toHaveText("0");
+
+  await expect(page.locator("#status"))
+    .toHaveAttribute("data-result", "ongoing");
+
+  await expect(page.locator("#domino")).toBeEnabled();
+  await page.locator("#domino").click();
 
   await expect(page.locator("#status"))
     .toHaveAttribute("data-result", "loss");
@@ -337,7 +380,7 @@ try {
       .toHaveText(String(state.consumed));
 
     await expect(touch.locator("#status"))
-      .toHaveAttribute("data-result", state.result ?? "ongoing");
+      .toHaveAttribute("data-result", "ongoing");
 
     const expected = [];
 
@@ -407,10 +450,10 @@ try {
       }
 
       await expect(touch.locator("#status"))
-        .toHaveAttribute("data-result", "win");
+        .toHaveAttribute("data-result", "ongoing");
 
-      await expect(touch.locator("[data-operator]:visible:enabled"))
-        .toHaveCount(0);
+      await expect(touch.locator("#score")).toHaveText("—");
+      await expect(touch.locator("#domino")).toBeEnabled();
 
       for (let index = entry.witness.length - 1; index >= 0; index--) {
         await touch.locator("#undo").tap();
@@ -420,9 +463,35 @@ try {
 
       await expect(touch.locator("#undo")).toBeDisabled();
 
-      await tapMove(entry.witness[0]);
+      await expect(touch.locator("#undone"))
+        .toHaveText(String(entry.witness.length));
+
+      for (const move of entry.witness) {
+        await tapMove(move);
+      }
+
+      await touch.locator("#domino").tap();
+
+      await expect(touch.locator("#status"))
+        .toHaveAttribute("data-result", "win");
+
+      const expectedScore = Math.floor(
+        1000 * (entry.budget + 1 - entry.witness.length) /
+        (entry.budget + 1 + entry.witness.length),
+      );
+
+      await expect(touch.locator("#score"))
+        .toHaveText(String(expectedScore));
+
+      await expect(touch.locator("#undo")).toBeDisabled();
+      await expect(touch.locator("#domino")).toBeDisabled();
+      await expect(touch.locator("[data-operator]:visible:enabled"))
+        .toHaveCount(0);
+
       await touch.locator("#restart").tap();
       await checkStructuralState(entry.trace[0], mode);
+      await expect(touch.locator("#undone")).toHaveText("0");
+      await expect(touch.locator("#score")).toHaveText("—");
 
       console.log(`TOUCH_LEVEL_${entry.id}=PASS`);
     }
@@ -431,6 +500,9 @@ try {
   await touch.locator("#mode").selectOption("sandbox");
 
   await expect(touch.locator("#remaining")).toHaveText("∞");
+  await expect(touch.locator("#domino")).toBeHidden();
+  await expect(touch.locator("#score-metric")).toBeHidden();
+  await expect(touch.locator("#undone-metric")).toBeHidden();
   await expect(touch.locator("#target-panel")).toBeHidden();
 
   const sandboxInitial = await touch.locator("#current-hex").textContent();
@@ -525,37 +597,53 @@ try {
     }
   }
 
-  const visualState = async () => touch.evaluate(() => ({
-    configuration: document.querySelector("#current-hex").textContent,
-    remaining: document.querySelector("#remaining").textContent,
-    consumed: document.querySelector("#consumed").textContent,
-    selection: document.querySelector("#selection").textContent,
-    undoDisabled: document.querySelector("#undo").disabled,
-    bits: [...document.querySelectorAll("#current-board .bit")]
-      .map((element) => element.textContent),
-  }));
-
   for (const mode of [
     "reconstruction", "symmetry", "exploration", "sandbox",
   ]) {
     await touch.locator("#mode").selectOption(mode);
 
-    const before = await visualState();
+    await expect(touch.locator("#visual-style")).toHaveCount(0);
+    await expect(touch.locator("#current-hex")).toBeHidden();
+    await expect(touch.locator("#target-hex")).toBeHidden();
 
-    for (const style of ["numeric", "domino"]) {
-      await touch.locator("#visual-style").selectOption(style);
+    await expect(touch.locator("#current-board .bit"))
+      .toHaveCount(64);
 
-      await expect(touch.locator("body"))
-        .toHaveAttribute("data-visual-style", style);
+    await expect(touch.locator('#current-board .bit[data-half="upper"]'))
+      .toHaveCount(32);
 
-      assert.deepEqual(await visualState(), before);
-      assert.equal(before.bits.length, 64);
+    await expect(touch.locator('#current-board .bit[data-half="lower"]'))
+      .toHaveCount(32);
+
+    const appearance = await touchBits.evaluateAll(elements =>
+      elements.map(element => ({
+        label: element.getAttribute("aria-label"),
+        color: getComputedStyle(element).color,
+        value: element.textContent,
+        dot: getComputedStyle(element, "::before").content,
+      })),
+    );
+
+    for (const item of appearance) {
+      assert.ok(item.label);
+      assert.ok(["0", "1"].includes(item.value));
+      assert.ok(
+        ["transparent", "rgba(0, 0, 0, 0)"].includes(item.color),
+        "Numeric bit must not be visible",
+      );
+
+      if (item.value === "1") {
+        assert.notEqual(item.dot, "none");
+        assert.notEqual(item.dot, "normal");
+      }
     }
 
-    console.log(`VISUAL_SWITCH_${mode}=PASS`);
+    console.log(`DOMINO_ONLY_${mode}=PASS`);
   }
 
-  console.log("VISUAL_SWITCH_GATE=PASS");
+  console.log("DOMINO_ONLY_GATE=PASS");
+  console.log("BROWSER_EXPLICIT_CONFIRMATIONS=25");
+  console.log("BROWSER_SCORE_VERIFICATIONS=25");
 
   console.log(`TOUCH_WITNESS_TRANSITIONS=${touchTransitions}`);
   console.log(`TOUCH_UNDO_TRANSITIONS=${touchUndos}`);

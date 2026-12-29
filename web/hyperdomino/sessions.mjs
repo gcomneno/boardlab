@@ -152,7 +152,7 @@ class HistorySession {
   }
 
   get isTerminal() {
-    return this.#state.result !== null;
+    return this.#state.result !== null || this.#state.remaining === 0;
   }
 
   legalMoves() {
@@ -192,7 +192,7 @@ class HistorySession {
   }
 }
 
-function symmetryState(level, configuration, consumed) {
+function symmetryState(level, configuration, consumed, manual = false) {
   const remaining = level.budget - consumed;
   const feedback = symmetryFeedback(configuration, level.goal);
 
@@ -201,7 +201,7 @@ function symmetryState(level, configuration, consumed) {
     consumed,
     remaining,
     feedback,
-    result: feedback.goalSatisfied
+    result: manual ? null : feedback.goalSatisfied
       ? Outcome.WIN
       : remaining === 0
         ? Outcome.LOSS
@@ -212,11 +212,11 @@ function symmetryState(level, configuration, consumed) {
 export class SymmetrySession extends HistorySession {
   #level;
 
-  constructor(specification) {
+  constructor(specification, { manual = false } = {}) {
     const level = createSymmetryLevel(specification);
 
     super(
-      () => symmetryState(level, level.initial, 0),
+      () => symmetryState(level, level.initial, 0, manual),
 
       (state, move) => {
         if (!level.allowedOperators.includes(move?.operator)) {
@@ -227,6 +227,7 @@ export class SymmetrySession extends HistorySession {
           level,
           applyMove(state.configuration, move),
           state.consumed + 1,
+          manual,
         );
       },
 
@@ -259,6 +260,7 @@ function explorationState(
   discoveredProperties,
   awardedCombinations,
   score,
+  manual = false,
 ) {
   const remaining = mission.budget - consumed;
 
@@ -275,7 +277,7 @@ function explorationState(
     awardedCombinations,
     score,
     completed,
-    result: completed
+    result: manual ? null : completed
       ? Outcome.WIN
       : remaining === 0
         ? Outcome.LOSS
@@ -286,7 +288,7 @@ function explorationState(
 export class ExplorationSession extends HistorySession {
   #mission;
 
-  constructor(specification) {
+  constructor(specification, { manual = false } = {}) {
     const mission = createExplorationMission(specification);
 
     super(
@@ -301,6 +303,7 @@ export class ExplorationSession extends HistorySession {
           discovered,
           satisfiedCombinations(mission, discovered),
           0,
+          manual,
         );
       },
 
@@ -345,6 +348,7 @@ export class ExplorationSession extends HistorySession {
           discovered,
           combinations,
           previous.score + reward,
+          manual,
         );
       },
 

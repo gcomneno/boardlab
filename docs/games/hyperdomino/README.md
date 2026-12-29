@@ -49,20 +49,34 @@ negative and inconclusive experimental results.
 The web release candidate includes all three game modes,
 25 verified levels and an unrestricted scientific sandbox.
 
-The default Domino display groups 64 independent bits
-into 32 visual tiles. Binary display remains available.
-Changing the display does not change the game state.
+The permanent Domino display groups 64 independent bits
+into 32 visual tiles. Numeric display is no longer offered.
+The underlying mathematical representation is unchanged.
 
-Select a bit, then apply an available operator.
+Select a tile half, then apply an available operator.
 R rotates a column, F reverses its depth, S swaps adjacent
 columns, T swaps adjacent bits at the selected depth,
 and C complements a column in extended modes.
-Undo and restart are available.
 
-Desktop visual inspection, automated browser qualification,
-keyboard navigation and simulated touch checks passed.
-Human playtest and physical smartphone touch passed
-according to user-reported acceptance.
+Press DOMINO! to confirm the objective explicitly.
+An incorrect confirmation does not consume moves.
+If the budget is exhausted, confirm the board or undo.
+A confirmed victory completes the attempt.
+
+The efficiency score is awarded only after confirmed victory.
+It is the integer floor of 1000 multiplied by the remaining
+budget plus one, divided by the original budget plus one
+plus the number of undone moves.
+
+Undo restores the move budget but reduces the final score.
+Restart resets the attempt and its counters.
+Exploration retains its separate scientific discovery accounting.
+The unrestricted sandbox has no efficiency score.
+
+Automated browser qualification passed for all 25 levels,
+including explicit confirmation, scoring, undo and restart.
+Keyboard navigation, simulated touch and responsive checks passed.
+Human acceptance was reported as PASS.
 
 Human difficulty calibration remains incomplete.
 Competitive scoring is not qualified.

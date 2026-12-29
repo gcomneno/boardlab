@@ -1,7 +1,11 @@
 const it = Object.freeze({
-  visualStyle: "Visualizzazione",
-  dominoStyle: "Domino",
-  numericStyle: "Binaria",
+  emptyHalf: "Vuoto",
+  markedHalf: "Punto",
+  undone: "Mosse annullate",
+  score: "Punteggio",
+  confirmationRejected: "Obiettivo non raggiunto. Continua a giocare.",
+  confirmationRequired: "Mosse esaurite. Premi DOMINO! oppure annulla.",
+  confirmationRules: "Premi DOMINO! per confermare il risultato. Il punteggio premia le mosse risparmiate e penalizza gli annullamenti.",
   modeSelector: "Modalità",
   symmetry: "Simmetria",
   exploration: "Esplorazione",
@@ -77,9 +81,13 @@ const it = Object.freeze({
 });
 
 const en = Object.freeze({
-  visualStyle: "Display",
-  dominoStyle: "Domino",
-  numericStyle: "Binary",
+  emptyHalf: "Blank",
+  markedHalf: "Dot",
+  undone: "Undone moves",
+  score: "Score",
+  confirmationRejected: "Target not reached. Keep playing.",
+  confirmationRequired: "No moves remaining. Press DOMINO! or undo.",
+  confirmationRules: "Press DOMINO! to confirm the result. Scoring rewards saved moves and penalizes undo operations.",
   modeSelector: "Mode",
   symmetry: "Symmetry",
   exploration: "Exploration",
