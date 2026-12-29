@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP001",
+  "protocol_sha256": "5436f41b6d7d7c64efd065e4d1451c3545035b1b6d6d277bf6e841e2ed2eb1b9",
+  "runner_sha256": "06c9f4ed850c5907f47eb317e2026bdf618df5d0ee82a1d7d396885fb33eaed2",
+  "source_sha256": {
+    "src/boardlab/games/hyperdomino.py": "35793a0d719d98fcb5e4642da833fde4185b385f77742fc86b361093204e43b2",
+    "tests/test_hyperdomino_core.py": "f041574c692f70bf20d94530131d85f11a443f1d92a3417af5a1679b6b3317bd"
+  },
+  "environment": {
+    "python": "3.12.13",
+    "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43"
+  },
+  "elapsed_seconds": 0.38677296099922387,
+  "results": [
+    {
+      "cells": 2,
+      "depth": 4,
+      "universe": "conservative",
+      "states": 256,
+      "parameterized_actions": 11,
+      "semantic_checks": 2816,
+      "inverse_checks": 2816,
+      "effective_actions": 2032,
+      "no_effect_actions": 784,
+      "distinct_directed_edges": 1584,
+      "component_count": 9,
+      "component_sizes": [
+        1,
+        1,
+        8,
+        8,
+        28,
+        28,
+        56,
+        56,
+        70
+      ],
+      "exact_partition_match": true,
+      "complete_state_coverage": true,
+      "parity_changes": 0,
+      "parity_counterexample": null,
+      "gate": "PASS"
+    },
+    {
+      "cells": 2,
+      "depth": 4,
+      "universe": "extended",
+      "states": 256,
+      "parameterized_actions": 13,
+      "semantic_checks": 3328,
+      "inverse_checks": 3328,
+      "effective_actions": 2544,
+      "no_effect_actions": 784,
+      "distinct_directed_edges": 1968,
+      "component_count": 2,
+      "component_sizes": [
+        128,
+        128
+      ],
+      "exact_partition_match": true,
+      "complete_state_coverage": true,
+      "parity_changes": 0,
+      "parity_counterexample": null,
+      "gate": "PASS"
+    },
+    {
+      "cells": 3,
+      "depth": 2,
+      "universe": "conservative",
+      "states": 64,
+      "parameterized_actions": 15,
+      "semantic_checks": 960,
+      "inverse_checks": 960,
+      "effective_actions": 512,
+      "no_effect_actions": 448,
+      "distinct_directed_edges": 256,
+      "component_count": 7,
+      "component_sizes": [
+        1,
+        1,
+        6,
+        6,
+        15,
+        15,
+        20
+      ],
+      "exact_partition_match": true,
+      "complete_state_coverage": true,
+      "parity_changes": 0,
+      "parity_counterexample": null,
+      "gate": "PASS"
+    },
+    {
+      "cells": 3,
+      "depth": 2,
+      "universe": "extended",
+      "states": 64,
+      "parameterized_actions": 18,
+      "semantic_checks": 1152,
+      "inverse_checks": 1152,
+      "effective_actions": 704,
+      "no_effect_actions": 448,
+      "distinct_directed_edges": 352,
+      "component_count": 2,
+      "component_sizes": [
+        32,
+        32
+      ],
+      "exact_partition_match": true,
+      "complete_state_coverage": true,
+      "parity_changes": 0,
+      "parity_counterexample": null,
+      "gate": "PASS"
+    },
+    {
+      "cells": 2,
+      "depth": 3,
+      "universe": "conservative",
+      "states": 64,
+      "parameterized_actions": 10,
+      "semantic_checks": 640,
+      "inverse_checks": 640,
+      "effective_actions": 408,
+      "no_effect_actions": 232,
+      "distinct_directed_edges": 320,
+      "component_count": 7,
+      "component_sizes": [
+        1,
+        1,
+        6,
+        6,
+        15,
+        15,
+        20
+      ],
+      "exact_partition_match": true,
+      "complete_state_coverage": true,
+      "parity_changes": 0,
+      "parity_counterexample": null,
+      "gate": "PASS"
+    },
+    {
+      "cells": 2,
+      "depth": 3,
+      "universe": "extended",
+      "states": 64,
+      "parameterized_actions": 12,
+      "semantic_checks": 768,
+      "inverse_checks": 768,
+      "effective_actions": 536,
+      "no_effect_actions": 232,
+      "distinct_directed_edges": 448,
+      "component_count": 1,
+      "component_sizes": [
+        64
+      ],
+      "exact_partition_match": true,
+      "complete_state_coverage": true,
+      "parity_changes": 128,
+      "parity_counterexample": {
+        "before": "0000",
+        "after": "0700",
+        "operator": "C",
+        "cell": 0
+      },
+      "gate": "PASS"
+    }
+  ],
+  "summary": {
+    "geometry_universe_pairs": 6,
+    "state_universe_cases": 768,
+    "semantic_checks": 9664,
+    "inverse_checks": 9664,
+    "conservative_components": 23,
+    "extended_components": 5,
+    "exact_partition_matches": 6
+  },
+  "limitations": [
+    "Reduced exhaustive evidence is not full-size exhaustive evidence",
+    "No solver performance claim",
+    "No product readiness claim",
+    "No automatic generalization to arbitrary geometries"
+  ],
+  "gate": "PASS"
+}
