@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "mission": "HYPERDOMINO-M002",
+  "baseline_commit": "01240b3ebd91e19389956d691efae5641c34b542",
+  "status": "LOCALLY_QUALIFIED",
+  "publication_status": "PENDING",
+  "qualification": {
+    "core_implementation": "PASS",
+    "Q01": "PASS",
+    "EXP001": "PASS",
+    "independent_unit_tests": 68,
+    "repository_tests": 788,
+    "repository_subtests": 36,
+    "ruff": "PASS",
+    "mypy": "PASS",
+    "bilingual_pairs": 63,
+    "observed_regressions": 0,
+    "remote_ci": "PENDING"
+  },
+  "scientific_evidence": {
+    "geometry_universe_pairs": 6,
+    "state_universe_cases": 768,
+    "semantic_checks": 9664,
+    "inverse_checks": 9664,
+    "conservative_components": 23,
+    "extended_components": 5,
+    "exact_partition_matches": 6
+  },
+  "crc": {
+    "scope": "PASS",
+    "baseline": "PASS",
+    "advantage": "PASS_WITHIN_QUALIFICATION_SCOPE",
+    "falsification": "NO_DISCREPANCY_OBSERVED",
+    "stop_conditions": "NOT_TRIGGERED",
+    "budget": {
+      "experimental_seconds": 0.38677296099922387,
+      "experimental_limit_seconds": 60,
+      "additional_cost_eur": 0,
+      "gate": "PASS"
+    }
+  },
+  "limitations": [
+    "No full-size exhaustive qualification",
+    "No solver performance qualification",
+    "No gameplay or usability qualification",
+    "No commercial viability claim",
+    "Remote CI and publication remain pending"
+  ],
+  "reproduction": {
+    "experiment": "timeout 60s uv run --offline --locked python research/hyperdomino/exp001/evaluate.py",
+    "unit_tests": "uv run --offline --locked python -m pytest tests/test_hyperdomino_core.py -q",
+    "regression": "uv run --offline --locked python -m pytest -q"
+  },
+  "generic_engine_modified": false,
+  "next_mission": "HYPERDOMINO-M003",
+  "next_mission_gate": "PENDING_PUBLICATION"
+}

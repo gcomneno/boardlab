@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP001",
+  "mission": "HYPERDOMINO-M002",
+  "status": "FROZEN",
+  "execution_status": "NOT_EXECUTED",
+  "crc": {
+    "scope": "Exhaustive qualification of reduced mathematical geometries",
+    "baseline": "Analytical partitions and independent positional oracle",
+    "advantage": "Detect semantic and reachability discrepancies cheaply",
+    "falsification": "Any unexplained mismatch against frozen predictions",
+    "stop_conditions": [
+      "Operator semantic mismatch",
+      "Inverse transformation failure",
+      "Unexpected invariant violation",
+      "Missing or unexpected parameterized action",
+      "Incorrect reachable partition",
+      "Execution budget exceeded"
+    ],
+    "budget": {
+      "execution_timeout_seconds": 60,
+      "additional_cost_eur": 0,
+      "full_size_exhaustive_search": false
+    }
+  },
+  "geometry_conventions": {
+    "cell_adjacency": "linear",
+    "depth_adjacency": "cyclic",
+    "depth_zero": "most_significant_active_bit",
+    "no_effect_actions": "excluded_from_graph",
+    "duplicate_successors": "allowed"
+  },
+  "geometries": [
+    {
+      "cells": 2,
+      "depth": 4,
+      "bits": 8,
+      "states": 256,
+      "conservative": {
+        "partition_key": "population",
+        "component_count": 9,
+        "component_sizes": [
+          1,
+          8,
+          28,
+          56,
+          70,
+          56,
+          28,
+          8,
+          1
+        ]
+      },
+      "extended": {
+        "partition_key": "parity",
+        "component_count": 2,
+        "component_sizes": [
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "cells": 3,
+      "depth": 2,
+      "bits": 6,
+      "states": 64,
+      "conservative": {
+        "partition_key": "population",
+        "component_count": 7,
+        "component_sizes": [
+          1,
+          6,
+          15,
+          20,
+          15,
+          6,
+          1
+        ]
+      },
+      "extended": {
+        "partition_key": "parity",
+        "component_count": 2,
+        "component_sizes": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "cells": 2,
+      "depth": 3,
+      "bits": 6,
+      "states": 64,
+      "conservative": {
+        "partition_key": "population",
+        "component_count": 7,
+        "component_sizes": [
+          1,
+          6,
+          15,
+          20,
+          15,
+          6,
+          1
+        ]
+      },
+      "extended": {
+        "partition_key": "constant",
+        "component_count": 1,
+        "component_sizes": [
+          64
+        ]
+      }
+    }
+  ],
+  "required_checks": [
+    "Independent alphabet enumeration",
+    "Exhaustive state enumeration",
+    "Independent positional oracle comparison",
+    "Effective action filtering",
+    "Inverse transformation verification",
+    "Conservative population preservation",
+    "Even-depth extended parity preservation",
+    "Odd-depth parity counterexample",
+    "Exact connected component membership",
+    "Component cardinalities",
+    "Complete state coverage"
+  ],
+  "source_sha256": {
+    "src/boardlab/games/hyperdomino.py": "35793a0d719d98fcb5e4642da833fde4185b385f77742fc86b361093204e43b2",
+    "tests/test_hyperdomino_core.py": "f041574c692f70bf20d94530131d85f11a443f1d92a3417af5a1679b6b3317bd"
+  },
+  "acceptance": "All required checks pass within budget",
+  "limitations": [
+    "Reduced exhaustive evidence is not full-size exhaustive evidence",
+    "No solver performance claim",
+    "No product readiness claim",
+    "No automatic generalization to arbitrary geometries"
+  ]
+}
