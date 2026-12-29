@@ -1,0 +1,158 @@
+{
+  "exploration": [
+    {
+      "budget": 4,
+      "combinations": [],
+      "id": "E01",
+      "initial": "ff00000000000000",
+      "requiredProperties": [
+        "uniformity"
+      ]
+    },
+    {
+      "budget": 4,
+      "combinations": [],
+      "id": "E02",
+      "initial": "a802000000000000",
+      "requiredProperties": [
+        "periodicity"
+      ]
+    },
+    {
+      "budget": 4,
+      "combinations": [],
+      "id": "E03",
+      "initial": "3000000000000000",
+      "requiredProperties": [
+        "mirror"
+      ]
+    },
+    {
+      "budget": 4,
+      "combinations": [],
+      "id": "E04",
+      "initial": "0000000000000000",
+      "requiredProperties": [
+        "concentration"
+      ]
+    },
+    {
+      "budget": 4,
+      "combinations": [],
+      "id": "E05",
+      "initial": "aa54010000000000",
+      "requiredProperties": [
+        "checkerboard"
+      ]
+    },
+    {
+      "budget": 4,
+      "combinations": [],
+      "id": "E06",
+      "initial": "c000000000000000",
+      "requiredProperties": [
+        "fragmentation"
+      ]
+    }
+  ],
+  "sandbox": [
+    {
+      "id": "B01",
+      "initial": "0000000000000000"
+    }
+  ],
+  "schemaVersion": 1,
+  "symmetry": [
+    {
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 4,
+      "goal": "VERTICAL_MIRROR",
+      "id": "S01",
+      "initial": "02fd81d34a18ff66"
+    },
+    {
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 4,
+      "goal": "HORIZONTAL_MIRROR",
+      "id": "S02",
+      "initial": "8e137be0e07b8b8c"
+    },
+    {
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 4,
+      "goal": "CENTRAL_SYMMETRY",
+      "id": "S03",
+      "initial": "6bc5a6a01d65e396"
+    },
+    {
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 4,
+      "goal": "DOUBLE_MIRROR",
+      "id": "S04",
+      "initial": "ff00e583c38520ff"
+    },
+    {
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 4,
+      "goal": "DIAGONAL_SYMMETRY",
+      "id": "S05",
+      "initial": "4af6e87a9a26d903"
+    },
+    {
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 4,
+      "goal": "QUARTER_TURN",
+      "id": "S06",
+      "initial": "afe28b1990c147f5"
+    },
+    {
+      "allowedOperators": [
+        "F",
+        "R_DOWN",
+        "R_UP",
+        "S",
+        "T"
+      ],
+      "budget": 4,
+      "goal": "FULL_D4",
+      "id": "S07",
+      "initial": "007e7e66663e7e40"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "mission": "HYPERDOMINO-M007",
+  "baseline": "32fe418573d4d5133ba8d012e00d31253562ca46",
+  "state": "PUBLICATION_CANDIDATE",
+  "publication_status": "PENDING",
+  "crc": "ACTIVE",
+  "engineering_verdict": "TARGETED_QUALIFICATION_PASS",
+  "qualification": {
+    "Q07": "PASS_WITHIN_TESTED_SCOPE",
+    "Q08": "AUTOMATED_SCOPE_PASS",
+    "Q10": "DEFERRED_M008",
+    "javascript_tests_passed": 89,
+    "javascript_tests_failed": 0,
+    "fixture_reproducibility": "PASS",
+    "python_reference_modified": false,
+    "reconstruction_levels": 12,
+    "symmetry_levels": 7,
+    "exploration_levels": 6,
+    "sandbox": "PASS",
+    "browser_witness_transitions": 28,
+    "browser_undo_transitions": 28,
+    "touch_witness_transitions": 20,
+    "touch_undo_transitions": 20,
+    "responsive_checks": 40,
+    "bilingual_keys": 72,
+    "browser_runtime_errors": 0,
+    "keyboard_navigation": "PASS_TESTED_RECONSTRUCTION",
+    "physical_touch": "NOT_TESTED",
+    "human_usability": "NOT_TESTED",
+    "remote_regression": "REQUIRED_BEFORE_MERGE"
+  },
+  "resolved_incidents": [
+    {
+      "id": "A3-R2",
+      "defect": "Symmetry enum serialization mismatch",
+      "resolution": "Align JavaScript identifiers with Python reference"
+    },
+    {
+      "id": "A3-R4",
+      "defect": "Mixed-orbit count instead of coordinate collection",
+      "resolution": "Align JavaScript feedback with reference fixtures"
+    }
+  ],
+  "limitations": [
+    "Finite reference fixtures do not establish exhaustive equivalence",
+    "Generator-specific symmetry violations are not exposed by the web feedback",
+    "Touch simulation does not establish physical-device ergonomics",
+    "Individual bit target ergonomics remain unqualified",
+    "Human difficulty and usability remain unqualified",
+    "Competitive scoring is unqualified and not exposed",
+    "Advanced guided solver and worker integration are deferred",
+    "Browser qualification is locally executed rather than a new mandatory CI job"
+  ],
+  "budget": {
+    "additional_cost_eur": 0,
+    "planned_pr_ci_runs": 1,
+    "automatic_ci_retries": 0,
+    "new_algorithmic_research": false
+  },
+  "implementation_expansion": "STOP",
+  "release_gate": "M008",
+  "m008_started": false
+}

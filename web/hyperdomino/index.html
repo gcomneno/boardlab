@@ -15,7 +15,7 @@
       <p class="eyebrow">GIADAWARE · BOARDLANDS</p>
       <h1>HYPERDOMINO</h1>
       <p data-i18n="subtitle">Sessantaquattro bit. Una configurazione da ricostruire.</p>
-      <span class="mode" data-i18n="mode">Ricostruzione</span>
+      <span class="mode" id="mode-label">Ricostruzione</span>
     </header>
 
     <section class="panel settings">
@@ -24,6 +24,15 @@
         <select id="language">
           <option value="it">Italiano</option>
           <option value="en">English</option>
+        </select>
+      </label>
+      <label>
+        <span data-i18n="modeSelector">Modalità</span>
+        <select id="mode" disabled>
+          <option value="reconstruction" data-i18n="mode">Ricostruzione</option>
+          <option value="symmetry" data-i18n="symmetry">Simmetria</option>
+          <option value="exploration" data-i18n="exploration">Esplorazione</option>
+          <option value="sandbox" data-i18n="sandbox">Sandbox</option>
         </select>
       </label>
       <label>
@@ -45,7 +54,7 @@
         <strong id="consumed">—</strong>
       </div>
       <div class="metric">
-        <span data-i18n="differences">Bit differenti</span>
+        <span id="feedback-label" data-i18n="differences">Bit differenti</span>
         <strong id="differences">—</strong>
       </div>
     </section>
@@ -53,6 +62,13 @@
     <p id="status" role="status" aria-live="polite">
       Caricamento…
     </p>
+
+    <section id="mission-feedback" class="panel" hidden
+             aria-live="polite">
+      <h2 id="mission-title"></h2>
+      <p id="mission-description"></p>
+      <p id="discovery-summary"></p>
+    </section>
 
     <section class="boards">
       <article class="panel board-panel">
@@ -62,24 +78,7 @@
         <div id="current-board" class="board"
              role="group" aria-labelledby="current-title"></div>
         <code id="current-hex" class="hex"></code>
-      </article>
-      <article class="panel board-panel">
-        <h2 id="target-title" data-i18n="target">Obiettivo</h2>
-        <div id="target-board" class="board"
-             role="group" aria-labelledby="target-title"></div>
-        <code id="target-hex" class="hex"></code>
-      </article>
-    </section>
-
-    <section class="legend">
-      <span><i class="sample zero">0</i> Bit 0</span>
-      <span><i class="sample one">1</i> Bit 1</span>
-      <span><i class="sample mismatch">!</i>
-        <span data-i18n="mismatch">Differenza</span>
-      </span>
-    </section>
-
-    <section class="panel controls">
+    <section class="controls">
       <h2 data-i18n="operators">Operatori</h2>
       <p data-i18n="selectionHelp">
         Seleziona un bit della configurazione corrente.
@@ -107,6 +106,10 @@
           <strong>T ↔</strong>
           <span data-i18n="swapBits">Scambia bit</span>
         </button>
+        <button type="button" data-operator="C" hidden disabled>
+          <strong>C</strong>
+          <span data-i18n="complement">Complementa cella</span>
+        </button>
       </div>
 
       <p class="muted" data-i18n="adjacencyHelp">
@@ -117,6 +120,24 @@
         Annulla ultima mossa
       </button>
     </section>
+      </article>
+      <article id="target-panel" class="panel board-panel">
+        <h2 id="target-title" data-i18n="target">Obiettivo</h2>
+        <div id="target-board" class="board"
+             role="group" aria-labelledby="target-title"></div>
+        <code id="target-hex" class="hex"></code>
+      </article>
+    </section>
+
+    <section class="legend" id="legend">
+      <span><i class="sample zero">0</i> Bit 0</span>
+      <span><i class="sample one">1</i> Bit 1</span>
+      <span id="mismatch-legend"><i class="sample mismatch">!</i>
+        <span data-i18n="mismatch">Differenza</span>
+      </span>
+    </section>
+
+
 
     <details class="panel">
       <summary data-i18n="rules">Regole del gioco</summary>

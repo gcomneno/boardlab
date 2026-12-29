@@ -21,6 +21,9 @@ const assets = new Map([
   ["engine.mjs", "text/javascript; charset=utf-8"],
   ["reconstruction.mjs", "text/javascript; charset=utf-8"],
   ["levels.json", "application/json"],
+  ["structure.mjs", "text/javascript; charset=utf-8"],
+  ["sessions.mjs", "text/javascript; charset=utf-8"],
+  ["structure-levels.json", "application/json"],
 ]);
 
 const server = createServer(async (request, response) => {
@@ -166,7 +169,7 @@ try {
     await expect(page.locator("#status"))
       .toHaveAttribute("data-result", "win");
 
-    await expect(page.locator("[data-operator]:disabled"))
+    await expect(page.locator("[data-operator]:visible:disabled"))
       .toHaveCount(5);
 
     for (let index = level.witness.length - 1; index >= 0; index--) {
@@ -214,7 +217,7 @@ try {
   await expect(page.locator("#status"))
     .toHaveAttribute("data-result", "loss");
 
-  await expect(page.locator("[data-operator]:disabled"))
+  await expect(page.locator("[data-operator]:visible:disabled"))
     .toHaveCount(5);
 
   await page.locator("#undo").click();
@@ -282,6 +285,229 @@ try {
       console.log(`RESPONSIVE_${language}_${width}px=PASS`);
     }
   }
+
+
+  const structural = JSON.parse(
+    await readFile(
+      new URL("./structure-fixtures.json", import.meta.url),
+      "utf8",
+    ),
+  );
+
+  const touch = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 2,
+  });
+
+  touch.setDefaultTimeout(5000);
+
+  touch.on("pageerror", (error) => errors.push(error.message));
+  touch.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+
+  await touch.goto(address);
+  await expect(touch.locator("#mode")).toBeEnabled();
+
+  const touchBits = touch.locator("#current-board button.bit");
+
+  async function tapMove(move) {
+    await touchBits.nth(
+      (move.depth ?? 0) * 8 + move.cell,
+    ).tap();
+
+    const control = touch.locator(
+      `[data-operator="${move.operator}"]`,
+    );
+
+    await expect(control).toBeEnabled();
+    await control.tap();
+  }
+
+  async function checkStructuralState(state, mode) {
+    await expect(touch.locator("#current-hex"))
+      .toHaveText(state.configuration);
+
+    await expect(touch.locator("#remaining"))
+      .toHaveText(String(state.remaining));
+
+    await expect(touch.locator("#consumed"))
+      .toHaveText(String(state.consumed));
+
+    await expect(touch.locator("#status"))
+      .toHaveAttribute("data-result", state.result ?? "ongoing");
+
+    const expected = [];
+
+    for (let depth = 0; depth < 8; depth++) {
+      for (let cell = 0; cell < 8; cell++) {
+        const value = parseInt(
+          state.configuration.slice(cell * 2, cell * 2 + 2), 16,
+        );
+
+        expected.push(String((value >> (7 - depth)) & 1));
+      }
+    }
+
+    assert.deepEqual(await touchBits.allTextContents(), expected);
+
+    if (mode === "symmetry") {
+      await expect(touch.locator("#differences"))
+        .toHaveText(String(state.feedback.mixedOrbits.length));
+
+      const highlighted = await touchBits.evaluateAll(
+        (elements) => elements.flatMap((element, index) =>
+          element.classList.contains("mismatch")
+            ? [(index % 8) * 8 + Math.floor(index / 8)]
+            : [],
+        ).sort((a, b) => a - b),
+      );
+
+      assert.deepEqual(
+        highlighted,
+        state.feedback.violatingPositions,
+      );
+    } else {
+      await expect(touch.locator("#differences"))
+        .toHaveText(String(state.discoveredProperties.length));
+    }
+  }
+
+  let touchTransitions = 0;
+  let touchUndos = 0;
+
+  for (const mode of ["symmetry", "exploration"]) {
+    await touch.locator("#mode").selectOption(mode);
+
+    await expect(touch.locator("#target-panel")).toBeHidden();
+
+    await expect(touch.locator("#level option"))
+      .toHaveCount(structural[mode].length);
+
+    const complement = touch.locator('[data-operator="C"]');
+
+    if (mode === "symmetry") {
+      await expect(complement).toBeHidden();
+    } else {
+      await expect(complement).toBeVisible();
+    }
+
+    for (const entry of structural[mode]) {
+      await touch.locator("#level").selectOption(entry.id);
+      await touch.locator("#restart").tap();
+
+      await checkStructuralState(entry.trace[0], mode);
+
+      for (const [index, move] of entry.witness.entries()) {
+        await tapMove(move);
+        await checkStructuralState(entry.trace[index + 1], mode);
+        touchTransitions++;
+      }
+
+      await expect(touch.locator("#status"))
+        .toHaveAttribute("data-result", "win");
+
+      await expect(touch.locator("[data-operator]:visible:enabled"))
+        .toHaveCount(0);
+
+      for (let index = entry.witness.length - 1; index >= 0; index--) {
+        await touch.locator("#undo").tap();
+        await checkStructuralState(entry.trace[index], mode);
+        touchUndos++;
+      }
+
+      await expect(touch.locator("#undo")).toBeDisabled();
+
+      await tapMove(entry.witness[0]);
+      await touch.locator("#restart").tap();
+      await checkStructuralState(entry.trace[0], mode);
+
+      console.log(`TOUCH_LEVEL_${entry.id}=PASS`);
+    }
+  }
+
+  await touch.locator("#mode").selectOption("sandbox");
+
+  await expect(touch.locator("#remaining")).toHaveText("∞");
+  await expect(touch.locator("#target-panel")).toBeHidden();
+
+  const sandboxInitial = await touch.locator("#current-hex").textContent();
+
+  await tapMove({ operator: "C", cell: 0, depth: null });
+
+  await expect(touch.locator("#current-hex"))
+    .toHaveText("ff00000000000000");
+
+  await expect(touch.locator("#status"))
+    .toHaveAttribute("data-result", "ongoing");
+
+  await touch.locator("#undo").tap();
+
+  await expect(touch.locator("#current-hex"))
+    .toHaveText(sandboxInitial);
+
+  console.log("TOUCH_SANDBOX=PASS");
+
+  for (const mode of [
+    "reconstruction", "symmetry", "exploration", "sandbox",
+  ]) {
+    await touch.locator("#mode").selectOption(mode);
+
+    for (const language of ["it", "en"]) {
+      const before = await touch.locator("#current-hex").textContent();
+
+      await touch.locator("#language").selectOption(language);
+
+      await expect(touch.locator("html"))
+        .toHaveAttribute("lang", language);
+
+      await expect(touch.locator("#current-hex")).toHaveText(before);
+
+      for (const width of [320, 390, 768, 1280]) {
+        await touch.setViewportSize({ width, height: 844 });
+
+        const layout = await touch.evaluate(() => {
+          const rect = (selector) =>
+            document.querySelector(selector).getBoundingClientRect();
+
+          return {
+            viewport: document.documentElement.clientWidth,
+            content: document.documentElement.scrollWidth,
+            boardBottom: rect("#current-board").bottom,
+            controlsTop: rect(".controls").top,
+            targetTop: rect("#target-panel").top,
+            targetHidden: document.querySelector("#target-panel").hidden,
+            minimumOperatorHeight: Math.min(
+              ...Array.from(
+                document.querySelectorAll("[data-operator]:not([hidden])"),
+                (element) => element.getBoundingClientRect().height,
+              ),
+            ),
+          };
+        });
+
+        assert.ok(
+          layout.content <= layout.viewport + 1,
+          `Overflow: ${mode}/${language}/${width}`,
+        );
+
+        assert.ok(layout.controlsTop >= layout.boardBottom);
+        assert.ok(layout.minimumOperatorHeight >= 44);
+
+        if (width <= 720 && !layout.targetHidden) {
+          assert.ok(layout.controlsTop < layout.targetTop);
+        }
+
+        console.log(`TOUCH_LAYOUT_${mode}_${language}_${width}=PASS`);
+      }
+    }
+  }
+
+  console.log(`TOUCH_WITNESS_TRANSITIONS=${touchTransitions}`);
+  console.log(`TOUCH_UNDO_TRANSITIONS=${touchUndos}`);
+  console.log("MULTIMODE_TOUCH_SIMULATION=PASS");
 
   assert.deepEqual(errors, []);
 
