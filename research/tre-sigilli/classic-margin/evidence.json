@@ -1,0 +1,56 @@
+{
+  "visited": 2082080,
+  "edges": 11531520,
+  "population": 160160,
+  "min": -3,
+  "max": 2,
+  "sum": 2512,
+  "mean": 0.015684315684315685,
+  "histogram": {
+    "0": 105532,
+    "1": 27720,
+    "2": 672,
+    "-1": 25936,
+    "-3": 16,
+    "-2": 284
+  },
+  "signDiscrepancies": 0,
+  "swapViolations": 38192,
+  "d4Pairs": 1121120,
+  "d4Violations": 0,
+  "scoreSwapViolations": 0,
+  "witness": {
+    "northMask": 7,
+    "southMask": 560,
+    "turn": 6,
+    "activePlayer": "NORTH",
+    "utilityPerspective": "NORTH",
+    "normalized": -1,
+    "raw": -1,
+    "byOutcome": [
+      {
+        "move": {
+          "type": "slide",
+          "origin": 2,
+          "destination": 3
+        },
+        "margin": -2
+      },
+      {
+        "move": {
+          "type": "slide",
+          "origin": 2,
+          "destination": 6
+        },
+        "margin": -1
+      }
+    ],
+    "byMargin": [
+      {
+        "type": "slide",
+        "origin": 2,
+        "destination": 6
+      }
+    ]
+  }
+}
