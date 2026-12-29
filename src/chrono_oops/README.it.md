@@ -48,25 +48,29 @@ rimane disponibile anche senza queste librerie opzionali.
 
 ### Archivi multipiattaforma
 
-Il workflow CI prevede Linux x86-64, Windows x86-64 e macOS Apple Silicon.
-La creazione degli archivi e la verifica dell'esecuzione sono gate
-distinti: la sola configurazione CI non equivale a una pubblicazione.
+I nuovi archivi nativi prevedono soltanto Linux x86-64 e Windows x86-64.
+macOS non è più una piattaforma nativa supportata o qualificata per le
+nuove release; il codice sorgente nativo e le release storiche restano
+invariati. La creazione degli archivi e la verifica dell'esecuzione sono
+gate distinti: la sola configurazione CI non equivale a una pubblicazione.
+La 3D Web Edition ha un perimetro di supporto separato per i browser
+desktop; mobile/touch non è attualmente supportato.
+Vedere la [qualificazione Web Edition](../../docs/games/chrono-oops/web-edition.it.md).
 
 Estrarre l'archivio prima dell'esecuzione. Gli ZIP della CI collocano
-gli eseguibili nella directory estratta: su Linux/macOS avviare
+gli eseguibili nella directory estratta: su Linux avviare
 `./chrono-oops` oppure `./chrono-oops-2d`; su Windows utilizzare
 `chrono-oops.exe` oppure `chrono-oops-2d.exe`. Gli archivi TGZ/ZIP
 generati da CPack collocano invece gli eseguibili in `bin/`:
-su Linux/macOS avviare `./bin/chrono-oops` oppure
+su Linux avviare `./bin/chrono-oops` oppure
 `./bin/chrono-oops-2d`.
 
-Su Linux/macOS la GUI richiede librerie runtime SDL2 e SDL2_ttf
+Su Linux la GUI richiede librerie runtime SDL2 e SDL2_ttf
 compatibili, installate sul sistema. Il pacchetto Windows è progettato
 per includere le DLL MinGW/SDL2 necessarie. Serve un font di sistema
 leggibile; `CHRONO_FONT_PATH` consente di specificare un file font.
 
-La distribuzione include la licenza MIT. I binari macOS non vengono
-automaticamente firmati o notarizzati.
+La distribuzione include la licenza MIT.
 
 ### Versione 1.3.0 — Replay e feedback delle azioni
 
