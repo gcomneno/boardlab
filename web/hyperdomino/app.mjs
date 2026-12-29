@@ -9,6 +9,14 @@ import {
   ReconstructionSession,
 } from "./reconstruction.mjs";
 
+import {
+  SymmetrySession,
+  ExplorationSession,
+  ScientificSandbox,
+} from "./sessions.mjs";
+
+import { discoverProperties } from "./structure.mjs";
+
 import { translate } from "./i18n.mjs";
 
 const byId = (id) => document.getElementById(id);
@@ -16,6 +24,15 @@ const operatorButtons = [...document.querySelectorAll("[data-operator]")];
 
 let language = "it";
 let levels = [];
+let mode = "reconstruction";
+let catalogues = {};
+
+const modeKeys = {
+  reconstruction: "mode",
+  symmetry: "symmetry",
+  exploration: "exploration",
+  sandbox: "sandbox",
+};
 let session = null;
 let selectedCell = 0;
 let selectedDepth = 0;
@@ -98,8 +115,10 @@ function updateBoard(collection, configuration, interactive) {
 
   for (const { element, cell, depth } of collection) {
     const value = bit(configuration, cell, depth);
-    const targetValue = bit(session.level.target, cell, depth);
-    const mismatch = value !== targetValue;
+    const mismatch = mode === "reconstruction"
+      ? value !== bit(session.level.target, cell, depth)
+      : mode === "symmetry" &&
+        session.state.feedback.violatingPositions.includes(cell * 8 + depth);
     const selected =
       cell === selectedCell && depth === selectedDepth;
 
@@ -115,7 +134,9 @@ function updateBoard(collection, configuration, interactive) {
     element.classList.toggle("selected", interactive && selected);
 
     const label = t("bitLabel", { cell, depth, value }) +
-      (interactive && mismatch ? t("mismatchLabel") : "");
+      (interactive && mismatch
+        ? t(mode === "symmetry" ? "mixedLabel" : "mismatchLabel")
+        : "");
 
     if (interactive) {
       element.disabled = false;
@@ -166,14 +187,69 @@ function render() {
     true,
   );
 
-  updateBoard(targetBits, session.level.target, false);
+  const reconstruction = mode === "reconstruction";
+  const symmetry = mode === "symmetry";
+  const exploration = mode === "exploration";
+  const sandbox = mode === "sandbox";
 
-  byId("remaining").textContent = String(state.remaining);
+  byId("target-panel").hidden = !reconstruction;
+  byId("mission-feedback").hidden = reconstruction;
+  byId("mismatch-legend").hidden = !reconstruction && !symmetry;
+  byId("mode-label").textContent = t(modeKeys[mode]);
+
+  if (reconstruction) {
+    updateBoard(targetBits, session.level.target, false);
+    byId("target-hex").textContent = session.level.target;
+  }
+
+  byId("remaining").textContent = sandbox ? "∞" : String(state.remaining);
   byId("consumed").textContent = String(state.consumed);
-  byId("differences").textContent = String(differences);
+
+  const discovered = exploration
+    ? state.discoveredProperties
+    : sandbox
+      ? discoverProperties(state.configuration)
+      : [];
+
+  byId("feedback-label").textContent = t(
+    reconstruction ? "differences" : symmetry ? "mixedOrbits" : "discoveries",
+  );
+
+  byId("differences").textContent = String(
+    reconstruction ? differences
+      : symmetry ? state.feedback.mixedOrbits.length
+      : discovered.length,
+  );
+
+  byId("mission-title").textContent = symmetry
+    ? t(`goal_${session.level.goal}`)
+    : exploration
+      ? t("requiredProperties")
+      : t("sandbox");
+
+  byId("mission-description").textContent = symmetry
+    ? t("symmetryHelp")
+    : exploration
+      ? session.mission.requiredProperties.map(
+          (property) => t(`property_${property}`),
+        ).join(" · ")
+      : t("sandboxHelp");
+
+  byId("discovery-summary").textContent = symmetry
+    ? t("defect", { count: state.feedback.orbitDefect })
+    : reconstruction ? "" : t("discovered", {
+        properties: discovered.map(
+          (property) => t(`property_${property}`),
+        ).join(" · ") || "—",
+      });
 
   byId("current-hex").textContent = state.configuration;
-  byId("target-hex").textContent = session.level.target;
+
+  byId("legend").querySelector('[data-i18n="mismatch"]').textContent =
+    t(symmetry ? "mixedOrbit" : "mismatch");
+
+  document.querySelector('[data-i18n="rulesText"]').textContent =
+    t(reconstruction ? "rulesText" : `${mode}Rules`);
 
   byId("selection").textContent = t("selection", {
     cell: selectedCell,
@@ -185,10 +261,15 @@ function render() {
   status.dataset.result = state.result ?? "ongoing";
 
   status.textContent = t(
-    state.result ?? (legal.length === 0 ? "stuck" : "ongoing"),
+    state.result ?? (legal.length === 0
+      ? "stuck"
+      : mode === "reconstruction" ? "ongoing" : `${mode}Ongoing`),
   );
 
   for (const button of operatorButtons) {
+    button.hidden = button.dataset.operator === Operator.C &&
+      mode !== "exploration" && mode !== "sandbox";
+
     const move = selectedMove(button.dataset.operator);
 
     button.disabled = move === null ||
@@ -211,7 +292,15 @@ function renderLevelOptions() {
     const option = document.createElement("option");
 
     option.value = level.id;
-    option.textContent = `${level.id} · ${t("tier")} ${level.tier}`;
+    option.textContent = mode === "reconstruction"
+      ? `${level.id} · ${t("tier")} ${level.tier}`
+      : mode === "symmetry"
+        ? `${level.id} · ${t(`goal_${level.goal}`)}`
+        : mode === "exploration"
+          ? `${level.id} · ${level.requiredProperties.map(
+              (property) => t(`property_${property}`),
+            ).join(" + ")}`
+          : t("sandbox");
 
     selector.append(option);
   }
@@ -239,7 +328,13 @@ function startLevel(id) {
     throw new RangeError("Unknown level");
   }
 
-  session = new ReconstructionSession(level);
+  session = mode === "reconstruction"
+    ? new ReconstructionSession(level)
+    : mode === "symmetry"
+      ? new SymmetrySession(level)
+      : mode === "exploration"
+        ? new ExplorationSession(level)
+        : new ScientificSandbox(level.initial);
   selectedCell = 0;
   selectedDepth = 0;
 
@@ -249,6 +344,13 @@ function startLevel(id) {
 byId("language").addEventListener("change", (event) => {
   language = event.target.value === "en" ? "en" : "it";
   localize();
+});
+
+byId("mode").addEventListener("change", (event) => {
+  mode = event.target.value;
+  levels = catalogues[mode];
+  renderLevelOptions();
+  startLevel(levels[0].id);
 });
 
 byId("level").addEventListener("change", (event) => {
@@ -328,7 +430,50 @@ async function initialize() {
       ids.add(level.id);
     }
 
-    levels = catalog.levels;
+    const structuralResponse = await fetch(
+      new URL("./structure-levels.json", import.meta.url),
+    );
+
+    if (!structuralResponse.ok) {
+      throw new Error(`Catalog HTTP ${structuralResponse.status}`);
+    }
+
+    const structural = await structuralResponse.json();
+
+    if (structural.schemaVersion !== 1) {
+      throw new Error("Invalid structural catalog");
+    }
+
+    for (const [key, Session] of [
+      ["symmetry", SymmetrySession],
+      ["exploration", ExplorationSession],
+      ["sandbox", ScientificSandbox],
+    ]) {
+      if (!Array.isArray(structural[key]) || !structural[key].length) {
+        throw new Error(`Missing catalog: ${key}`);
+      }
+
+      const identifiers = new Set();
+
+      for (const entry of structural[key]) {
+        if (typeof entry.id !== "string" || identifiers.has(entry.id)) {
+          throw new Error("Invalid structural catalog identifier");
+        }
+
+        identifiers.add(entry.id);
+        new Session(key === "sandbox" ? entry.initial : entry);
+      }
+    }
+
+    catalogues = {
+      reconstruction: catalog.levels,
+      symmetry: structural.symmetry,
+      exploration: structural.exploration,
+      sandbox: structural.sandbox,
+    };
+
+    levels = catalogues.reconstruction;
+    byId("mode").disabled = false;
 
     renderLevelOptions();
     byId("level").disabled = false;

@@ -114,6 +114,8 @@ jobs:
         run: |
           uv run --locked python scripts/generate-hyperdomino-fixtures.py
           git diff --exit-code -- web/hyperdomino/fixtures.json web/hyperdomino/levels.json
+          uv run --locked python scripts/generate-hyperdomino-structure-fixtures.py
+          git diff --exit-code -- web/hyperdomino/structure-fixtures.json web/hyperdomino/structure-levels.json
 
       - name: Verify Hyperdomino web modules
         run: node --test web/hyperdomino/*.test.mjs

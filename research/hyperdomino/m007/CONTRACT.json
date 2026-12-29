@@ -1,0 +1,39 @@
+{
+  "mission": "HYPERDOMINO-M007",
+  "baseline": "32fe418573d4d5133ba8d012e00d31253562ca46",
+  "crc": {
+    "scope": "Playable web Reconstruction, Symmetry, Exploration and Sandbox",
+    "baseline": "Qualified Python reference and existing Reconstruction web application",
+    "advantage": "Shared touch-first interaction across all modes",
+    "falsification": [
+      "Python-JavaScript semantic disagreement",
+      "Incorrect legal moves or session restoration",
+      "Unverified mandatory challenge witnesses",
+      "Regression of Reconstruction",
+      "Unusable touch or keyboard controls",
+      "Missing Italian or English localization"
+    ],
+    "stop": "Stop implementation expansion after applicable Q07 and Q08 pass; block merge on unresolved mandatory defects",
+    "budget": {
+      "additional_cost_eur": 0,
+      "planned_pr_ci_runs": 1,
+      "automatic_ci_retries": 0,
+      "algorithmic_research": false
+    }
+  },
+  "priorities": [
+    "Touch interaction",
+    "Shared session interface",
+    "Reference parity",
+    "Accessible localized feedback",
+    "Publication preparation"
+  ],
+  "excluded": [
+    "Competitive scoring qualification",
+    "New search algorithms",
+    "Solver worker without demonstrated need",
+    "Desktop and native Android packaging"
+  ],
+  "release_gate": "M008",
+  "human_qualification": "DEFERRED_M008"
+}
