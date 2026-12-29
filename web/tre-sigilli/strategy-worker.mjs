@@ -1,3 +1,4 @@
+import { evaluateChallenge } from "./challenge.mjs";
 import { player } from "./engine.mjs";
 import { createStrategy } from "./strategies.mjs";
 import {
@@ -43,6 +44,12 @@ self.onmessage = ({ data }) => {
       const move = strategies[side].choose(data.state, previousMoves[side]);
       previousMoves[side] = move;
       self.postMessage({ id, type: "move", move });
+      return;
+    }
+
+    if (data.type === "challenge") {
+      const result = evaluateChallenge(data.challengeId, data.state, data.move);
+      self.postMessage({ id, type: "challenge-result", result });
       return;
     }
 
