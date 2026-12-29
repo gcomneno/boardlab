@@ -48,25 +48,29 @@ these optional graphical dependencies.
 
 ### Native archives
 
-The multiplatform CI workflow targets Linux x86-64, Windows x86-64 and
-macOS Apple Silicon. Archive generation and runtime qualification are
-separate release gates; a platform is not considered released merely
-because the workflow is configured.
+New native archives target Linux x86-64 and Windows x86-64 only.
+macOS is no longer a supported or qualified native release target;
+existing native source code and historical releases are unchanged.
+Archive generation and runtime qualification are separate release gates;
+a platform is not considered released merely because CI is configured.
+The 3D Web Edition has a separate browser support boundary: desktop
+keyboard/mouse and a touch interface tested with Chromium mobile emulation.
+Physical iOS/Android devices have not been qualified.
+See the [Web Edition qualification](../../docs/games/chrono-oops/web-edition.md).
 
 Extract an archive before launching its executables. CI ZIP archives
-place executables in the extracted directory: on Linux/macOS run
+place executables in the extracted directory: on Linux run
 `./chrono-oops` or `./chrono-oops-2d`; on Windows run
 `chrono-oops.exe` or `chrono-oops-2d.exe`. CPack TGZ/ZIP archives
 instead place executables under `bin/`: run `./bin/chrono-oops`
-or `./bin/chrono-oops-2d` on Linux/macOS.
+or `./bin/chrono-oops-2d` on Linux.
 
-Linux/macOS graphical builds require compatible SDL2 and SDL2_ttf
+Linux graphical builds require compatible SDL2 and SDL2_ttf
 runtime libraries installed on the system. Windows packaging is intended
 to include the required MinGW/SDL2 DLLs. A readable system font must
 be available; `CHRONO_FONT_PATH` can specify a custom font file.
 
-The MIT license is included in the distribution. macOS binaries are
-not automatically signed or notarized.
+The MIT license is included in the distribution.
 
 ### Version 1.3.0 — Replay and action feedback
 

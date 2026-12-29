@@ -18,6 +18,7 @@ typedef struct {
 } Chrono3DActionEntry;
 
 const Chrono3DActionEntry *chrono_3d_actions(void);
+const char *chrono_3d_action_label(const Chrono3DActionEntry *entry, bool english);
 
 bool chrono_3d_action_for_player(
     ChronoAction action, ChronoPlayer player

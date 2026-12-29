@@ -4,9 +4,28 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#ifdef __EMSCRIPTEN__
+#include "web_storage.h"
+#endif
 #ifdef _WIN32
 #include <direct.h>
 #endif
+#if defined(__EMSCRIPTEN__) || defined(CHRONO_WEB_QUALIFICATION)
+// Deterministic state trace for browser/native parity; no user or save data.
+static void trace_state(const ChronoM004Session *s, const char *event,
+                        int action, int changed)
+{
+    printf("WEB_TRACE m=4 event=%s action=%d result=%d turn=%u ap=%u player=%d finished=%d victory=%d causal=%d,%d,%d,%d changed=%d\n",
+           event, action, s->result, s->state.turn, s->state.action_points,
+           s->state.active_player, s->state.finished, s->state.victory,
+           s->state.configuration, s->state.propagated_configuration, s->state.beacon_active, s->state.register_active, changed);
+    fflush(stdout);
+}
+#define WEB_TRACE(s, event, action, changed) trace_state(s, event, action, changed)
+#else
+#define WEB_TRACE(s, event, action, changed) ((void)0)
+#endif
+
 static bool replay_ensure_directory(const char *path)
 {
     struct stat info;
@@ -21,6 +40,9 @@ static bool replay_ensure_directory(const char *path)
 
 static bool replay_prepare_save_path(char *path, size_t capacity)
 {
+#ifdef __EMSCRIPTEN__
+    if (!chrono_web_storage_ready()) return false;
+#endif
     char base[4096];
     char directory[4096];
     int count;
@@ -85,6 +107,7 @@ void chrono_m004_3d_restart(ChronoM004Session *s)
     s->selected = 0;
     s->menu = true;
     s->result = CHRONO_M004_OK;
+    WEB_TRACE(s, "restart", -1, 0);
 }
 void chrono_m004_3d_open(ChronoM004Session *s)
 {
@@ -101,6 +124,7 @@ void chrono_m004_3d_action(ChronoM004Session *s, ChronoM004Action action)
 {
     const ChronoPlayer player = s->state.active_player;
     s->result = chrono_m004_apply(&s->state, action);
+    WEB_TRACE(s, "action", action, 0);
     if (s->result == CHRONO_M004_OK) {
         s->animation_action = action;
         s->animation_player = player;
@@ -111,6 +135,7 @@ void chrono_m004_3d_action(ChronoM004Session *s, ChronoM004Action action)
 void chrono_m004_3d_end(ChronoM004Session *s)
 {
     s->result = chrono_m004_end_turn(&s->state, &s->trace);
+    WEB_TRACE(s, "end", -1, s->trace.changed);
     if (s->result == CHRONO_M004_OK && s->trace.changed) {
         s->causal_animation = true;
         s->animation_action = s->trace.cause;

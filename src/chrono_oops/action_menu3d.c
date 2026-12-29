@@ -34,6 +34,42 @@ const Chrono3DActionEntry *chrono_3d_actions(void)
     return entries;
 }
 
+static const char *english_action_labels[CHRONO_3D_ACTION_COUNT] = {
+        "Wait",
+        "Go to archive",
+        "Read plans",
+        "Inspect bridge ruins",
+        "Identify defect",
+        "Measure river",
+        "Select bridge",
+        "Approve bridge",
+        "Select Duck",
+        "Approve Duck",
+        "Cross bridge",
+        "Reach tower",
+        "Verify plan",
+        "Inspect Duck",
+        "Prepare Duck",
+        "Read manual",
+        "Calibrate Duck",
+        "Start Duck",
+        "Cross river",
+        "Verify intervention",
+        "Enter tower",
+        "Recover capsule",
+        "Question the pigeon",
+        "Check temporal horoscope",
+        "Throw stone into river",
+        "Knock on tower door",
+    };
+
+const char *chrono_3d_action_label(const Chrono3DActionEntry *entry, bool english)
+{
+    if (!entry || entry->id < 0 || (unsigned)entry->id >= CHRONO_3D_ACTION_COUNT)
+        return "";
+    return english ? english_action_labels[entry->id] : entry->label;
+}
+
 bool chrono_3d_action_for_player(
     ChronoAction action, ChronoPlayer player
 )

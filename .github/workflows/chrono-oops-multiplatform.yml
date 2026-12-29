@@ -28,10 +28,6 @@ jobs:
             platform: windows-x64
             executable: build/chrono-oops/chrono-oops.exe
             launch: .\chrono-oops.exe
-          - os: macos-latest
-            platform: macos-arm64
-            executable: build/chrono-oops/chrono-oops
-            launch: ./chrono-oops
 
     steps:
       - name: Checkout
@@ -43,12 +39,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libsdl2-dev libsdl2-ttf-dev pkg-config fonts-dejavu-core
 
-      - name: Install SDL2 dependencies (macOS)
-        if: runner.os == 'macOS'
-        run: brew install sdl2 sdl2_ttf pkg-config
-
-      - name: Configure Release (Linux/macOS)
-        if: runner.os != 'Windows'
+      - name: Configure Release (Linux)
+        if: runner.os == 'Linux'
         run: >
           cmake -S src/chrono_oops
           -B build/chrono-oops
@@ -77,8 +69,8 @@ jobs:
           -G Ninja
           -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build CLI, GUI and tests (Linux/macOS)
-        if: runner.os != 'Windows'
+      - name: Build CLI, GUI and tests (Linux)
+        if: runner.os == 'Linux'
         run: cmake --build build/chrono-oops --config Release --parallel 2
 
       - name: Build CLI, GUI and tests (Windows)
@@ -86,8 +78,8 @@ jobs:
         shell: msys2 {0}
         run: cmake --build build/chrono-oops --parallel 2
 
-      - name: Test campaign (Linux/macOS)
-        if: runner.os != 'Windows'
+      - name: Test campaign (Linux)
+        if: runner.os == 'Linux'
         run: >
           ctest --test-dir build/chrono-oops
           --build-config Release
@@ -102,8 +94,8 @@ jobs:
           echo '=== Windows CTest campaign ==='
           ctest --test-dir build/chrono-oops --output-on-failure --timeout 30 -V
 
-      - name: Require graphical build and regression tests (Linux/macOS)
-        if: runner.os != 'Windows'
+      - name: Require graphical build and regression tests (Linux)
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           test -x build/chrono-oops/chrono-oops-2d
@@ -176,10 +168,10 @@ jobs:
             "Extract this ZIP before running."
             "Open a terminal in the extracted folder."
             "Run CLI: ${{ matrix.launch }}"
-            "Linux/macOS GUI: ./chrono-oops-2d"
+            "Linux GUI: ./chrono-oops-2d"
             "Windows GUI: .\\chrono-oops-2d.exe"
             ""
-            "Linux/macOS GUI requires system SDL2 and SDL2_ttf."
+            "Linux GUI requires system SDL2 and SDL2_ttf."
             "Windows: required MinGW/SDL2 DLLs are included."
             "A system font is required on all platforms."
           ) | Set-Content -Encoding utf8 "$stage/RUN.txt"

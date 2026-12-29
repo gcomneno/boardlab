@@ -1,6 +1,9 @@
 #include "graphics3d_m004.h"
 #include "viewport3d.h"
 #include <math.h>
+#ifdef __EMSCRIPTEN__
+#include "web_input.h"
+#endif
 
 static ChronoM004Diorama draw_diorama;
 static void *diorama_context;
