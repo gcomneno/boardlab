@@ -27,6 +27,7 @@
       <select id="mode">
         <option value="ai">Contro il computer</option>
         <option value="local">Due giocatori</option>
+        <option value="challenge">Sfide strategiche</option>
         <option value="ai_vs_ai">Computer contro computer</option>
       </select>
       <label for="board-size">Scacchiera per la prossima partita</label>
@@ -117,6 +118,25 @@
         <p id="guided-explanation" aria-live="polite"></p>
         <p id="guided-ai-explanation" aria-live="polite"></p>
       </div>
+    </section>
+
+    <section class="guided-panel" id="challenge-panel" hidden aria-labelledby="challenge-heading">
+      <h2 id="challenge-heading">Sfide strategiche — Classico 4×4</h2>
+      <label for="challenge-id">Sfida</label>
+      <select id="challenge-id">
+        <option value="forced-win">1 · Vittoria forzata</option>
+        <option value="draw-saving">2 · Salva il pareggio</option>
+        <option value="placement-choice">3 · Scelta di piazzamento</option>
+      </select>
+      <p id="challenge-objective"></p>
+      <p id="challenge-instruction"></p>
+      <p id="challenge-feedback" role="status" aria-live="polite"></p>
+      <p id="challenge-explanation"></p>
+      <div class="guided-actions">
+        <button id="challenge-retry" type="button">Riprova</button>
+        <button id="challenge-next" type="button" disabled>Prossima mossa della dimostrazione</button>
+      </div>
+      <p id="challenge-replay" aria-live="polite"></p>
     </section>
 
     <section class="game" aria-label="Partita">

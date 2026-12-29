@@ -725,3 +725,8 @@ body {
 .shell > details:not(.strategy-panel) {
   padding: 14px 20px;
 }
+
+#challenge-panel[hidden], #strategy-panel[hidden] { display: none; }
+#challenge-panel h2 { font-size: 1.1rem; margin-block: 0 0.5rem; }
+#challenge-panel select { max-width: 100%; }
+#challenge-panel .guided-actions { flex-wrap: wrap; }

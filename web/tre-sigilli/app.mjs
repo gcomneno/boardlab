@@ -3,6 +3,7 @@ import {
 } from "./engine.mjs";
 import { validateStrategy } from "./strategies.mjs";
 import { analyzeMove, cellControl } from "./guided-analysis.mjs";
+import { challengeById, evaluateChallenge, fromPlayer, samePosition } from "./challenge.mjs";
 
 import { initializeLocale, translate, formatMessage, explainAnalysis } from "./i18n.mjs";
 
@@ -28,6 +29,75 @@ let suggestionRequestId = null;
 let suggestionPosition = null;
 let explanationVisible = false;
 let lastAnalysis = null;
+
+let activeChallenge = null;
+let challengeRequest = null;
+let challengeResult = null;
+let challengeReplayIndex = 0;
+let challengeFailed = false;
+
+const outcomeLabel = value => translate(value === 1 ? "challengeOutcomeWin"
+  : value === 0 ? "challengeOutcomeDraw" : "challengeOutcomeLoss");
+const difficultyKey = { easy: "challengeEasy", intermediate: "challengeIntermediate",
+  advanced: "challengeAdvanced" };
+
+function updateChallenge() {
+  const active = mode === "challenge";
+  $("challenge-panel").hidden = !active;
+  $("board-size").disabled = active;
+  $("guided-toggle").disabled = active;
+  $("strategy-panel").hidden = active;
+  if (!active) return;
+
+  const start = activeChallenge.state;
+  $("challenge-objective").textContent = formatMessage("challengeGoal", {
+    difficulty: translate(difficultyKey[activeChallenge.difficulty]),
+    player: translate(player(start) === "north" ? "ivory" : "terracotta"),
+    completed: start.turn,
+    remaining: 18 - start.turn,
+    objective: outcomeLabel(fromPlayer(start, activeChallenge.utility))
+  });
+  $("challenge-instruction").textContent = translate("challengeInstruction");
+  $("challenge-feedback").textContent = challengeFailed ? translate("challengeError")
+    : challengeRequest ? translate("challengePending")
+      : challengeResult ? formatMessage(challengeResult.accepted ? "challengeCorrect" : "challengeWrong", {
+          objective: outcomeLabel(challengeResult.objective),
+          result: outcomeLabel(challengeResult.utility)
+        }) : "";
+  $("challenge-explanation").textContent = challengeResult
+    ? explainAnalysis(challengeResult.analysis) : "";
+  $("challenge-next").disabled = !challengeResult ||
+    challengeReplayIndex >= challengeResult.line.length;
+  $("challenge-replay").textContent = !challengeResult ? ""
+    : challengeReplayIndex >= challengeResult.line.length
+      ? translate("challengeReplayDone")
+      : formatMessage("challengeReplay", {
+          step: challengeReplayIndex, total: challengeResult.line.length
+        });
+}
+
+function requestChallengeMove(move) {
+  if (!workerReady || aiWorker === null || challengeRequest || challengeResult || challengeFailed) return;
+  challengeRequest = { id: ++workerRequestId, state: structuredClone(state), move };
+  try {
+    aiWorker.postMessage({ id: challengeRequest.id, type: "challenge",
+      challengeId: activeChallenge.id, state: challengeRequest.state, move });
+  } catch {
+    challengeRequest = null;
+    challengeFailed = true;
+  }
+  selected = null;
+  render();
+}
+
+function nextChallengeMove() {
+  if (mode !== "challenge" || !challengeResult ||
+      challengeReplayIndex >= challengeResult.line.length) return;
+  playMove(challengeResult.line[challengeReplayIndex++]);
+  selected = null;
+  render();
+}
+
 
 function clearSuggestion() {
   suggestion = null;
@@ -194,6 +264,10 @@ function scheduleAiTurn() {
 }
 
 function showAiError(message) {
+  if (mode === "challenge") {
+    challengeRequest = null;
+    challengeFailed = true;
+  }
   $("strategy-error").textContent = formatMessage("aiError", { message });
   aiPending = false;
   pendingAiRequest = false;
@@ -250,6 +324,23 @@ function bindWorker(worker) {
       return;
     }
 
+    if (data.type === "challenge-result") {
+      if (mode !== "challenge" || !challengeRequest || data.id !== challengeRequest.id ||
+          !samePosition(state, challengeRequest.state)) return;
+      try {
+        const expected = evaluateChallenge(activeChallenge.id, state, challengeRequest.move);
+        // Reject malformed or mismatched results before mutating the board.
+        if (JSON.stringify(data.result) !== JSON.stringify(expected)) throw new Error("Invalid challenge response");
+        playMove(expected.move);
+        challengeResult = expected;
+      } catch {
+        challengeFailed = true;
+      }
+      challengeRequest = null;
+      render();
+      return;
+    }
+
     if (data.type === "configured") {
       if (data.id !== 0) {
         showAiError("Configurazione inattesa");
@@ -261,6 +352,7 @@ function bindWorker(worker) {
       } catch (error) {
         showAiError(error.message);
       }
+      render();
       return;
     }
 
@@ -316,6 +408,15 @@ function bindWorker(worker) {
     }
 
     if (data.type === "error") {
+      if (mode === "challenge") {
+        if (challengeRequest && data.id === challengeRequest.id) {
+          challengeRequest = null;
+          challengeFailed = true;
+          render();
+        }
+        return;
+      }
+
       if (data.id === suggestionRequestId) {
         clearSuggestion();
         $("guided-explanation").textContent =
@@ -338,6 +439,13 @@ function bindWorker(worker) {
   worker.onerror = event => {
     if (generation !== workerGeneration || worker !== aiWorker) return;
     event.preventDefault();
+    if (mode === "challenge") {
+      challengeRequest = null;
+      challengeFailed = true;
+      workerReady = false;
+      render();
+      return;
+    }
     showAiError(translate("engineUnavailable"));
   };
 }
@@ -400,6 +508,11 @@ function render() {
   );
 
   updateGuide();
+  updateChallenge();
+  const challengeLocked = mode === "challenge" && (
+    challengeRequest !== null || challengeResult !== null || challengeFailed || !workerReady
+  );
+  if (challengeLocked && result === null) $("hint").textContent = translate("challengeLocked");
   const focused = Array.from(board.children).indexOf(document.activeElement);
   const last = lastAnalysis?.move;
   board.replaceChildren();
@@ -423,8 +536,8 @@ function render() {
       }
     }
     if (targets.has(i) && result === null && !aiPending &&
-        mode !== "ai_vs_ai") cell.classList.add("legal");
-    cell.disabled = aiPending || mode === "ai_vs_ai";
+        mode !== "ai_vs_ai" && !challengeLocked) cell.classList.add("legal");
+    cell.disabled = aiPending || mode === "ai_vs_ai" || challengeLocked;
 
     const occupant = state.cells[i];
     const control = cellControl(state, i);
@@ -460,6 +573,7 @@ function render() {
 
 function tap(cell) {
   const moves = legalMoves(state);
+  if (mode === "challenge" && (challengeRequest || challengeResult || challengeFailed || !workerReady)) return;
   if (aiPending || !moves.length || mode === "ai_vs_ai" ||
       (mode === "ai" && player(state) !== "north")) return;
 
@@ -479,6 +593,10 @@ function tap(cell) {
   }
 
   if (!move) return;
+  if (mode === "challenge") {
+    requestChallengeMove(move);
+    return;
+  }
   clearSuggestion();
   playMove(move);
   selected = null;
@@ -512,9 +630,16 @@ function reset(size = rulesFor(state).size) {
   let nextConfig = null;
   let nextNorthConfig = null;
   let nextWorker = null;
+  let nextChallenge = null;
 
   try {
-    nextState = initial(size);
+    if (nextMode === "challenge") {
+      nextChallenge = challengeById($("challenge-id").value);
+      nextState = structuredClone(nextChallenge.state);
+      nextWorker = createGameWorker();
+    } else {
+      nextState = initial(size);
+    }
     if (nextMode === "ai" || nextMode === "ai_vs_ai") {
       nextConfig = selectedConfiguration();
       if (nextMode === "ai_vs_ai") {
@@ -548,6 +673,12 @@ function reset(size = rulesFor(state).size) {
   lastAnalysis = null;
   $("guided-ai-explanation").textContent = "";
   mode = nextMode;
+  activeChallenge = nextChallenge;
+  challengeRequest = null;
+  challengeResult = null;
+  challengeReplayIndex = 0;
+  challengeFailed = false;
+  if (mode === "challenge") $("board-size").value = "4";
   activeConfig = nextConfig;
   activeNorthConfig = nextNorthConfig;
   state = nextState;
@@ -561,12 +692,17 @@ function reset(size = rulesFor(state).size) {
     // Capture the generation assigned to this active worker.
     // The worker's listener is installed below by bindWorker().
     bindWorker(aiWorker);
-    aiWorker.postMessage({
-      id: 0,
-      type: "configure",
-      config: activeConfig,
-      northConfig: activeNorthConfig
-    });
+    if (mode === "challenge") {
+      // The immutable challenge evaluator requires no opponent configuration.
+      workerReady = true;
+    } else {
+      aiWorker.postMessage({
+        id: 0,
+        type: "configure",
+        config: activeConfig,
+        northConfig: activeNorthConfig
+      });
+    }
   }
 
   if (mode === "ai_vs_ai") {
@@ -575,6 +711,10 @@ function reset(size = rulesFor(state).size) {
     render();
   }
 }
+
+$("challenge-id").addEventListener("change", () => reset(4));
+$("challenge-retry").addEventListener("click", () => reset(4));
+$("challenge-next").addEventListener("click", nextChallengeMove);
 
 $("guided-toggle").addEventListener("click", () => {
   guidedEnabled = !guidedEnabled;
