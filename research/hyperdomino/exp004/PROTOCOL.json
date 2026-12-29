@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP004",
+  "mission": "HYPERDOMINO-M004",
+  "scope": "Reduced population pattern database feasibility",
+  "qualification_scope": "PARTIAL",
+  "baseline_evidence_sha256": "b2957e935f192531c029260b842eaee29a862abded65cf4bbd7dedeb071bf2a2",
+  "projection": {
+    "name": "Adjacent cell population pair",
+    "domain": [0, 8],
+    "states_per_projection": 81,
+    "projections": 7,
+    "operators": {
+      "R_UP": "identity",
+      "R_DOWN": "identity",
+      "F": "identity",
+      "S_internal": "swap the two populations",
+      "S_boundary": "replace the affected population with any integer from zero to eight",
+      "T_internal": "transfer one unit between the two populations within domain",
+      "T_boundary": "increase or decrease the affected population by one within domain",
+      "external": "identity"
+    },
+    "edge_cost": 1,
+    "construction": "Reverse BFS from each projected target",
+    "cache_key": "Allowed alphabet, projection index and projected target",
+    "composition": "Maximum of the seven projected distances",
+    "unreachable_abstract_state": "Record separately; do not emit a finite distance certificate"
+  },
+  "comparators": [
+    "H08",
+    "POPULATION_PAIR_PDB",
+    "MAX_H08_PDB"
+  ],
+  "fixtures": {
+    "source": "EXP002 frozen evidence",
+    "selection": "All 57 instances with certified concrete distances",
+    "replacement": false,
+    "independent_holdout": false
+  },
+  "required_checks": [
+    "Abstract graph reversibility",
+    "Abstract goal distance zero",
+    "Abstract distance consistency on every finite edge",
+    "Concrete effective transition projection coverage",
+    "Nonnegative integer finite bounds on certified fixtures",
+    "Admissibility against certified concrete distances",
+    "Consistency on sampled concrete successors",
+    "Composite dominance over H08"
+  ],
+  "metrics": [
+    "Construction time",
+    "Database count",
+    "Finite abstract states",
+    "Logical distance payload bytes",
+    "Peak traced construction allocations",
+    "Lookup time",
+    "Mean bound to certified distance ratio",
+    "Strict improvements over H08",
+    "Exact bound count",
+    "Correctness violations"
+  ],
+  "acceptance": {
+    "maximum_correctness_violations": 0,
+    "minimum_certified_fixtures": 57,
+    "minimum_absolute_mean_tightness_gain": 0.10,
+    "insufficient_gain": "STOP_PDB_DEVELOPMENT",
+    "sufficient_gain": "RESEARCH_CANDIDATE_ONLY",
+    "production_promotion": "NONE"
+  },
+  "preliminary_screening": {
+    "H09": {
+      "cases": 57,
+      "strict_improvements": 0,
+      "disposition": "STOP"
+    },
+    "H10": {
+      "cases": 57,
+      "strict_improvements": 6,
+      "composite_mean_tightness": 0.715205,
+      "disposition": "RETAIN_SPECIALIZED_RESEARCH"
+    },
+    "H11": {
+      "cases": 18,
+      "strict_improvements": 7,
+      "baseline_mean_tightness": 0.582407,
+      "composite_mean_tightness": 0.746296,
+      "consistency_checks": 510,
+      "violations": 0,
+      "disposition": "RETAIN_ANALYTICAL_SPECIALIZED_BOUND"
+    }
+  },
+  "crc": {
+    "scope": "Reduced population PDB only",
+    "baseline": "H08 and frozen EXP002 certified distances",
+    "advantage": "At least 0.10 absolute mean tightness gain",
+    "falsification": "Incorrect projection, invalid bound or insufficient gain",
+    "stop": "No further PDB development after insufficient gain or unresolved correctness failure",
+    "budget": {
+      "EXP004_seconds": 75,
+      "screening_timeout_envelopes_seconds": 12,
+      "final_campaign_seconds": 60,
+      "additional_cost_eur": 0,
+      "automatic_retries": 0
+    }
+  },
+  "deferred": [
+    "Full population vector PDB",
+    "Orbital PDB construction",
+    "Positional PDB construction",
+    "Operational solver superiority qualification"
+  ],
+  "limitations": [
+    "Boundary relaxation can substantially weaken projected distances",
+    "Two-cell projections do not preserve global population constraints",
+    "Previously inspected fixtures are not an independent holdout",
+    "Tightness improvement does not imply search speed improvement",
+    "Logical payload size excludes Python object overhead",
+    "Traced allocations are not process RSS",
+    "Preliminary screening results transcribed from terminal evidence"
+  ]
+}

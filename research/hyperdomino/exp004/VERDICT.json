@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP004",
+  "mission": "HYPERDOMINO-M004",
+  "experiment_state": "CLOSED",
+  "qualification_scope": "PARTIAL",
+  "execution_gate": "PASS",
+  "correctness_gate": "PASS",
+  "advantage_gate": "FAIL",
+  "scientific_verdict": "STOP_PDB_DEVELOPMENT",
+  "production_promotion": "NO_GO",
+  "operational_reference": "BIDIRECTIONAL_BFS",
+  "results": {
+    "certified_fixtures": 57,
+    "database_count": 56,
+    "finite_abstract_states": 2296,
+    "logical_payload_bytes": 2296,
+    "statistics": {
+      "construction_ns": 135540236,
+      "peak_single_construction_bytes": 200528,
+      "abstract_reversibility_checks": 34688,
+      "abstract_consistency_checks": 34688,
+      "concrete_projection_checks": 12978,
+      "concrete_consistency_checks": 1854
+    },
+    "summaries": {
+      "H08": {
+        "mean_tightness": 0.6722222222222222,
+        "strict_improvements": 0,
+        "exact_bounds": 21
+      },
+      "POPULATION_PAIR_PDB": {
+        "mean_tightness": 0.19502923976608189,
+        "strict_improvements": 0,
+        "exact_bounds": 4
+      },
+      "MAX_H08_PDB": {
+        "mean_tightness": 0.6722222222222222,
+        "strict_improvements": 0,
+        "exact_bounds": 21
+      }
+    },
+    "absolute_mean_tightness_gain": 0.0,
+    "required_gain": 0.1,
+    "estimated_composite_evaluation_cost_ratio": 1.6818663695600797,
+    "correctness_violations": 0
+  },
+  "preliminary_screening": {
+    "H09": {
+      "cases": 57,
+      "strict_improvements": 0,
+      "disposition": "STOP"
+    },
+    "H10": {
+      "cases": 57,
+      "strict_improvements": 6,
+      "composite_mean_tightness": 0.715205,
+      "disposition": "RETAIN_SPECIALIZED_RESEARCH"
+    },
+    "H11": {
+      "cases": 18,
+      "strict_improvements": 7,
+      "baseline_mean_tightness": 0.582407,
+      "composite_mean_tightness": 0.746296,
+      "consistency_checks": 510,
+      "violations": 0,
+      "disposition": "RETAIN_ANALYTICAL_SPECIALIZED_BOUND"
+    }
+  },
+  "additional_screening_observations": {
+    "provenance": "Transcribed terminal evidence A14 and A15",
+    "H09": {
+      "mean_tightness": 0.184795,
+      "strict_improvements": 0,
+      "disposition": "STOP"
+    },
+    "H10": {
+      "mean_tightness": 0.362865,
+      "strict_improvements": 6,
+      "disposition": "RETAIN_RESEARCH_ONLY"
+    },
+    "H11": {
+      "applicable_cases": 18,
+      "strict_improvements": 7,
+      "mean_tightness": 0.639815,
+      "composite_mean_tightness": 0.746296,
+      "baseline_mean_evaluation_ns": 3023.9,
+      "candidate_mean_evaluation_ns": 15243.1,
+      "consistency_checks": 510,
+      "violations": 0,
+      "disposition": "RETAIN_RESEARCH_ONLY"
+    }
+  },
+  "disposition": {
+    "reduced_population_pair_pdb": "DO_NOT_PROMOTE",
+    "full_population_pdb": "DEFERRED_UNQUALIFIED",
+    "orbital_pdb": "DEFERRED_UNQUALIFIED",
+    "positional_pdb": "DEFERRED_UNQUALIFIED",
+    "further_pdb_development_in_m004": "STOP",
+    "scientific_heritage": "RETAIN"
+  },
+  "limitations": [
+    "Boundary relaxation can substantially weaken projected distances",
+    "Two-cell projections do not preserve global population constraints",
+    "Previously inspected fixtures are not an independent holdout",
+    "Tightness improvement does not imply search speed improvement",
+    "Logical payload size excludes Python object overhead",
+    "Traced allocations are not process RSS",
+    "Preliminary screening results transcribed from terminal evidence",
+    "No independent holdout",
+    "No operational solver benchmark for the PDB",
+    "Construction timing includes tracemalloc overhead",
+    "Peak memory measures single database construction",
+    "Logical payload excludes indexing and cache overhead",
+    "Negative result does not generalize to all PDB designs",
+    "Screening implementations were not persisted as modules"
+  ],
+  "crc": {
+    "scope": "PASS_PARTIAL",
+    "baseline": "PASS",
+    "advantage": "FAIL",
+    "falsification": "REQUIRED_TIGHTNESS_GAIN_NOT_OBSERVED",
+    "stop": "ENFORCED",
+    "budget": "PASS",
+    "experiment_elapsed_seconds": 0.19801761000417173,
+    "observed_wall_clock_ms": 291,
+    "screening_timeout_envelopes_seconds": 12,
+    "conservative_compute_accounting_seconds": 12.291,
+    "experiment_budget_seconds": 75,
+    "additional_cost_eur": 0,
+    "automatic_retries": 0
+  },
+  "next_experiment": "EXP005"
+}

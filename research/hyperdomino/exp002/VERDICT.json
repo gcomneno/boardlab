@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP002",
+  "mission": "HYPERDOMINO-M004",
+  "execution": "COMPLETE",
+  "correctness_gate": "PASS",
+  "heuristic_advantage_gate": "PASS",
+  "general_operational_advantage_gate": "FAIL",
+  "production_promotion": "NO_GO",
+  "operational_reference": "BIDIRECTIONAL_BFS",
+  "completion_counts": {
+    "BFS": 48,
+    "BIDIRECTIONAL_BFS": 57,
+    "ASTAR_H00": 44,
+    "ASTAR_H01": 49,
+    "ASTAR_H05": 52,
+    "ASTAR_H08": 52,
+    "IDASTAR_H08": 53
+  },
+  "heuristic_attribution": {
+    "ASTAR_H01": {
+      "matched": 44,
+      "candidate_only": 5,
+      "baseline_only": 0,
+      "expansion_reduction": 0.3666346461735511,
+      "time_ratio": 0.6595475446736384
+    },
+    "ASTAR_H05": {
+      "matched": 44,
+      "candidate_only": 8,
+      "baseline_only": 0,
+      "expansion_reduction": 0.4089016970861351,
+      "time_ratio": 0.9491655223128519
+    },
+    "ASTAR_H08": {
+      "matched": 44,
+      "candidate_only": 8,
+      "baseline_only": 0,
+      "expansion_reduction": 0.4089016970861351,
+      "time_ratio": 0.6388734339907494
+    }
+  },
+  "operational_comparisons": {
+    "ASTAR_H01": {
+      "matched": 49,
+      "candidate_only": 0,
+      "baseline_only": 8,
+      "expansion_reduction": -4.609090909090909,
+      "time_ratio": 5.671148998280967
+    },
+    "ASTAR_H05": {
+      "matched": 52,
+      "candidate_only": 0,
+      "baseline_only": 5,
+      "expansion_reduction": -3.2228571428571424,
+      "time_ratio": 7.14758800350459
+    },
+    "ASTAR_H08": {
+      "matched": 52,
+      "candidate_only": 0,
+      "baseline_only": 5,
+      "expansion_reduction": -3.2228571428571424,
+      "time_ratio": 5.471151191869241
+    },
+    "IDASTAR_H08": {
+      "matched": 53,
+      "candidate_only": 0,
+      "baseline_only": 4,
+      "expansion_reduction": -2.7275132275132274,
+      "time_ratio": 4.3619541218656135
+    }
+  },
+  "adaptive_composition": {
+    "matched": 52,
+    "candidate_only": 0,
+    "baseline_only": 0,
+    "expansion_reduction": 0.0,
+    "time_ratio": 0.7654541908664346
+  },
+  "memory_comparisons": {
+    "ASTAR_H01": {
+      "matched": 4,
+      "median_ratio": 0.7711111770984619,
+      "pairs": [
+        {
+          "fixture_id": "F001",
+          "candidate_bytes": 8059,
+          "baseline_bytes": 9698,
+          "ratio": 0.830996081666323
+        },
+        {
+          "fixture_id": "F007",
+          "candidate_bytes": 8140,
+          "baseline_bytes": 9980,
+          "ratio": 0.8156312625250501
+        },
+        {
+          "fixture_id": "F013",
+          "candidate_bytes": 8140,
+          "baseline_bytes": 11203,
+          "ratio": 0.7265910916718736
+        },
+        {
+          "fixture_id": "F019",
+          "candidate_bytes": 8090,
+          "baseline_bytes": 15769,
+          "ratio": 0.513031898027776
+        }
+      ]
+    },
+    "ASTAR_H05": {
+      "matched": 4,
+      "median_ratio": 0.8448830987899181,
+      "pairs": [
+        {
+          "fixture_id": "F001",
+          "candidate_bytes": 8657,
+          "baseline_bytes": 9698,
+          "ratio": 0.8926582800577438
+        },
+        {
+          "fixture_id": "F007",
+          "candidate_bytes": 8930,
+          "baseline_bytes": 9980,
+          "ratio": 0.8947895791583166
+        },
+        {
+          "fixture_id": "F013",
+          "candidate_bytes": 8930,
+          "baseline_bytes": 11203,
+          "ratio": 0.7971079175220923
+        },
+        {
+          "fixture_id": "F019",
+          "candidate_bytes": 9570,
+          "baseline_bytes": 15769,
+          "ratio": 0.6068869300526349
+        }
+      ]
+    },
+    "ASTAR_H08": {
+      "matched": 4,
+      "median_ratio": 0.7711111770984619,
+      "pairs": [
+        {
+          "fixture_id": "F001",
+          "candidate_bytes": 8059,
+          "baseline_bytes": 9698,
+          "ratio": 0.830996081666323
+        },
+        {
+          "fixture_id": "F007",
+          "candidate_bytes": 8140,
+          "baseline_bytes": 9980,
+          "ratio": 0.8156312625250501
+        },
+        {
+          "fixture_id": "F013",
+          "candidate_bytes": 8140,
+          "baseline_bytes": 11203,
+          "ratio": 0.7265910916718736
+        },
+        {
+          "fixture_id": "F019",
+          "candidate_bytes": 9818,
+          "baseline_bytes": 15769,
+          "ratio": 0.6226139894730167
+        }
+      ]
+    },
+    "IDASTAR_H08": {
+      "matched": 5,
+      "median_ratio": 0.7349817013300008,
+      "pairs": [
+        {
+          "fixture_id": "F001",
+          "candidate_bytes": 8234,
+          "baseline_bytes": 9698,
+          "ratio": 0.8490410393895649
+        },
+        {
+          "fixture_id": "F007",
+          "candidate_bytes": 8234,
+          "baseline_bytes": 9980,
+          "ratio": 0.8250501002004008
+        },
+        {
+          "fixture_id": "F013",
+          "candidate_bytes": 8234,
+          "baseline_bytes": 11203,
+          "ratio": 0.7349817013300008
+        },
+        {
+          "fixture_id": "F019",
+          "candidate_bytes": 9329,
+          "baseline_bytes": 15769,
+          "ratio": 0.5916037795675059
+        },
+        {
+          "fixture_id": "F049",
+          "candidate_bytes": 27406,
+          "baseline_bytes": 142179,
+          "ratio": 0.19275701756236857
+        }
+      ]
+    }
+  },
+  "disposition": {
+    "H01": "QUALIFIED_ELEMENTARY_BOUND",
+    "H02": "MATHEMATICALLY_DOMINATED_BY_H01",
+    "H03": "QUALIFIED_COMPLEMENTARY_BOUND",
+    "H05": "QUALIFIED_SCIENTIFIC_COMPARATOR",
+    "H08": "QUALIFIED_ADAPTIVE_EXPERIMENTAL_BOUND",
+    "ASTAR": "RETAIN_EXPERIMENTAL",
+    "IDASTAR": "RETAIN_EXPERIMENTAL",
+    "BIDIRECTIONAL_BFS": "RETAIN_OPERATIONAL_REFERENCE"
+  },
+  "limitations": [
+    "Single-run timing measurements",
+    "Paired completion selection bias",
+    "Only twelve extended fixtures",
+    "Three instances without certified distances",
+    "Memory measurements cover only selected fixtures",
+    "Python traced allocations are not process RSS",
+    "No demonstrated general operational superiority",
+    "No human difficulty qualification"
+  ],
+  "crc": {
+    "scope": "PASS",
+    "baseline": "PASS",
+    "advantage": "PARTIAL_HEURISTIC_ONLY",
+    "falsification": "GENERAL_OPERATIONAL_PROMOTION_REJECTED",
+    "stop": "STOP_EXP002_OPTIMIZATION",
+    "budget": "PASS",
+    "experiment_elapsed_seconds": 22.977108671999304,
+    "observed_wall_clock_ms": 23069,
+    "budget_seconds": 120,
+    "additional_cost_eur": 0
+  },
+  "next_experiment": "EXP004"
+}

@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "experiment": "EXP005",
+  "mission": "HYPERDOMINO-M004",
+  "scope": "Reconstruction generation and computational difficulty",
+  "baseline": {
+    "generator": "M003 reversible self-avoiding scrambling",
+    "solver": "BIDIRECTIONAL_BFS",
+    "difficulty_proxy": "Scramble length",
+    "catalogue": "web/hyperdomino/levels.json",
+    "witness_source": "web/hyperdomino/fixtures.json"
+  },
+  "fixtures": {
+    "catalogue_cases": 12,
+    "generated_cases": 256,
+    "total_cases": 268,
+    "targets": [
+      "963ca5695ac39669",
+      "183c7effff7e3c18",
+      "0102040810204080",
+      "00000000ffffffff"
+    ],
+    "operator_alphabets": [
+      ["R_UP", "R_DOWN"],
+      ["R_UP", "R_DOWN", "F"],
+      ["R_UP", "R_DOWN", "F", "S"],
+      ["R_UP", "R_DOWN", "F", "S", "T"]
+    ],
+    "scramble_lengths": [1, 2, 4, 6],
+    "seeds": [20270101, 20270102, 20270103, 20270104],
+    "generation_max_attempts": 32,
+    "generated_budget": "scramble_length",
+    "replacement_after_failure": false,
+    "deterministic_reproduction": "Repeat every successful generation once",
+    "generation_failure_policy": "Record without replacement"
+  },
+  "solver_policy": {
+    "algorithm": "BIDIRECTIONAL_BFS",
+    "max_seconds": 0.15,
+    "max_states": 100000,
+    "max_expansions": 20000,
+    "search_budget": "Verified constructive witness length",
+    "resource_limit_policy": "Retain valid bounds without optimality claim",
+    "repetitions": 1
+  },
+  "fingerprint": {
+    "OPT": {
+      "definition": "Certified optimal distance when available",
+      "fallback": "Validated lower and upper bounds"
+    },
+    "SEARCH": {
+      "definition": "Reference solver expanded states, discovered states and elapsed seconds",
+      "resource_limited_cases": "Report separately",
+      "generated_successors": "Unavailable in reference solver",
+      "duplicate_search_states": "Unavailable in reference solver",
+      "peak_memory": "Not measured in this campaign"
+    },
+    "BRANCH": {
+      "definition": "Distinct effective successors of the initial configuration under the allowed alphabet",
+      "additional_metrics": [
+        "Effective parameterized moves",
+        "Duplicate successor transitions"
+      ]
+    },
+    "DECEPTION": {
+      "definition": "Fraction of distinct initial successors that strictly reduce H08 without belonging to any shortest solution",
+      "status": "DEFERRED",
+      "reason": "Requires additional exact successor-distance certifications"
+    },
+    "DIVERSITY": {
+      "definition": "Number and frequency of operator families in a verified witness",
+      "rotation_family": "R_UP and R_DOWN grouped as R",
+      "optimal_witness": "Report separately when certified",
+      "limitation": "One witness does not characterize all solutions"
+    }
+  },
+  "generation_metrics": [
+    "Attempted cases",
+    "Successful cases",
+    "Generation failures",
+    "Generation attempts",
+    "Generation elapsed time",
+    "Deterministic reproduction",
+    "Verified constructive witnesses",
+    "Trivial initial equals target cases",
+    "Duplicate challenges",
+    "Operator-family diversity"
+  ],
+  "duplicate_identity": {
+    "primary": [
+      "initial",
+      "target",
+      "allowed_operators",
+      "budget"
+    ],
+    "structural": [
+      "initial",
+      "target",
+      "allowed_operators"
+    ],
+    "policy": "Report raw and unique counts without replacement"
+  },
+  "analysis": {
+    "stratification": [
+      "catalogue versus generated",
+      "target",
+      "alphabet",
+      "scramble length"
+    ],
+    "optimal_distance_distribution": true,
+    "scramble_minus_optimum_distribution": true,
+    "scramble_equals_optimum_rate": true,
+    "optimal_distance_one_rate": true,
+    "resource_limit_rate": true,
+    "generation_success_rate": true,
+    "branching_distribution": true,
+    "witness_operator_family_distribution": true,
+    "progression": "Compare certified distance distributions by scramble length within each alphabet",
+    "selection_bias": "Certified-only distributions must include certification coverage",
+    "aggregate_difficulty_score": "NONE",
+    "human_difficulty_inference": "PROHIBITED"
+  },
+  "acceptance": {
+    "catalogue_witnesses_verified": 12,
+    "maximum_invalid_witnesses": 0,
+    "maximum_trivial_generated_cases": 0,
+    "maximum_reproducibility_violations": 0,
+    "maximum_certificate_contradictions": 0,
+    "minimum_generation_success_rate": 0.90,
+    "minimum_unique_certified_generated_cases": 128,
+    "insufficient_certification_coverage": "INCONCLUSIVE_DIFFICULTY_CALIBRATION",
+    "generation_failures": "Not automatically correctness failures",
+    "progression_not_supported": "RETAIN_PROVISIONAL_TIERS",
+    "human_qualification": "DEFERRED_EXP006",
+    "catalogue_modification": "NONE",
+    "production_promotion": "NONE"
+  },
+  "crc": {
+    "scope": "Generation and computational difficulty fingerprints",
+    "baseline": "Frozen M003 generator, catalogue and reference solver",
+    "advantage": "Verified reproducible challenges with measurable difficulty indicators",
+    "falsification": "Invalid witnesses, contradictory certificates or unsupported progression",
+    "stop": "Unresolved correctness failure or budget exhaustion",
+    "budget": {
+      "EXP005_seconds": 60,
+      "nominal_search_seconds": 40.2,
+      "additional_cost_eur": 0,
+      "automatic_retries": 0
+    }
+  },
+  "limitations": [
+    "Target selection is purposive rather than representative",
+    "New fixtures are distinct experimental inputs but not a randomized holdout",
+    "Scramble length is only a constructive upper bound",
+    "Resource-limited cases can bias certified distance distributions",
+    "A single solver witness does not characterize all optimal solutions",
+    "Single-run timing is exploratory",
+    "DECEPTION remains unqualified",
+    "Search memory and generated-successor metrics remain unmeasured",
+    "Computational difficulty does not establish human difficulty",
+    "Difficulty thresholds and tier labels remain provisional"
+  ]
+}
