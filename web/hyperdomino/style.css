@@ -389,3 +389,260 @@ button, select {
     font-size: 1.4rem;
   }
 }
+
+/* M008: compact game workspace, preserving native interaction. */
+.shell {
+  max-width: 1440px;
+  padding: 12px 20px;
+  gap: 10px;
+}
+
+.hero {
+  padding: 0;
+}
+
+.hero h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.hero p {
+  margin: 4px 0;
+}
+
+.hero .mode {
+  padding: 3px 8px;
+}
+
+.settings {
+  padding: 8px 12px;
+  gap: 8px;
+}
+
+.metric {
+  padding: 6px 12px;
+  gap: 2px;
+}
+
+.metric strong {
+  font-size: 1.4rem;
+}
+
+#status {
+  padding: 8px 12px;
+}
+
+#mission-feedback {
+  padding: 8px 12px;
+}
+
+#mission-feedback h2,
+#mission-feedback p {
+  margin: 4px 0;
+}
+
+.board-panel {
+  padding: 12px;
+}
+
+.board-panel h2 {
+  margin-bottom: 8px;
+}
+
+.hex {
+  margin-top: 6px;
+}
+
+.controls p {
+  margin: 6px 0;
+}
+
+.controls #undo {
+  margin-top: 6px;
+}
+
+footer {
+  padding: 6px;
+}
+
+@media (min-width: 1050px) {
+  .boards,
+  .boards:has(#target-panel[hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(250px, .85fr);
+    align-items: start;
+    gap: 12px;
+  }
+
+  .boards > .board-panel:first-child {
+    display: contents;
+  }
+
+  #current-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  #target-panel {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  #current-board {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  #current-hex {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  #current-board,
+  #target-board {
+    width: 100%;
+    max-width: clamp(280px, 44vh, 430px);
+    margin-inline: auto;
+  }
+
+  .controls {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 0;
+    padding: 12px;
+  }
+
+  .boards:has(#target-panel[hidden]) {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+    max-width: 920px;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .boards:has(#target-panel[hidden]) .controls {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .shell {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .hero h1 {
+    font-size: 1.5rem;
+  }
+
+  .board-panel {
+    padding: 8px;
+  }
+
+  .controls {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}
+
+
+/* M008: domino identity; pairs are presentation only. */
+body[data-visual-style="domino"] .board {
+  row-gap: 0;
+  column-gap: 5px;
+}
+
+body[data-visual-style="domino"] .bit {
+  background: #eee9db;
+  color: transparent;
+  border: 1px solid #b6b1a3;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+
+body[data-visual-style="domino"] .bit[data-half="upper"] {
+  border-radius: 6px 6px 0 0;
+  border-bottom-color: #88867b;
+}
+
+body[data-visual-style="domino"] .bit[data-half="lower"] {
+  border-radius: 0 0 6px 6px;
+  margin-bottom: 5px;
+}
+
+body[data-visual-style="domino"] .bit.one::before {
+  content: "";
+  position: absolute;
+  width: 29%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #19332c;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+body[data-visual-style="domino"] .bit.selected-column {
+  background: #c6ead5;
+}
+
+body[data-visual-style="domino"] button.bit:hover:not(:disabled) {
+  background: #a9dec1;
+  color: transparent;
+}
+
+body[data-visual-style="domino"] .bit.selected {
+  outline: 3px solid #397f5d;
+  outline-offset: -3px;
+  z-index: 1;
+}
+
+body[data-visual-style="domino"] .bit.mismatch {
+  border-color: #a65c00;
+  box-shadow: inset 0 0 0 1px #a65c00;
+}
+
+body[data-visual-style="domino"] .bit.mismatch::after {
+  color: #854900;
+}
+
+body[data-visual-style="domino"] button.bit:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 1px;
+}
+
+body[data-visual-style="domino"] .sample.zero,
+body[data-visual-style="domino"] .sample.one {
+  position: relative;
+  background: #eee9db;
+  color: transparent;
+}
+
+body[data-visual-style="domino"] .sample.one::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #19332c;
+}
+
+@media (max-width: 720px) {
+  .settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings label {
+    min-width: 0;
+  }
+
+  .settings select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .settings #restart {
+    grid-column: 1 / -1;
+  }
+}

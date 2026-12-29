@@ -4,7 +4,7 @@
 
 Issue #167, verifica interna supplementare, 29 dicembre 2026.
 Baseline: `64fd8a39983514cc115d7985884fe42c8859c2ab`.
-Restano inalterati la [qualificazione TS-M002](../classic-oracle/qualification-italiano.md)
+Restano inalterati la [qualificazione TS-M002](../classic-oracle/qualification-italiano.md) ([English](../classic-oracle/qualification.md))
 e il [protocollo differenziale](../../../docs/research/tre-sigilli-classic-differential.it.md).
 
 ## Metodo e risultati

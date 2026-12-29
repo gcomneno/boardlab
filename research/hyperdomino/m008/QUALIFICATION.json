@@ -1,0 +1,62 @@
+{
+  "mission": "HYPERDOMINO-M008",
+  "date": "2026-12-29",
+  "baseline": "14c2f23a8097ca952162f8183c674b5c34a3b1b7",
+  "status": "RELEASE_CANDIDATE",
+  "feature_freeze": true,
+  "crc": {
+    "scope": "Web product qualification and publication",
+    "baseline": "M007 multimode web implementation",
+    "advantage": "Usable desktop and touch game workspace",
+    "falsification": "Functional regression or unusable interaction",
+    "stop": "Qualified release or unresolved mandatory blocker",
+    "budget": {
+      "paid_services_eur": 0,
+      "planned_pull_requests": 1,
+      "automatic_ci_retries": 0
+    }
+  },
+  "qualification": {
+    "javascript_tests_passed": 89,
+    "catalogue_levels_passed": 25,
+    "sandbox": "PASS",
+    "responsive_checks_passed": 40,
+    "reconstruction_transitions": 28,
+    "reconstruction_undo_transitions": 28,
+    "structural_touch_transitions": 20,
+    "structural_touch_undo_transitions": 20,
+    "visual_switch_modes_passed": 4,
+    "keyboard": "PASS",
+    "language_switch": "PASS",
+    "runtime_errors": 0,
+    "desktop_visual": "PASS_SCREENSHOT_INSPECTION",
+    "human_playtest": "PASS_USER_REPORTED",
+    "physical_smartphone_touch": "PASS_USER_REPORTED"
+  },
+  "incidents": [
+    {
+      "step": "M008-A3-R1",
+      "result": "FAIL",
+      "cause": "Local HTTP server unavailable",
+      "resolution": "Server restarted"
+    },
+    {
+      "step": "M008-A6",
+      "result": "FAIL",
+      "cause": "Legacy vertical layout assertion incompatible with desktop layout",
+      "resolution": "Viewport-specific separation contract; regression passed"
+    }
+  ],
+  "limitations": {
+    "EXP006": "PARTIAL_QUALITATIVE_ONLY",
+    "human_sample_size": 1,
+    "quantitative_difficulty_calibration": "NOT_ESTABLISHED",
+    "physical_device_details": "NOT_RECORDED",
+    "competitive_scoring": "NOT_QUALIFIED",
+    "comprehensive_accessibility": "NOT_ESTABLISHED"
+  },
+  "engine_modified": false,
+  "catalogues_modified": false,
+  "historical_evidence_preserved": true,
+  "publication": "PENDING"
+}

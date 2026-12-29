@@ -4,7 +4,7 @@
 
 Issue #167, supplementary internal verification, 29 December 2026.
 Baseline: `64fd8a39983514cc115d7985884fe42c8859c2ab`.
-The original [TS-M002 qualification](../classic-oracle/qualification.md)
+The original [TS-M002 qualification](../classic-oracle/qualification.md) ([Italiano](../classic-oracle/qualification-italiano.md))
 and [differential protocol](../../../docs/research/tre-sigilli-classic-differential.md)
 remain unchanged.
 

@@ -476,6 +476,9 @@ try {
             viewport: document.documentElement.clientWidth,
             content: document.documentElement.scrollWidth,
             boardBottom: rect("#current-board").bottom,
+            boardRight: rect("#current-board").right,
+            controlsLeft: rect(".controls").left,
+            targetRight: rect("#target-panel").right,
             controlsTop: rect(".controls").top,
             targetTop: rect("#target-panel").top,
             targetHidden: document.querySelector("#target-panel").hidden,
@@ -493,7 +496,24 @@ try {
           `Overflow: ${mode}/${language}/${width}`,
         );
 
-        assert.ok(layout.controlsTop >= layout.boardBottom);
+        if (width >= 1050) {
+          assert.ok(
+            layout.controlsLeft >= layout.boardRight - 1,
+            `Board/operator overlap: ${mode}/${language}/${width}`,
+          );
+
+          if (!layout.targetHidden) {
+            assert.ok(
+              layout.controlsLeft >= layout.targetRight - 1,
+              `Target/operator overlap: ${mode}/${language}/${width}`,
+            );
+          }
+        } else {
+          assert.ok(
+            layout.controlsTop >= layout.boardBottom - 1,
+            `Mobile control order: ${mode}/${language}/${width}`,
+          );
+        }
         assert.ok(layout.minimumOperatorHeight >= 44);
 
         if (width <= 720 && !layout.targetHidden) {
@@ -504,6 +524,38 @@ try {
       }
     }
   }
+
+  const visualState = async () => touch.evaluate(() => ({
+    configuration: document.querySelector("#current-hex").textContent,
+    remaining: document.querySelector("#remaining").textContent,
+    consumed: document.querySelector("#consumed").textContent,
+    selection: document.querySelector("#selection").textContent,
+    undoDisabled: document.querySelector("#undo").disabled,
+    bits: [...document.querySelectorAll("#current-board .bit")]
+      .map((element) => element.textContent),
+  }));
+
+  for (const mode of [
+    "reconstruction", "symmetry", "exploration", "sandbox",
+  ]) {
+    await touch.locator("#mode").selectOption(mode);
+
+    const before = await visualState();
+
+    for (const style of ["numeric", "domino"]) {
+      await touch.locator("#visual-style").selectOption(style);
+
+      await expect(touch.locator("body"))
+        .toHaveAttribute("data-visual-style", style);
+
+      assert.deepEqual(await visualState(), before);
+      assert.equal(before.bits.length, 64);
+    }
+
+    console.log(`VISUAL_SWITCH_${mode}=PASS`);
+  }
+
+  console.log("VISUAL_SWITCH_GATE=PASS");
 
   console.log(`TOUCH_WITNESS_TRANSITIONS=${touchTransitions}`);
   console.log(`TOUCH_UNDO_TRANSITIONS=${touchUndos}`);
