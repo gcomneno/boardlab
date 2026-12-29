@@ -27,7 +27,7 @@ sources=(graphics3d.c graphics3d_m002.c graphics3d_m004.c graphics3d_m005.c
  mission004_3d.c mission005_3d.c mission004.c mission005.c graphics3d_m003.c
  mission003_3d.c mission003.c mission002_3d.c mission002.c replay3d.c replay_progress.c
  replay_store.c score3d.c hall3d.c hall_store3d.c hall_runtime3d.c chrono.c
- presentation3d.c input3d.c action_menu3d.c effects3d.c web_storage.c)
+ presentation3d.c input3d.c action_menu3d.c effects3d.c web_storage.c web_input.c)
 for i in "${!sources[@]}"; do sources[i]="$src/${sources[i]}"; done
 # Relative output name prevents Emscripten file packager from embedding the
 # absolute build-directory path in index.js.

@@ -3,7 +3,7 @@ ChronoOops! 3D Web Edition — qualification candidate / Candidato da collaudare
 
 EN: Extract the ZIP, open a terminal in the extracted directory, run:
     python3 -m http.server 8000 --bind 127.0.0.1
-Then open http://127.0.0.1:8000/ in a desktop browser with WebGL enabled.
+Then open http://127.0.0.1:8000/ in a browser with WebGL enabled.
 Do not open index.html via file:// (the browser must load WASM and local assets).
 Click the canvas to focus. I/E language; 1–5 missions; Arrow keys / Tab / Enter
 or mouse for actions; Space ends the turn; R restarts; Esc returns to missions.
@@ -15,11 +15,14 @@ if unavailable the game is playable without saved scores/progress.
 Only one tab can own saves. Wait for "Saved locally" before closing/reloading.
 Clearing site data, private browsing and host/origin changes may lose access
 to web progress. No account, server backend, remote connection or telemetry.
-Keyboard/mouse desktop qualification; touch/mobile support not claimed.
+Touch: use Setup for language/mission/difficulty; Play for actions, arrows,
+OK, End, R, Esc, Hall and ABC initials. Canvas taps also work. Rotate to
+landscape for larger game text. Chromium mobile emulation is qualified;
+physical iOS/Android devices are not qualified.
 
 IT: Estrai lo ZIP, apri un terminale nella cartella estratta, esegui:
     python3 -m http.server 8000 --bind 127.0.0.1
-Poi apri http://127.0.0.1:8000/ in un browser desktop con WebGL attivo.
+Poi apri http://127.0.0.1:8000/ in un browser con WebGL attivo.
 Non aprire index.html con file:// (il browser deve caricare WASM e risorse).
 Clicca sul gioco per dare il focus. I/E lingua; 1–5 missioni; Frecce / TAB /
 INVIO o mouse per le azioni; SPAZIO conclude il turno; R ricomincia;
@@ -32,6 +35,9 @@ si gioca senza persistenza. Una sola scheda possiede i salvataggi; attendi
 "Salvato in locale" prima di chiudere/ricaricare. Cancella dati sito,
 navigazione privata e cambio di indirizzo possono rendere i progressi
 inaccessibili. Nessun account, backend, connessione remota o telemetria.
-Qualificazione desktop con tastiera/mouse; touch/mobile non dichiarato.
+Touch: Setup per lingua/missione/difficoltà; Play per azioni, frecce, OK,
+fine turno, R, Esc, Hall e iniziali ABC. Funzionano anche i tap sul canvas.
+Ruota in orizzontale per ingrandire il testo. Qualificata l’emulazione mobile
+Chromium, non i dispositivi fisici iOS/Android.
 
 Licenses / Licenze: licenses/; model assets from BoardLands and Kenney CC0.

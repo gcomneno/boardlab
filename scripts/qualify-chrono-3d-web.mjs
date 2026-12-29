@@ -11,7 +11,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url));
 const require=createRequire(import.meta.url);
 const pwRoot=process.env.PLAYWRIGHT_MODULE || 'playwright';
-const {chromium,firefox}=await import(pwRoot.startsWith('/')?pathToFileURL(path.join(pwRoot,'index.mjs')).href:'playwright');
+const {chromium,firefox,devices}=await import(pwRoot.startsWith('/')?pathToFileURL(path.join(pwRoot,'index.mjs')).href:'playwright');
 const pwPackage=require(pwRoot.startsWith('/')?path.join(pwRoot,'package.json'):'playwright/package.json');
 assert.equal(pwPackage.version,'1.61.1');
 const [packageDir,oracle,out,browserName='chromium']=process.argv.slice(2).map((v,i)=>i<3?path.resolve(v):v);
@@ -36,6 +36,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(Number(process.env.PORT||0),'127.0.0.1',r));
 const url='http://127.0.0.1:'+server.address().port;
+const touch=browserName==='chromium-touch';
 const kind=browserName==='firefox'?firefox:chromium;
 const options=browserName==='firefox'?{
  executablePath:process.env.FIREFOX_PATH||undefined, headless:process.env.FIREFOX_HEADED!=="1",
@@ -45,7 +46,8 @@ let browser;
 const nativeDir=fs.mkdtempSync(path.join(os.tmpdir(),'chrono-web-oracle-'));
 try{
  browser=await kind.launch(options);console.log('BROWSER',browserName,browser.version());
- const ctx=await browser.newContext({viewport:{width:1280,height:840}});
+ const ctx=await browser.newContext(touch?{...devices['Pixel 7'],viewport:{width:844,height:390},screen:{width:844,height:390},
+   isMobile:true,hasTouch:true,deviceScaleFactor:3}:{viewport:{width:1280,height:840}});
  await ctx.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
  const p=await ctx.newPage();const logs=[],errors=[],failures=[];
  p.on('console',m=>{logs.push(m.text()); if(m.text().includes('P2_')||m.text().includes('WEB_TRACE')||m.type()==='error')console.log(m.text());});
@@ -54,9 +56,20 @@ try{
  const canvas=p.locator('#canvas'),status=p.locator('#storage');
  function trace(m){ return logs.filter(l=>m===1?/P2_ACTION_SELECT |P2_ACTION_APPLY |P2_CAUSAL /.test(l):l.includes('WEB_TRACE m='+m+' ')).map(l=>l.slice(l.indexOf(m===1?'P2_':'WEB_TRACE'))); }
  async function wait(fn,what,ms=20000){const t=Date.now();while(!fn()){if(Date.now()-t>ms)throw Error('Timeout '+what);await p.waitForTimeout(100)}}
- async function key(k){await p.keyboard.down(k);await p.waitForTimeout(120);await p.keyboard.up(k);await p.waitForTimeout(180);}
- async function hit(x,y){const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);await p.mouse.move(box.x+(box.width-1280*s)/2+x*s,box.y+(box.height-720*s)/2+y*s);await p.mouse.down();await p.waitForTimeout(140);await p.mouse.up();}
- async function start(page=p){await page.goto(url);await page.locator('#storage[data-state="ready"]').waitFor({timeout:30000});await wait(()=>logs.some(l=>l.includes('Framebuffer object created successfully')),'WebGL startup');await page.waitForTimeout(700);assert.equal(await page.locator('#error').isVisible(),false);await page.locator('#canvas').click({position:{x:12,y:12}});}
+ async function key(k){
+   if(!touch){await p.keyboard.down(k);await p.waitForTimeout(120);await p.keyboard.up(k);await p.waitForTimeout(180);return;}
+   const setup=/^[ie1-5]$/i.test(k), panel=setup?'setup':'play';
+   if(await p.locator('#touch-letters').isVisible() && (k==='Enter'||k==='Backspace')){await p.locator('#touch-letters [data-key='+k+']').tap();await p.waitForTimeout(300);return;}
+   if(/^[a-z]$/i.test(k)&&!/[ierh]/i.test(k)){
+     if(!await p.locator('#touch-letters').isVisible()){await p.locator('[data-panel=play]').tap();await p.locator('#touch-abc').tap();}
+     await p.locator('[data-letter='+k.toUpperCase()+']').tap();await p.waitForTimeout(250);return;
+   }
+   if(!await p.locator('#touch-'+panel).isVisible())await p.locator('[data-panel='+panel+']').tap();
+   await p.locator('[data-key='+JSON.stringify(k.length===1&&k!==' '?k.toUpperCase():k)+']:visible').tap();
+   await p.waitForTimeout(300);
+  }
+ async function hit(x,y){const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);const px=box.x+(box.width-1280*s)/2+x*s,py=box.y+(box.height-720*s)/2+y*s;if(touch){await p.touchscreen.tap(px,py);await p.waitForTimeout(180);return;}await p.mouse.move(px,py);await p.mouse.down();await p.waitForTimeout(140);await p.mouse.up();}
+ async function start(page=p){await page.goto(url);await page.locator('#storage[data-state="ready"]').waitFor({timeout:30000});await wait(()=>logs.some(l=>l.includes('Framebuffer object created successfully')),'WebGL startup');await page.waitForTimeout(700);assert.equal(await page.locator('#error').isVisible(),false);if(!touch)await page.locator('#canvas').click({position:{x:12,y:12}});}
  function native(m,route){const r=spawnSync(oracle,[String(m),...route.map(String)],{env:{PATH:process.env.PATH,XDG_DATA_HOME:nativeDir,HOME:nativeDir},encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim().split('\n').filter(l=>m===1?l.startsWith('P2_'):l.startsWith('WEB_TRACE'));}
  async function expectedAt(m,expected,i){await wait(()=>trace(m).length>i,'trace '+expected[i]);assert.equal(trace(m)[i],expected[i]);}
  async function playMission001(){
@@ -70,7 +83,21 @@ try{
    }
    if(!menuOpen){await key('Tab');menuOpen=true;}
    const idx=menu1.indexOf(id);assert.notEqual(idx,-1);
-   await hit(167+Math.floor(idx/13)*485+100,180+idx%13*29+12);
+   if(touch&&i===0){
+    // First action via the large arrow/OK buttons, not a tiny hit target.
+    assert.equal(idx,1);
+    const box=await canvas.boundingBox(),x=box.x+box.width*.3,y=box.y+box.height*.3;
+    const cdp=await ctx.newCDPSession(p);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+40,y:y+30}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await p.waitForTimeout(300);assert.equal(trace(1).length,offset);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:0},{x:x+40,y:y+30,id:1}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await p.waitForTimeout(300);assert.equal(trace(1).length,offset);
+    await cdp.detach();
+    await key('ArrowRight');await key('ArrowLeft');await key('ArrowDown');await key('ArrowUp');await key('ArrowDown');await key('Enter');
+   }else await hit(167+Math.floor(idx/13)*485+100,180+idx%13*29+12);
    await expect();
    if(ref[i]?.startsWith('P2_ACTION_APPLY')){
     await expect();menuOpen=false;await p.waitForTimeout(3250);
@@ -78,19 +105,40 @@ try{
   }
   assert.deepEqual(trace(1).slice(offset),ref);return ref;
  }
- await start();await key('e');await key('1');await key('1');await p.waitForTimeout(500);
- await canvas.screenshot({path:path.join(out,'mission001-start.png')});
+ await start();
+ if(touch){
+  assert.equal(await p.evaluate(()=>matchMedia('(pointer:coarse)').matches),true);
+  assert.equal(await p.locator('#touch-panel').isVisible(),true);
+  assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[1280,720]);
+  for(const button of await p.locator('#touch-panel button:visible').all()){const r=await button.boundingBox();assert.ok(r.width>=44&&r.height>=44);}
+ }else assert.equal(await p.locator('#touch-panel').isVisible(),false);
+ await key('e');await key('1');await key('1');await p.waitForTimeout(500);
+ await (touch?p:canvas).screenshot({path:path.join(out,'mission001-start.png')});
  // Start with a rejected other-character action; it must not consume AP.
  let ref=await playMission001(),i=0;
  // Actual Hall of Fame entry through three initials + Enter.
- await p.waitForTimeout(1500);for(const char of 'abc')await key(char);await key('Enter');
+ await p.waitForTimeout(1500);
+ if(touch){for(const char of 'abd')await key(char);await key('Backspace');await key('c');}else for(const char of 'abc')await key(char);
+ await key('Enter');
  await status.and(p.locator('[data-state="saved"]')).waitFor({timeout:20000});
- await key('h');await canvas.screenshot({path:path.join(out,'mission001-hall.png')});await key('h');
+ await key('h');await (touch?p:canvas).screenshot({path:path.join(out,'mission001-hall.png')});await key('h');
  await key('Escape');
  console.log('MISSION_001_COMPLETE_PARITY',ref.length);
  for(let m=2;m<=5;m++){
   const route=routes[m];ref=native(m,route);i=0;
   await key(String(m));await expectedAt(m,ref,i++);
+  if(touch&&m===2){
+   await p.setViewportSize({width:390,height:844});await p.waitForTimeout(900);
+   assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[1280,720]);
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await p.screenshot({path:path.join(out,'portrait.png')});
+  }
+  if(touch&&m===3){
+   await p.setViewportSize({width:667,height:375});await p.waitForTimeout(900);
+   assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[1280,720]);
+   await p.screenshot({path:path.join(out,'small-landscape.png')});
+  }
+  if(touch&&m===4){await p.setViewportSize({width:844,height:390});await p.waitForTimeout(900);}
   for(const id of route){
    if(id===-2){await key('r');}
    else if(id===-1){await key(' ');}
@@ -101,7 +149,7 @@ try{
   assert.deepEqual(trace(m),ref);
   assert.match(ref.at(-1),/finished=1 victory=1/);
   await status.and(p.locator('[data-state="saved"]')).waitFor({timeout:20000});
-  await canvas.screenshot({path:path.join(out,'mission00'+m+'-victory.png')});
+  await (touch?p:canvas).screenshot({path:path.join(out,'mission00'+m+'-victory.png')});
   await key('Escape');
   console.log('MISSION_00'+m+'_COMPLETE_PARITY',ref.length);
  }
@@ -120,13 +168,22 @@ try{
  // Concurrent tab cannot own or overwrite the save.
  const other=await ctx.newPage();await other.goto(url);await other.locator('#storage[data-state="other-tab"]').waitFor({timeout:30000});await other.close();
  await p.reload();await status.and(p.locator('[data-state="ready"]')).waitFor({timeout:30000});
- assert.deepEqual(await durable(),saved);await p.waitForTimeout(1000);await canvas.click({position:{x:12,y:12}});await key('i');await key('4');
- await p.waitForTimeout(400);await canvas.screenshot({path:path.join(out,'reopened-replay.png')});
+ assert.deepEqual(await durable(),saved);await p.waitForTimeout(1000);
+ if(touch){
+  await key('i');await key('4');
+  assert.equal(await p.locator('#error').isVisible(),false);
+  assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
+  fs.writeFileSync(path.join(out,'durable.json'),JSON.stringify(saved,null,2));
+  fs.writeFileSync(path.join(out,'browser.log'),logs.join('\n')+'\n');
+  console.log('TOUCH_ALL_MISSIONS_PARITY=PASS TOUCH_HALL_REPLAY_RELOAD=PASS TOUCH_PORTRAIT_LANDSCAPE=PASS TOUCH_SECOND_TAB=PASS');
+ }else{
+ await canvas.click({position:{x:12,y:12}});await key('i');await key('4');
+ await p.waitForTimeout(400);await (touch?p:canvas).screenshot({path:path.join(out,'reopened-replay.png')});
  // Verify responsive pointer projection and re-opened run starts at turn 1.
  await p.setViewportSize({width:980,height:680});await p.waitForTimeout(700);
  assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[980,680]);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- await canvas.screenshot({path:path.join(out,'resized.png')});
+ await (touch?p:canvas).screenshot({path:path.join(out,'resized.png')});
  // Exercise an actual second completion after reload, but force the
  // IndexedDB write transaction to abort. The durable old scores must
  // survive and the status must not falsely show "saved".
@@ -164,7 +221,7 @@ try{
   if(id>=0 || failRef[j+1].endsWith('changed=1'))await p.waitForTimeout(3400);
  }
  await verifyAbort('/progress.v1');
- await canvas.screenshot({path:path.join(out,'save-failure.png')});
+ await (touch?p:canvas).screenshot({path:path.join(out,'save-failure.png')});
  // Reacquire the lock on reload, preserve prior committed data, and
  // exercise the Hall path separately. Both stores must avoid persisting
  // any temporary filename before their atomic virtual rename.
@@ -174,7 +231,7 @@ try{
  await p.waitForTimeout(400);await injectAbort();
  await playMission001();await p.waitForTimeout(1500);
  for(const char of 'xyz')await key(char);await key('Enter');
- await verifyAbort('/hall-v1.dat');await canvas.screenshot({path:path.join(out,'hall-failure.png')});
+ await verifyAbort('/hall-v1.dat');await (touch?p:canvas).screenshot({path:path.join(out,'hall-failure.png')});
  await p.reload();await status.and(p.locator('[data-state="ready"]')).waitFor({timeout:30000});
  assert.deepEqual(await durable(),saved);
  await ctx.close();
@@ -186,4 +243,5 @@ try{
  fs.writeFileSync(path.join(out,'durable.json'),JSON.stringify(saved,null,2));
  fs.writeFileSync(path.join(out,'browser.log'),logs.join('\n')+'\n');
  console.log('ALL_MISSIONS_PARITY=PASS DURABLE_RELOAD=PASS SECOND_TAB=PASS STORAGE_UNAVAILABLE=PASS REPLAY_AND_HALL_ABORT_PRESERVE_OLD=PASS RELOAD_AFTER_FAILURE=PASS RESIZE=PASS');
+ }
 }finally{await browser?.close();server.close();}

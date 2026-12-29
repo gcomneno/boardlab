@@ -12,11 +12,68 @@ canvas:focus-visible{outline:2px solid #e6bf67;outline-offset:-3px}
 #status span{background:#131d2be8;padding:.35rem .5rem;border-radius:.3rem}
 #error{position:fixed;inset:20% 5% auto;background:#361d25;border:1px solid #e6bf67;padding:1.5rem;line-height:1.5}
 #error[hidden]{display:none}
+#game{position:fixed;inset:0;overflow:hidden}
+#touch-panel,#touch-letters{display:none}
+#touch-panel button,#touch-letters button{min-width:44px;min-height:44px;border:1px solid #718197;border-radius:.35rem;background:#253750;color:#f5f1e8;font:inherit;font-weight:600;touch-action:manipulation}
+#touch-panel button:active,#touch-letters button:active{background:#52718b}
+#touch-panel button:focus-visible,#touch-letters button:focus-visible{outline:2px solid #e6bf67}
+#touch-panel .touch-grid{display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px}
+#touch-panel .touch-wide{grid-column:span 2}
+#touch-panel [hidden],#touch-letters[hidden]{display:none!important}
+@media (pointer:coarse){
+ html,body{height:100dvh;overscroll-behavior:none}
+ #game{right:154px}
+ canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:none}
+ #status{position:static;display:block;font-size:11px;line-height:1.2;margin:4px 0}
+ #status span{display:block;padding:4px;border-radius:.3rem}
+ #status #controls{display:none}
+ #touch-panel{display:block;position:fixed;top:0;right:0;bottom:0;width:154px;box-sizing:border-box;padding:4px;overflow:auto;background:#182638;overscroll-behavior:contain}
+ #touch-panel p{margin:4px 0;color:#d4dfeb;font-size:12px}
+ #touch-panel .touch-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
+ #touch-panel [aria-pressed=true]{border-color:#e6bf67;color:#e6bf67}
+ #touch-letters:not([hidden]){display:grid;position:fixed;z-index:5;inset:4px;background:#182638;border:1px solid #718197;border-radius:.5rem;padding:8px;grid-template-columns:repeat(6,minmax(44px,1fr));gap:4px;align-content:center;overflow:auto}
+ #touch-letters p{grid-column:1/-1;margin:0;font-size:13px}
+ #touch-letters .touch-wide{grid-column:span 2}
+ #error{z-index:6}
+}
+@media (pointer:coarse) and (orientation:portrait){
+ #game{right:0;bottom:auto;height:min(46dvh,56.25vw)}
+ #touch-panel{top:min(46dvh,56.25vw);left:0;width:100%;padding:8px}
+ #touch-panel .touch-grid{grid-template-columns:repeat(4,minmax(44px,1fr))}
+ #touch-panel .touch-tabs{max-width:320px;margin:auto auto 8px}
+}
 </style>
 </head>
 <body>
-<canvas id="canvas" tabindex="0" aria-label="ChronoOops! game / Gioco ChronoOops!" aria-describedby="controls">WebGL / WebAssembly required.</canvas>
+<div id="game"><canvas id="canvas" tabindex="0" aria-label="ChronoOops! game / Gioco ChronoOops!" aria-describedby="controls">WebGL / WebAssembly required.</canvas>
 <div id="status"><span id="controls">Click / Clicca: I/E · 1–5 · TAB · ↑↓←→ · Enter · Space · Esc</span><span id="storage" role="status" aria-live="polite" data-state="loading">Loading / Caricamento…</span></div>
+</div>
+<aside id="touch-panel" aria-label="Touch controls / Controlli touch">
+ <div class="touch-tabs"><button type="button" data-panel="setup" aria-pressed="true">Setup</button><button type="button" data-panel="play" aria-pressed="false">Play</button></div>
+ <div id="touch-setup">
+  <p>Language / Lingua</p>
+  <div class="touch-grid"><button type="button" data-key="I" aria-label="Italiano">IT</button><button type="button" data-key="E" aria-label="English">EN</button></div>
+  <p>Mission / Missione · Difficulty / Difficoltà: 1–2</p>
+  <div class="touch-grid"><button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="Escape" aria-label="Back / Indietro">Esc</button></div>
+  <p>Rotate for a larger game / Ruota per ingrandire il gioco.</p>
+ </div>
+ <div id="touch-play" hidden>
+  <div class="touch-grid">
+   <button type="button" data-key="Tab" class="touch-wide" aria-label="Actions / Azioni">Actions / Azioni</button><button type="button" data-key="Escape" aria-label="Back / Indietro">Esc</button>
+   <button type="button" data-key="ArrowLeft" aria-label="Left / Sinistra">←</button><button type="button" data-key="ArrowUp" aria-label="Up / Su">↑</button><button type="button" data-key="ArrowRight" aria-label="Right / Destra">→</button>
+   <button type="button" data-key="Backspace" aria-label="Delete initial / Cancella iniziale">⌫</button><button type="button" data-key="ArrowDown" aria-label="Down / Giù">↓</button><button type="button" data-key="Enter" aria-label="Confirm / Conferma">OK</button>
+   <button type="button" data-key=" " class="touch-wide" aria-label="End turn / Fine turno">End / Fine</button><button type="button" data-key="R" aria-label="Restart / Ricomincia">R</button>
+   <button type="button" data-key="H" aria-label="Hall of Fame">Hall</button><button type="button" id="touch-abc" class="touch-wide">ABC</button>
+  </div>
+  <p>Tap the game or use arrows and OK / Tocca il gioco o usa frecce e OK.</p>
+ </div>
+</aside>
+<div id="touch-letters" hidden role="group" aria-label="Hall initials / Iniziali Hall">
+ <p>Choose three letters when the game requests initials / Scegli tre lettere quando il gioco chiede le iniziali. <output id="touch-letter-feedback" aria-live="polite"></output></p>
+ <button type="button" data-key="Backspace" class="touch-wide" aria-label="Delete initial / Cancella iniziale">⌫</button>
+ <button type="button" data-key="Enter" class="touch-wide" id="touch-submit">OK</button>
+ <button type="button" id="touch-close" class="touch-wide">Chiudi / Close</button>
+</div>
 <div id="error" role="alert" hidden></div>
 <script>
 'use strict';
@@ -32,7 +89,7 @@ const messages = {
 };
 function fatal() {
   const box = document.getElementById('error');
-  box.textContent = 'Unable to start or continue ChronoOops! Reload in an up-to-date desktop browser with WebGL enabled. / Impossibile avviare o continuare ChronoOops! Ricarica in un browser desktop aggiornato con WebGL attivo.';
+  box.textContent = 'Unable to start or continue ChronoOops! Reload in an up-to-date browser with WebGL enabled. / Impossibile avviare o continuare ChronoOops! Ricarica in un browser aggiornato con WebGL attivo.';
   box.hidden = false;
 }
 canvas.addEventListener('pointerdown', () => canvas.focus());
@@ -41,14 +98,102 @@ window.addEventListener('keydown', event => {
   if (document.activeElement === canvas &&
       ['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Backspace'].includes(event.key)) event.preventDefault();
 });
+// A bounded input queue is consumed by the existing raylib game loop,
+// one event per frame. A rapid tap must not vanish between two frames.
+const touchMode = matchMedia('(pointer:coarse)');
+const game = document.getElementById('game'), letters = document.getElementById('touch-letters');
+const status = document.getElementById('status'), panel = document.getElementById('touch-panel');
+const touchInputs = [];
+let fitScheduled = false, touchFitted = false;
+function fitTouchCanvas() {
+  fitScheduled = false;
+  if (!touchMode.matches) {
+    if(touchFitted) {
+      canvas.style.removeProperty('width');canvas.style.removeProperty('height');
+      game.append(status);touchFitted=false;
+    }
+    return;
+  }
+  if(!touchFitted) {panel.prepend(status);touchFitted=true;}
+  if (!canvas.width || !canvas.height) return;
+  // The touch Web renderer keeps the 1280x720 backing resolution; only
+  // CSS changes the visual size. Never change raylib's backing from JS.
+  const scale = Math.min(canvas.width / 1280, canvas.height / 720);
+  const factor = Math.min(game.clientWidth / (1280 * scale), game.clientHeight / (720 * scale));
+  if(factor>0){canvas.style.width=(canvas.width*factor)+'px';canvas.style.height=(canvas.height*factor)+'px';}
+}
+function scheduleFit() {if(!fitScheduled){fitScheduled=true;requestAnimationFrame(fitTouchCanvas);}}
+new ResizeObserver(scheduleFit).observe(game);
+new MutationObserver(scheduleFit).observe(canvas,{attributes:true,attributeFilter:['width','height']});
+touchMode.addEventListener('change',()=>{touchInputs.length=0;scheduleFit();});
+scheduleFit();
+// Numeric key values are raylib 5.5 KeyboardKey constants, not DOM codes.
+const touchKeys = {Tab:258,Enter:257,Escape:256,Backspace:259,' ':32,ArrowLeft:263,ArrowUp:265,ArrowRight:262,ArrowDown:264};
+function enqueueTouch(event) {
+  if(!touchMode.matches||document.hidden||storage.dataset.state==='loading'||
+     !document.getElementById('error').hidden||touchInputs.length>=8)return false;
+  touchInputs.push(event);
+  return true;
+}
+function touchKey(key) {
+  canvas.focus({preventScroll:true});
+  enqueueTouch({kind:1,key:touchKeys[key]||key.charCodeAt(0)});
+}
+let touchStart=null;
+function touchEvent(event) {
+  if(!touchMode.matches)return;
+  // The default GLFW touch-to-mouse translation loses a short tap if its
+  // down/up both occur before the next C frame. Suppress only touch events
+  // here; actual mouse/keyboard events retain the original input path.
+  event.preventDefault();event.stopImmediatePropagation();
+  if(event.type==='touchstart') {
+    touchStart=event.touches.length===1 ? {id:event.changedTouches[0].identifier,x:event.changedTouches[0].clientX,y:event.changedTouches[0].clientY} : null;
+    return;
+  }
+  if(event.type==='touchcancel'||event.touches.length>1){touchStart=null;return;}
+  if(event.type==='touchmove'){
+    const t=[...event.changedTouches].find(t=>t.identifier===touchStart?.id);
+    if(t&&Math.hypot(t.clientX-touchStart.x,t.clientY-touchStart.y)>12)touchStart=null;
+    return;
+  }
+  const t=[...event.changedTouches].find(t=>t.identifier===touchStart?.id);
+  const start=touchStart;touchStart=null;
+  if(!t||!start||event.touches.length||Math.hypot(t.clientX-start.x,t.clientY-start.y)>12)return;
+  const r=canvas.getBoundingClientRect();
+  const x=(t.clientX-r.left)/r.width,y=(t.clientY-r.top)/r.height;
+  if(x>=0&&x<=1&&y>=0&&y<=1){canvas.focus({preventScroll:true});enqueueTouch({kind:2,x,y});}
+}
+for(const type of ['touchstart','touchmove','touchend','touchcancel'])canvas.addEventListener(type,touchEvent,{capture:true,passive:false});
+function clearTouch(){touchStart=null;touchInputs.length=0;}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTouch();});
+window.addEventListener('blur',clearTouch);
+for(const button of document.querySelectorAll('[data-key]')) {
+  button.addEventListener('click',()=>touchKey(button.dataset.key));
+}
+for(const button of document.querySelectorAll('[data-panel]')) {
+  button.addEventListener('click',()=>{
+    for(const tab of document.querySelectorAll('[data-panel]')) tab.setAttribute('aria-pressed',String(tab===button));
+    for(const name of ['setup','play']) document.getElementById('touch-'+name).hidden=name!==button.dataset.panel;
+  });
+}
+for(const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+  const button=document.createElement('button');button.type='button';button.textContent=letter;
+  button.dataset.letter=letter;
+  button.addEventListener('click',()=>{if(storage.dataset.state==='loading')return;canvas.focus({preventScroll:true});if(enqueueTouch({kind:3,key:letter.charCodeAt(0)}))document.getElementById('touch-letter-feedback').textContent=letter;});
+  letters.insertBefore(button,document.getElementById('touch-submit').previousElementSibling);
+}
+document.getElementById('touch-abc').addEventListener('click',()=>{document.getElementById('touch-letter-feedback').textContent='';letters.hidden=false;});
+document.getElementById('touch-close').addEventListener('click',()=>{letters.hidden=true;});
+document.getElementById('touch-submit').addEventListener('click',()=>{letters.hidden=true;});
 window.addEventListener('beforeunload',event=>{
   if(storage.dataset.state==='saving'){event.preventDefault();event.returnValue='';}
 });
 var Module = {
   canvas,
+  touchInputs,
   print: text => console.log(text),
   printErr: text => console.error(text),
-  storageStatus: state => {storage.dataset.state=state;storage.textContent=messages[state] || messages.unavailable;},
+  storageStatus: state => {storage.dataset.state=state;storage.textContent=messages[state] || messages.unavailable;scheduleFit();},
   onAbort: fatal,
   onExit: fatal,
   setStatus: text => { if(text && storage.dataset.state==='loading') storage.textContent='Loading / Caricamento…'; }

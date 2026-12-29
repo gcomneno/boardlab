@@ -17,7 +17,7 @@ jobs:
   firefox:
     name: Firefox WebGL campaign and local saves
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
@@ -54,10 +54,10 @@ jobs:
             "$s/test_web_trace.c" "$s/chrono.c" "$s/action_menu3d.c" "$s/input3d.c" "$s/effects3d.c" \
             "$s"/mission00{2,3,4,5}.c "$s"/mission00{2,3,4,5}_3d.c \
             "$s/replay3d.c" "$s/replay_store.c" "$s/replay_progress.c" -o "$RUNNER_TEMP/chrono-native-oracle"
-      - name: Install exact Firefox browser on isolated CI runner
+      - name: Install pinned Firefox and Chromium browsers on isolated CI runner
         run: |
           npm install --prefix "$RUNNER_TEMP/chrono-pw" --no-save --ignore-scripts playwright@1.61.1
-          "$RUNNER_TEMP/chrono-pw/node_modules/.bin/playwright" install --with-deps firefox
+          "$RUNNER_TEMP/chrono-pw/node_modules/.bin/playwright" install --with-deps firefox chromium
       - name: Full browser campaign and save verification (software WebGL)
         env:
           FIREFOX_HEADED: '1'
@@ -66,3 +66,8 @@ jobs:
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/chrono-pw/node_modules/playwright"
           xvfb-run -a -s '-screen 0 1600x1200x24' node scripts/qualify-chrono-3d-web.mjs \
             "$RUNNER_TEMP/chrono-web/package" "$RUNNER_TEMP/chrono-native-oracle" "$RUNNER_TEMP/chrono-evidence" firefox
+      - name: Full touchscreen campaign and save verification (Chromium mobile emulation)
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/chrono-pw/node_modules/playwright"
+          node scripts/qualify-chrono-3d-web.mjs \
+            "$RUNNER_TEMP/chrono-web/package" "$RUNNER_TEMP/chrono-native-oracle" "$RUNNER_TEMP/chrono-touch-evidence" chromium-touch

@@ -23,10 +23,19 @@ Esc stays in the game and returns to a selector rather than closing a tab.
 Mission 001 English labels use the action ID, not shuffled menu index.
 
 The browser shell hosts the canvas, focusable controls description,
-loading/failure feedback, and save status. The game is a desktop
-keyboard/mouse canvas application, not a fully screen-reader-operable
-HTML game; mobile/touch and hardware/browser combinations outside the
-qualified environments are not claimed. No remote backend, network
+loading/failure feedback, and save status. The game is a canvas application
+with desktop keyboard/mouse and a touch control panel, not a fully
+screen-reader-operable HTML game. Touch uses
+large Setup/Play buttons for language, mission, difficulty, action menu,
+arrows, confirm, end turn, restart, return, Hall and initials; the actual
+canvas also accepts taps. The panel appears for coarse primary pointers,
+keeps the original 1280x720 backing and scales it uniformly to portrait or
+landscape; landscape is recommended for readability. A bounded browser
+queue sends one touch event per frame through the existing raylib input
+path; drags/multi-touch are not gameplay actions. Native input is unchanged.
+Qualification uses real Chromium mobile emulation, not physical iOS/Android
+devices; hardware/browser combinations outside the tested environments
+are not claimed. No remote backend, network
 multiplayer, account, analytics, audio source, or native save access.
 
 Web persistence uses a separate versioned IDBFS mount
@@ -81,7 +90,10 @@ The browser harness runs through the real keyboard/mouse entry point, not
 a parallel implementation. Compile the native reference and run the
 pinned Playwright 1.61.1 harness as in
 `.github/workflows/chrono-oops-web.yml`; Chromium launch can use its pinned
-headless binary, Firefox may need a headed Xvfb/Mesa environment.
+headless binary, Firefox may need a headed Xvfb/Mesa environment. The
+Chromium touch lane completes all five missions using only touchscreen taps and visible
+controls at 844x390, 390x844 and 667x375, including orientation changes,
+arrow/confirm, rejected drag, Hall initials and durable replay/reload.
 Evidence compares accepted/rejected actions, turn/AP, propagated state,
 victory and restart trace rows against the actual native C11/session
 functions. The harness covers Hall entry, REPLAY wins, same-origin reload,

@@ -53,8 +53,9 @@ macOS non è più una piattaforma nativa supportata o qualificata per le
 nuove release; il codice sorgente nativo e le release storiche restano
 invariati. La creazione degli archivi e la verifica dell'esecuzione sono
 gate distinti: la sola configurazione CI non equivale a una pubblicazione.
-La 3D Web Edition ha un perimetro di supporto separato per i browser
-desktop; mobile/touch non è attualmente supportato.
+La 3D Web Edition ha un perimetro browser separato: tastiera/mouse
+desktop e interfaccia touch verificata con emulazione mobile Chromium.
+I dispositivi fisici iOS/Android non sono stati qualificati.
 Vedere la [qualificazione Web Edition](../../docs/games/chrono-oops/web-edition.it.md).
 
 Estrarre l'archivio prima dell'esecuzione. Gli ZIP della CI collocano

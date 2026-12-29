@@ -53,8 +53,9 @@ macOS is no longer a supported or qualified native release target;
 existing native source code and historical releases are unchanged.
 Archive generation and runtime qualification are separate release gates;
 a platform is not considered released merely because CI is configured.
-The 3D Web Edition has a separate desktop-browser support boundary;
-mobile/touch is not currently supported.
+The 3D Web Edition has a separate browser support boundary: desktop
+keyboard/mouse and a touch interface tested with Chromium mobile emulation.
+Physical iOS/Android devices have not been qualified.
 See the [Web Edition qualification](../../docs/games/chrono-oops/web-edition.md).
 
 Extract an archive before launching its executables. CI ZIP archives

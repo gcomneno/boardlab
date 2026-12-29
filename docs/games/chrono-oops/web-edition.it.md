@@ -26,10 +26,19 @@ dell'azione, non l'indice del menu rimescolato.
 
 La shell del browser ospita il canvas, la descrizione dei controlli
 con focus, i messaggi di caricamento/errore e lo stato del salvataggio.
-Il gioco è un'applicazione canvas desktop con tastiera e mouse, non
-un gioco HTML interamente utilizzabile con uno screen reader. Il supporto
-mobile/touch e le combinazioni hardware/browser al di fuori degli ambienti
-qualificati non sono dichiarati. Nessun backend remoto, multiplayer di rete,
+Il gioco è un'applicazione canvas con tastiera/mouse desktop e pannello
+touch, non un gioco HTML interamente utilizzabile con uno screen reader.
+I grandi pulsanti Setup/Play consentono lingua, missione, difficoltà,
+menu azioni, frecce, conferma, fine turno, restart, ritorno, Hall e
+iniziali; il canvas accetta anche tocchi diretti. Il pannello appare
+con puntatore primario coarse e mantiene il backing originale 1280x720,
+ridimensionato uniformemente in verticale o orizzontale; quest'ultimo è
+consigliato per la leggibilità. Una coda browser limitata invia un evento
+touch per frame attraverso il percorso input raylib esistente, senza
+azioni di gioco per trascinamenti/multitouch. L'input nativo è invariato.
+La qualificazione usa Chromium reale in emulazione mobile, non dispositivi
+fisici iOS/Android; combinazioni hardware/browser esterne agli ambienti
+verificati non sono dichiarate. Nessun backend remoto, multiplayer di rete,
 account, telemetria, sorgente audio o accesso ai salvataggi nativi.
 
 La persistenza web usa un mount IDBFS versionato separato
@@ -89,7 +98,10 @@ implementazione parallela. Compilare il riferimento nativo e avviare
 l'harness Playwright 1.61.1 vincolato come in
 `.github/workflows/chrono-oops-web.yml`; Chromium può usare il binario
 headless vincolato, Firefox può richiedere un ambiente Xvfb/Mesa con
-display. L'evidenza confronta azioni accettate/rifiutate, turno/PA,
+display. La campagna touch Chromium completa tutte le cinque missioni
+soltanto mediante tap e controlli visibili a 844x390, 390x844 e 667x375,
+inclusi cambi orientamento, frecce/conferma, trascinamento rifiutato,
+iniziali Hall e replay/ricaricamento durevole. L'evidenza confronta azioni accettate/rifiutate, turno/PA,
 stato propagato, vittoria e restart rispetto alle funzioni C11 native
 e di sessione effettive. L'harness copre inserimento Hall, vittorie REPLAY,
 ricaricamento della stessa origine, esclusione della seconda scheda,

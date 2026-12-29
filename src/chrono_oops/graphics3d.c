@@ -19,6 +19,7 @@
 #include "presentation3d.h"
 #ifdef __EMSCRIPTEN__
 #include "web_storage.h"
+#include "web_input.h"
 #endif
 
 
@@ -1912,6 +1913,16 @@ int main(int argc, char **argv)
         return 1;
     }
 
+#ifdef __EMSCRIPTEN__
+    /* The raylib Web resize callback clamps to these public API limits.
+     * Keep the backing and C viewport in agreement at the logical game
+     * resolution; touch CSS alone responds to browser orientation. */
+    if (chrono_web_touch_mode()) {
+        SetWindowMinSize(1280, 720);
+        SetWindowMaxSize(1280, 720);
+    }
+#endif
+
     Shader lighting = LoadShaderFromMemory(
         diorama_vertex_shader, diorama_fragment_shader
     );
@@ -2095,6 +2106,9 @@ int main(int argc, char **argv)
     int sample_width = GetScreenWidth(), sample_height = GetScreenHeight();
     int sample_render_width = GetRenderWidth(), sample_render_height = GetRenderHeight();
     while (!WindowShouldClose()) {
+#ifdef __EMSCRIPTEN__
+        chrono_web_input_begin_frame();
+#endif
         const int window_width = GetScreenWidth();
         const int window_height = GetScreenHeight();
         if (frame_time_mode && (sample_width != window_width ||
