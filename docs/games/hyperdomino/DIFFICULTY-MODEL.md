@@ -1,5 +1,7 @@
 # HYPERDOMINO — Difficulty Model
 
+[English](DIFFICULTY-MODEL.md) | [Italiano](DIFFICULTY-MODEL.it.md)
+
 Status: DESIGN_APPROVED.
 Numerical calibration pending.
 

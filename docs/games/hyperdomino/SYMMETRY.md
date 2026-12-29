@@ -1,5 +1,7 @@
 # HYPERDOMINO — Symmetry
 
+[English](SYMMETRY.md) | [Italiano](SYMMETRY.it.md)
+
 Status: DESIGN_APPROVED.
 
 ## Objective

@@ -1,5 +1,7 @@
 # HYPERDOMINO — Solver Model
 
+[English](SOLVER-MODEL.md) | [Italiano](SOLVER-MODEL.it.md)
+
 Status: DESIGN_APPROVED.
 Implementation and experimental qualification pending.
 

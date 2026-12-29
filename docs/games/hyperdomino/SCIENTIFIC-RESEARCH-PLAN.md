@@ -1,5 +1,7 @@
 # HYPERDOMINO — Scientific Research Plan
 
+[English](SCIENTIFIC-RESEARCH-PLAN.md) | [Italiano](SCIENTIFIC-RESEARCH-PLAN.it.md)
+
 Status: PROPOSED.
 Experiments executed: 0/12.
 

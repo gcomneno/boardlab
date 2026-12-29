@@ -1,5 +1,7 @@
 # HYPERDOMINO — Qualification Plan
 
+[English](QUALIFICATION-PLAN.md) | [Italiano](QUALIFICATION-PLAN.it.md)
+
 Status: DESIGN_APPROVED.
 Implementation qualification: NOT_STARTED.
 

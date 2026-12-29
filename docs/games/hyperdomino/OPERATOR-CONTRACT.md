@@ -1,5 +1,7 @@
 # HYPERDOMINO — Operator Contract
 
+[English](OPERATOR-CONTRACT.md) | [Italiano](OPERATOR-CONTRACT.it.md)
+
 ## Representation
 
 State: eight ordered bytes, each in range 0..255.

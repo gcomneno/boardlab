@@ -1,5 +1,7 @@
 # HYPERDOMINO — Reconstruction
 
+[English](RECONSTRUCTION.md) | [Italiano](RECONSTRUCTION.it.md)
+
 Status: DESIGN_APPROVED.
 
 ## Objective

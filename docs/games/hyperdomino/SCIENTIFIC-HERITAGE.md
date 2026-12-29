@@ -1,5 +1,7 @@
 # HYPERDOMINO — Scientific Heritage
 
+[English](SCIENTIFIC-HERITAGE.md) | [Italiano](SCIENTIFIC-HERITAGE.it.md)
+
 Mission: HYPERDOMINO-M001.
 
 ## Preservation contract

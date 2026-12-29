@@ -1,5 +1,7 @@
 # HYPERDOMINO — Exploration
 
+[English](EXPLORATION.md) | [Italiano](EXPLORATION.it.md)
+
 Status: DESIGN_APPROVED.
 Scientific techniques and scoring remain candidates.
 

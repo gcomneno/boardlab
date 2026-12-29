@@ -1,5 +1,7 @@
 # HYPERDOMINO — Mathematical Model
 
+[English](MATHEMATICAL-MODEL.md) | [Italiano](MATHEMATICAL-MODEL.it.md)
+
 ## State space
 
 X belongs to {0,1}^(8 x 8).

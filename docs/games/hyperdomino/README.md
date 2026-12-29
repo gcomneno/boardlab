@@ -1,5 +1,7 @@
 # HYPERDOMINO
 
+[English](README.md) | [Italiano](README.it.md)
+
 Global Binary Reconfiguration Game.
 
 - Ecosystem: BoardLands.

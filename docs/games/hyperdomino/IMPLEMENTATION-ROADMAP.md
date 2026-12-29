@@ -1,5 +1,7 @@
 # HYPERDOMINO — Implementation Roadmap
 
+[English](IMPLEMENTATION-ROADMAP.md) | [Italiano](IMPLEMENTATION-ROADMAP.it.md)
+
 Status: DESIGN_APPROVED.
 
 ## Architecture

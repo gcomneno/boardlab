@@ -1,5 +1,7 @@
 # HYPERDOMINO — Game Design
 
+[English](GAME-DESIGN.md) | [Italiano](GAME-DESIGN.it.md)
+
 ## Status
 
 DESIGN_APPROVED — implementation not started.
