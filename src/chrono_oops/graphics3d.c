@@ -17,6 +17,9 @@
 #include "raymath.h"
 #include "chrono.h"
 #include "presentation3d.h"
+#ifdef __EMSCRIPTEN__
+#include "web_storage.h"
+#endif
 
 
 
@@ -1389,6 +1392,42 @@ static void draw_2025_action_props(
 }
 
 /* Per-vertex normals provide simple, consistent directional lighting. */
+#ifdef __EMSCRIPTEN__
+static const char *diorama_vertex_shader =
+    "#version 100\n"
+    "attribute vec3 vertexPosition;\n"
+    "attribute vec2 vertexTexCoord;\n"
+    "attribute vec3 vertexNormal;\n"
+    "attribute vec4 vertexColor;\n"
+    "uniform mat4 mvp;\n"
+    "varying vec3 fragNormal;\n"
+    "varying vec2 fragUV;\n"
+    "varying vec4 fragColor;\n"
+    "void main() {\n"
+    "    fragNormal = vertexNormal;\n"
+    "    fragUV = vertexTexCoord;\n"
+    "    fragColor = vertexColor;\n"
+    "    gl_Position = mvp * vec4(vertexPosition, 1.0);\n"
+    "}\n";
+
+static const char *diorama_fragment_shader =
+    "#version 100\nprecision mediump float;\n"
+    "varying vec3 fragNormal;\n"
+    "varying vec4 fragColor;\n"
+    "varying vec2 fragUV;\n"
+    "uniform vec4 colDiffuse;\n"
+    "uniform sampler2D texture0;\n"
+    "void main() {\n"
+    "    vec3 normal = normalize(fragNormal);\n"
+    "    vec3 sun = normalize(vec3(-0.55, 0.88, 0.48));\n"
+    "    float diffuse = max(dot(normal, sun), 0.0);\n"
+    "    float illumination = 0.50 + 0.50 * diffuse;\n"
+    "    vec3 sunlight = mix(vec3(0.92, 0.95, 1.0), vec3(1.0, 0.98, 0.92), diffuse);\n"
+    "    vec4 albedo = fragColor * colDiffuse * texture2D(texture0, fragUV);\n"
+    "    gl_FragColor = vec4(albedo.rgb * illumination * sunlight, albedo.a);\n"
+    "}\n";
+
+#else
 static const char *diorama_vertex_shader =
     "#version 330\n"
     "in vec3 vertexPosition;\n"
@@ -1423,6 +1462,8 @@ static const char *diorama_fragment_shader =
     "    vec4 albedo = fragColor * colDiffuse * texture(texture0, fragUV);\n"
     "    finalColor = vec4(albedo.rgb * illumination * sunlight, albedo.a);\n"
     "}\n";
+
+#endif
 
 static void apply_diorama_lighting(Model *model, Shader shader)
 {
@@ -1851,6 +1892,10 @@ int main(int argc, char **argv)
     const bool frame_time_mode = argc == 2 &&
         strcmp(argv[1], "--frame-times") == 0;
     if (argc != 1 && !screenshot_mode && !frame_time_mode) return 2;
+#ifdef __EMSCRIPTEN__
+    /* IDBFS completes the initial asynchronous read before opening a save. */
+    chrono_web_storage_init();
+#endif
     ChronoState state;
     Chrono3DScene scene;
 
@@ -2006,34 +2051,6 @@ int main(int argc, char **argv)
     };
 
     const char *feedback = "Pronto";
-    static const char *english_action_labels[CHRONO_3D_ACTION_COUNT] = {
-        "Wait",
-        "Go to archive",
-        "Read plans",
-        "Inspect bridge ruins",
-        "Identify defect",
-        "Measure river",
-        "Select bridge",
-        "Approve bridge",
-        "Select Duck",
-        "Approve Duck",
-        "Cross bridge",
-        "Reach tower",
-        "Verify plan",
-        "Inspect Duck",
-        "Prepare Duck",
-        "Read manual",
-        "Calibrate Duck",
-        "Start Duck",
-        "Cross river",
-        "Verify intervention",
-        "Enter tower",
-        "Recover capsule",
-        "Question the pigeon",
-        "Check temporal horoscope",
-        "Throw stone into river",
-        "Knock on tower door",
-    };
     RenderTexture2D mission_canvas = LoadRenderTexture(1280, 720);
     RenderTexture2D mission_scene = LoadRenderTexture(1280, 260);
     M002DioramaAssets m002_assets = {&municipality,&archive,&clerk,&tower,
@@ -2119,9 +2136,34 @@ int main(int argc, char **argv)
             continue;
         }
         if (choosing_mission && !choosing_language) {
-            if (IsKeyPressed(KEY_ESCAPE)) break;
+            if (IsKeyPressed(KEY_ESCAPE)) {
+#ifdef __EMSCRIPTEN__
+                choosing_language = true;
+                choosing_difficulty = true;
+                chrono_m002_3d_present(mission_canvas);
+                continue;
+#else
+                break;
+#endif
+            }
             if (IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_KP_1)) {
                 choosing_mission = false;
+#ifdef __EMSCRIPTEN__
+                /* A new Mission 001 starts clean even after returning from
+                 * a completed/abandoned game; saved Hall scores are retained. */
+                chrono_init(&state);
+                if (!chrono_3d_scene_from_state(&state, &scene)) break;
+                choosing_difficulty = true;
+                result_processed = false; initials_pending = false;
+                hall_visible = false; hall_session.saved = false;
+                decoys_used = 0; menu_open = false; selected_action = 0;
+                active_effects = (Chrono3DEffects){0};
+                bridge_elapsed = 1.2f; character_elapsed = 2.4f;
+                character_action = CHRONO_ACTION_WAIT;
+                character_player = CHRONO_PLAYER_A;
+                previous_location_b = CHRONO_LOCATION_WEST_BANK;
+                feedback = english ? "Ready" : "Pronto";
+#endif
                 chrono_m002_3d_present(mission_canvas);
                 continue;
             }
@@ -2169,12 +2211,22 @@ int main(int argc, char **argv)
             continue;
         }
         if (IsKeyPressed(KEY_ESCAPE)) {
-            if (state.finished && !initials_pending) {
+            if (
+#ifdef __EMSCRIPTEN__
+                /* Browser cannot meaningfully close its tab from this key.
+                 * ESC returns to the selector and discards only this run. */
+                !choosing_language && !initials_pending
+#else
+                state.finished && !initials_pending
+#endif
+            ) {
                 choosing_mission = true;
                 chrono_m002_3d_present(mission_canvas);
                 continue;
             }
+#ifndef __EMSCRIPTEN__
             break;
+#endif
         }
         const ChronoViewport3D viewport =
             chrono_viewport3d(window_width, window_height);
@@ -2711,7 +2763,7 @@ int main(int argc, char **argv)
 
                 DrawTextEx(
                     regular,
-                    english ? english_action_labels[i] : actions[i].label,
+                    chrono_3d_action_label(&actions[i], english),
                     (Vector2){x, y}, 17.0f, 0.2f, action_color
                 );
                 DrawTextEx(

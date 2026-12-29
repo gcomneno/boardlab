@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#ifdef __EMSCRIPTEN__
+#include "web_storage.h"
+#endif
 
 #ifdef _WIN32
 #include <io.h>
@@ -164,6 +167,10 @@ ChronoHallStoreResult chrono_hall_store_save(
         hall == NULL || !valid_hall(hall))
         return CHRONO_HALL_STORE_CORRUPT;
 
+#ifdef __EMSCRIPTEN__
+    if (!chrono_web_storage_ready()) return CHRONO_HALL_STORE_IO_ERROR;
+#endif
+
     ChronoHall existing;
     ChronoHallStoreResult check =
         chrono_hall_store_load(path, &existing);
@@ -226,6 +233,9 @@ ChronoHallStoreResult chrono_hall_store_save(
         unlink(temporary);
 
     free(temporary);
+#ifdef __EMSCRIPTEN__
+    if (ok) ok = chrono_web_storage_flush();
+#endif
     return ok ? CHRONO_HALL_STORE_OK :
                 CHRONO_HALL_STORE_IO_ERROR;
 }

@@ -3,6 +3,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 
 static void catalog_qualification(void)
 {
@@ -12,6 +13,11 @@ static void catalog_qualification(void)
     for (int i = 0; i < CHRONO_3D_ACTION_COUNT; ++i) {
         assert(entries[i].label != NULL);
         assert(entries[i].label[0] != '\0');
+        assert(strcmp(chrono_3d_action_label(&entries[i], false), entries[i].label) == 0);
+        if (entries[i].id == CHRONO_ACTION_MOVE_ARCHIVE)
+            assert(strcmp(chrono_3d_action_label(&entries[i], true), "Go to archive") == 0);
+        if (entries[i].id == CHRONO_ACTION_CHECK_HOROSCOPE)
+            assert(strcmp(chrono_3d_action_label(&entries[i], true), "Check temporal horoscope") == 0);
 
         for (int j = i + 1; j < CHRONO_3D_ACTION_COUNT; ++j)
             assert(entries[i].id != entries[j].id);

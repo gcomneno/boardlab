@@ -1,0 +1,68 @@
+name: ChronoOops Web qualification
+
+on:
+  pull_request:
+    paths:
+      - 'src/chrono_oops/**'
+      - 'packaging/chrono-oops/web/**'
+      - 'scripts/build-chrono-3d-web.sh'
+      - 'scripts/qualify-chrono-3d-web.mjs'
+      - '.github/workflows/chrono-oops-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firefox:
+    name: Firefox WebGL campaign and local saves
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Restore exact SDK and raylib source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth=1 --branch 3.1.64 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          git clone --depth=1 --branch 5.5 https://github.com/raysan5/raylib.git "$RUNNER_TEMP/raylib"
+          test "$(git -C "$RUNNER_TEMP/emsdk" rev-parse HEAD)" = 0b3bcbc3b005cbb811d48e497eabcc6846d43001
+          test "$(git -C "$RUNNER_TEMP/raylib" rev-parse HEAD)" = c1ab645ca298a2801097931d1079b10ff7eb9df8
+          cd "$RUNNER_TEMP/emsdk"
+          ./emsdk install 3.1.64
+          ./emsdk activate 3.1.64
+      - name: Restore pinned fonts in scratch
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/chrono-fonts"
+          cd "$RUNNER_TEMP/chrono-fonts"
+          curl -fsSL --max-time 60 https://deb.debian.org/debian/pool/main/f/fonts-dejavu/fonts-dejavu-core_2.37-8_all.deb -o fonts.deb
+          printf '%s  fonts.deb\n' 86635b3d25b3655fc11cb3ecc3af59f0bf19643b02b94f2de48bd10253cdba12 | sha256sum -c -
+          dpkg-deb -x fonts.deb .
+      - name: Build self-contained package without publication
+        run: |
+          scripts/build-chrono-3d-web.sh "$RUNNER_TEMP/emsdk" "$RUNNER_TEMP/raylib" \
+            "$RUNNER_TEMP/chrono-fonts/usr/share/fonts/truetype/dejavu" \
+            "$RUNNER_TEMP/chrono-fonts/usr/share/doc/fonts-dejavu-core/copyright" "$RUNNER_TEMP/chrono-web"
+      - name: Build native synthetic oracle
+        run: |
+          s=src/chrono_oops
+          gcc -std=c11 -O2 -Wall -Wextra -Wpedantic -DCHRONO_WEB_QUALIFICATION -I"$s" \
+            "$s/test_web_trace.c" "$s/chrono.c" "$s/action_menu3d.c" "$s/input3d.c" "$s/effects3d.c" \
+            "$s"/mission00{2,3,4,5}.c "$s"/mission00{2,3,4,5}_3d.c \
+            "$s/replay3d.c" "$s/replay_store.c" "$s/replay_progress.c" -o "$RUNNER_TEMP/chrono-native-oracle"
+      - name: Install exact Firefox browser on isolated CI runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/chrono-pw" --no-save --ignore-scripts playwright@1.61.1
+          "$RUNNER_TEMP/chrono-pw/node_modules/.bin/playwright" install --with-deps firefox
+      - name: Full browser campaign and save verification (software WebGL)
+        env:
+          FIREFOX_HEADED: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/chrono-pw/node_modules/playwright"
+          xvfb-run -a -s '-screen 0 1600x1200x24' node scripts/qualify-chrono-3d-web.mjs \
+            "$RUNNER_TEMP/chrono-web/package" "$RUNNER_TEMP/chrono-native-oracle" "$RUNNER_TEMP/chrono-evidence" firefox

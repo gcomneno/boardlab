@@ -8,6 +8,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#ifdef __EMSCRIPTEN__
+#include "web_storage.h"
+#endif
 
 #ifdef _WIN32
 #include <io.h>
@@ -142,6 +145,10 @@ ChronoStoreResult chrono_store_save(
             return CHRONO_STORE_CORRUPT;
     }
 
+#ifdef __EMSCRIPTEN__
+    if (!chrono_web_storage_ready()) return CHRONO_STORE_IO_ERROR;
+#endif
+
     /* Never overwrite an existing unreadable or corrupt save. */
     ChronoReplayProgress existing;
     ChronoStoreResult check = chrono_store_load(path, &existing);
@@ -205,6 +212,11 @@ ChronoStoreResult chrono_store_save(
     if (!ok)
         unlink(temporary);
     free(temporary);
+#ifdef __EMSCRIPTEN__
+    /* A virtual rename is not durable until the IndexedDB transaction
+     * completes. Never report success after a failed browser flush. */
+    if (ok) ok = chrono_web_storage_flush();
+#endif
 
     return ok ? CHRONO_STORE_OK : CHRONO_STORE_IO_ERROR;
 }

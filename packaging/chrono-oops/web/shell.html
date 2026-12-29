@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChronoOops! 3D Web Edition</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#131d2b;color:#f5f1e8;font:14px system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh;outline:none}
+canvas:focus-visible{outline:2px solid #e6bf67;outline-offset:-3px}
+#status{position:fixed;top:.35rem;left:.35rem;right:.35rem;pointer-events:none;display:flex;justify-content:space-between;gap:1em;font-size:clamp(10px,1.3vw,14px)}
+#status span{background:#131d2be8;padding:.35rem .5rem;border-radius:.3rem}
+#error{position:fixed;inset:20% 5% auto;background:#361d25;border:1px solid #e6bf67;padding:1.5rem;line-height:1.5}
+#error[hidden]{display:none}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="ChronoOops! game / Gioco ChronoOops!" aria-describedby="controls">WebGL / WebAssembly required.</canvas>
+<div id="status"><span id="controls">Click / Clicca: I/E · 1–5 · TAB · ↑↓←→ · Enter · Space · Esc</span><span id="storage" role="status" aria-live="polite" data-state="loading">Loading / Caricamento…</span></div>
+<div id="error" role="alert" hidden></div>
+<script>
+'use strict';
+const canvas = document.getElementById('canvas'), storage = document.getElementById('storage');
+const messages = {
+  loading: 'Loading saves / Caricamento salvataggi…',
+  ready: 'Local saves ready / Salvataggi locali pronti',
+  saving: 'Saving, do not reload / Salvataggio, non ricaricare…',
+  saved: 'Saved locally / Salvato in locale',
+  unavailable: 'Storage unavailable: no saves / Archivio non disponibile: niente salvataggi',
+  'other-tab': 'Another tab owns saves / Salvataggi in uso in un’altra scheda',
+  failed: 'Save failed; reload to retry / Salvataggio fallito; ricarica per riprovare'
+};
+function fatal() {
+  const box = document.getElementById('error');
+  box.textContent = 'Unable to start or continue ChronoOops! Reload in an up-to-date desktop browser with WebGL enabled. / Impossibile avviare o continuare ChronoOops! Ricarica in un browser desktop aggiornato con WebGL attivo.';
+  box.hidden = false;
+}
+canvas.addEventListener('pointerdown', () => canvas.focus());
+canvas.addEventListener('webglcontextlost', event => {event.preventDefault();fatal();});
+window.addEventListener('keydown', event => {
+  if (document.activeElement === canvas &&
+      ['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Backspace'].includes(event.key)) event.preventDefault();
+});
+window.addEventListener('beforeunload',event=>{
+  if(storage.dataset.state==='saving'){event.preventDefault();event.returnValue='';}
+});
+var Module = {
+  canvas,
+  print: text => console.log(text),
+  printErr: text => console.error(text),
+  storageStatus: state => {storage.dataset.state=state;storage.textContent=messages[state] || messages.unavailable;},
+  onAbort: fatal,
+  onExit: fatal,
+  setStatus: text => { if(text && storage.dataset.state==='loading') storage.textContent='Loading / Caricamento…'; }
+};
+window.addEventListener('error',fatal);
+window.addEventListener('unhandledrejection',fatal);
+</script>
+{{{ SCRIPT }}}
+</body>
+</html>

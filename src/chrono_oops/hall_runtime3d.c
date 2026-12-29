@@ -7,6 +7,9 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <time.h>
+#ifdef __EMSCRIPTEN__
+#include "web_storage.h"
+#endif
 
 static unsigned current_day(void)
 {
@@ -21,6 +24,9 @@ static unsigned current_day(void)
 
 static bool storage_path(char *path, size_t capacity)
 {
+#ifdef __EMSCRIPTEN__
+    if (!chrono_web_storage_ready()) return false;
+#endif
     const char *data = getenv("XDG_DATA_HOME");
     const char *home = getenv("HOME");
     int length;
