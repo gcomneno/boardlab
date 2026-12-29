@@ -1,0 +1,129 @@
+{
+  "mission": "HYPERDOMINO-M006",
+  "state": "PUBLICATION_CANDIDATE",
+  "publication_status": "PENDING",
+  "engineering_verdict": "TARGETED_QUALIFICATION_PASS",
+  "scientific_verdict": "PARTIAL",
+  "qualification": {
+    "Q06": "PASS_WITHIN_IMPLEMENTED_SCOPE",
+    "Q02_game_match_integration": "NOT_QUALIFIED",
+    "Q07": "DEFERRED_M007",
+    "Q09": "PARTIAL",
+    "local_full_regression": "INCOMPLETE_TIMEOUT",
+    "remote_full_regression": "REQUIRED_BEFORE_MERGE",
+    "competitive_release": "BLOCKED"
+  },
+  "experiments": {
+    "EXP007": {
+      "classification": "PASS_WITHIN_TESTED_SCOPE",
+      "graph_automorphism": "NOT_QUALIFIED",
+      "solver_quotient": "NOT_AUTHORIZED"
+    },
+    "EXP008": {
+      "descriptor_correctness": "PASS_WITHIN_TESTED_SCOPE",
+      "discrimination_redundancy_cost": "PARTIAL"
+    },
+    "EXP009": {
+      "witness_component": "PASS_WITHIN_TESTED_SCOPE",
+      "published_mission_catalogue": "NOT_YET_QUALIFIED"
+    },
+    "EXP010": {
+      "random_greedy_screening": "COMPLETED",
+      "operational_advantage": "NOT_ESTABLISHED",
+      "beam_mcts": "DEFERRED"
+    },
+    "EXP011": {
+      "accounting_correctness": "PASS_WITHIN_TESTED_SCOPE",
+      "competitive_scoring": "UNQUALIFIED",
+      "random_class_reward_risk": "OBSERVED"
+    },
+    "EXP012": "DEFERRED_NON_BLOCKING"
+  },
+  "evidence": {
+    "targeted_tests_passed": 376,
+    "paired_screening_fixtures": 24,
+    "screening_runs": 48,
+    "screening_summary": {
+      "random": {
+        "score": 18.208333333333332,
+        "new_classes": 11.75,
+        "new_properties": 0.3333333333333333,
+        "new_combinations": 0.125,
+        "class_reward": 11.75,
+        "property_reward": 3.3333333333333335,
+        "combination_reward": 3.125,
+        "generated_successors": 795.6666666666666,
+        "candidate_evaluations": 0.0,
+        "elapsed_seconds": 0.006915045583506678,
+        "class_only_runs": 16
+      },
+      "greedy": {
+        "score": 52.208333333333336,
+        "new_classes": 12.0,
+        "new_properties": 1.8333333333333333,
+        "new_combinations": 0.875,
+        "class_reward": 12.0,
+        "property_reward": 18.333333333333332,
+        "combination_reward": 21.875,
+        "generated_successors": 787.875,
+        "candidate_evaluations": 787.875,
+        "elapsed_seconds": 0.22867422391633832,
+        "class_only_runs": 2
+      }
+    },
+    "reward_accounting_violations": 0,
+    "parity_violations": 0,
+    "previous_manifests_verified": [
+      "EXP001",
+      "M003",
+      "M004",
+      "M005"
+    ],
+    "local_regression_status": 124,
+    "local_regression_wall_ms": 40011
+  },
+  "decisions": {
+    "greedy": "RETAIN_EXPERIMENTAL_COMPARATOR",
+    "strategy_promotion": "NO_GO",
+    "optional_optimization": "STOP",
+    "special_certified_awards": "DEFERRED",
+    "initial_rewards": "ZERO_REGISTER_INITIAL_DISCOVERIES",
+    "sandbox": "PASS_WITHIN_TESTED_SCOPE",
+    "web_integration": "DEFERRED_M007"
+  },
+  "incidents": [
+    "A0 roadmap extraction failed; recovered read-only",
+    "A3 mypy import resolution failed",
+    "A3-R1 typing recovered without suppressions",
+    "A5 full regression exceeded 40-second local timeout",
+    "A5-R1 previous manifests verified; regression delegated to CI"
+  ],
+  "limitations": [
+    "Direct Game/Match integration not qualified",
+    "Descriptor correctness evaluated on finite fixtures",
+    "Descriptor discrimination, redundancy and cost not fully assessed",
+    "Graph automorphism and distance preservation not qualified",
+    "Competitive mission catalogue not qualified",
+    "Special certified rewards not implemented",
+    "Equal move budgets but unequal computational budgets",
+    "No memory measurement or independent holdout",
+    "No human gameplay qualification",
+    "Local full regression incomplete",
+    "Recorded budget excludes earlier implementation smokes"
+  ],
+  "crc": {
+    "active": true,
+    "scope": "IMPLEMENTED_CORE_WITH_DOCUMENTED_LIMITATIONS",
+    "baseline": "PASS",
+    "advantage": "PARTIAL",
+    "falsification": "NEGATIVE_EVIDENCE_RETAINED",
+    "stop": "ENFORCED",
+    "recorded_execution_ms": 47075,
+    "budget_ms": 120000,
+    "recorded_budget_remaining_ms": 72925,
+    "additional_cost_eur": 0,
+    "automatic_experiment_retries": 0,
+    "planned_remote_ci_runs": 1
+  },
+  "next_mission": "M007"
+}
