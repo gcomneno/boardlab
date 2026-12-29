@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "mission": "HYPERDOMINO-M006",
+  "baseline_commit": "a7ce05f792013413f6affd45bff15ba873957009",
+  "state": "CONTRACT_FROZEN",
+  "crc": {
+    "scope": [
+      "Structural canonicalization",
+      "D01-D08 descriptors",
+      "Six prototype discovery predicates",
+      "History-dependent sessions and undo",
+      "Reward accounting",
+      "Mandatory mission witness verification",
+      "Scientific Sandbox"
+    ],
+    "baseline": [
+      "M002 mathematical core",
+      "M005 geometry",
+      "Random Walk"
+    ],
+    "advantage": "Structural discovery gameplay",
+    "falsification": [
+      "Incorrect equivalence classification",
+      "Incorrect descriptor or property",
+      "Parity violation",
+      "Repeated reward",
+      "Incomplete history restoration",
+      "Invalid mandatory mission witness"
+    ],
+    "stop": [
+      "Unresolved mandatory correctness violation",
+      "Experimental budget exhausted",
+      "Optional technique without demonstrated advantage"
+    ],
+    "budget": {
+      "experimental_seconds": 120,
+      "additional_cost_eur": 0,
+      "planned_remote_ci_runs": 1,
+      "automatic_experiment_retries": 0
+    }
+  },
+  "equivalence": {
+    "group": "D4 x C2",
+    "group_order": 16,
+    "representative": "MINIMUM_SERIALIZATION",
+    "solver_quotient": false,
+    "property_detection": "EXACT_STATE"
+  },
+  "reward_policy": {
+    "initial_reward": 0,
+    "initial_discoveries_registered": true,
+    "new_exact_state": 0,
+    "new_class": 1,
+    "new_property": 10,
+    "new_combination": 25,
+    "new_certified_special": 50,
+    "repeat_reward": false,
+    "competitive_status": "CANDIDATE_UNQUALIFIED"
+  },
+  "experiments": {
+    "EXP007": "MANDATORY_STRUCTURAL_CLASSIFICATION",
+    "EXP008": "MANDATORY_DESCRIPTOR_CORRECTNESS",
+    "EXP009": "MANDATORY_MISSION_WITNESSES",
+    "EXP010": "BOUNDED_RANDOM_AND_GUIDED_COMPARISON",
+    "EXP011": "BOUNDED_SCORING_SCREENING",
+    "EXP012": "DEFERRED_NON_BLOCKING"
+  },
+  "qualification": {
+    "Q06": "MANDATORY",
+    "Q07": "DEFERRED_M007",
+    "competitive_release": "BLOCKED_PENDING_SCORING_QUALIFICATION"
+  },
+  "protected_sources": {
+    "docs/games/hyperdomino/EXPLORATION.md": "b0c56d09b1019068d4e32295dbf441841595b636a3ad1cbe7e68042a6e931710",
+    "docs/games/hyperdomino/QUALIFICATION-PLAN.md": "b9b69f600be0280277935b7bfe09a3ff2f0b40c806b60c4de46c9519dc54c7e0",
+    "docs/games/hyperdomino/SCIENTIFIC-RESEARCH-PLAN.md": "05614a3391e9b891121d969a148f37a2aa36ca1f69552733ee3cc22141446625",
+    "docs/games/hyperdomino/IMPLEMENTATION-ROADMAP.md": "cebae783f7ee4e087776162b9c969b01bc409f1d17c01ad7f15eb00a4955b111",
+    "src/boardlab/games/hyperdomino.py": "35793a0d719d98fcb5e4642da833fde4185b385f77742fc86b361093204e43b2",
+    "src/boardlab/games/hyperdomino_geometry.py": "462e5c02a550f0c6b78dc03ff951534b2f8f493a384e6e9974630163505ea4cf",
+    "research/hyperdomino/m005/SHA256SUMS": "471150a1162c75c9d9aba8768298a7ff474b2f1f4e06670681c4267adaadefcc"
+  }
+}
