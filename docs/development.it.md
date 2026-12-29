@@ -55,6 +55,67 @@ La validazione comprende almeno:
 
 Tutti i controlli devono terminare con successo prima di creare un commit.
 
+## Selezione della CI generale
+
+`.github/workflows/ci.yml` esegue sempre **Select CI jobs** e **Validate
+repository**. La validazione comprende i controlli completi sopra descritti
+e tutti i sette moduli di test JavaScript esistenti di Tre Sigilli (`node --test
+web/tre-sigilli/*.test.mjs web/tre-sigilli/test.mjs`). Sono test di modulo,
+non smoke test di Tre Sigilli in un browser reale; non esiste un job browser
+dedicato a Tre Sigilli. La copertura browser esistente di Dado Goal è specifica
+per quel gioco.
+
+| Job/gruppo | Input verificati |
+| --- | --- |
+| Select CI jobs | Base/head immutabili della PR, intera storia Git, diff completo rispetto al merge-base; selettore e workflow restano input condivisi. |
+| Validate repository | Intero checkout, sorgenti/test/toolchain Python, documentazione e manifest bilingue, moduli di test web Tre Sigilli e fixture. |
+| Android UI Test M1; Build Android debug APK; Build Android unsigned release APK | `android/`, configurazione/wrapper Gradle, dominio condiviso `kotlin/` (source set in `android/app/build.gradle.kts`); fixture Tre Sigilli mantenute prudenzialmente. |
+| kotlin-parity | `kotlin/`, `tests/fixtures/tre_sigilli/`, `scripts/check-kotlin-parity.py`, compilatore verificato. |
+| Dado Goal browser smoke | Harness/lockfile `tests/dado-goal-browser/`, `web/dado-goal/`, Worker `cloudflare/dado-goal/`, migrazioni D1/cataloghi/asset; classificazioni degli script/test Dado già esistenti conservate. |
+
+Lo smoke Dado serve il repository per la sola app Dado; gli import relativi e
+il binding asset del Worker fanno riferimento agli alberi web/Worker Dado.
+La configurazione di build Android e la parity Kotlin non consumano Markdown
+né asset indipendenti di ricerca/web. Il validatore manuale separato della
+distribuzione Dado analizza README/docs; **non** è uno step di questo workflow
+CI e resta necessario per le modifiche alla distribuzione. Gli input di
+documentazione non Markdown (incluso il contratto JSON di distribuzione Dado),
+la configurazione root/toolchain, i nuovi alberi di ricerca/giochi non mappati
+e i sorgenti Python condivisi continuano ad attivare tutti i job opzionali.
+
+I percorsi indipendenti classificati per la sola validazione sono
+`src/chrono_oops/` (policy esistente con workflow separati), `web/tre-sigilli/`,
+`research/tre-sigilli/classic-oracle/`, `research/hyperdomino/exp001/`,
+`README.md` e `README.it.md` nella root, `docs/**/*.md` e il manifest esatto
+`.github/bilingual-docs.json`. Le campagne sperimentali scientifiche restano
+separate: la CI ordinaria non qualifica i risultati della ricerca esaustiva.
+Le modifiche miste sommano i gruppi interessati; qualsiasi input non
+classificato attiva tutti i job. In particolare la PR #180 Hyperdomino modifica
+anche `src/boardlab/` e `tests/`, quindi seleziona ancora tutti i job.
+
+Il selettore stampa i conteggi per classe di percorso o il primo percorso non
+classificato e attiva sempre tutto per eventi non PR o rilevamento del diff
+incompleto/fallito. Considera entrambi i lati delle rinomine e tutti i percorsi
+eliminati. ID dei job, nomi dei check e branch protection non sono modificati;
+i tre nomi Android, Kotlin parity e Dado Goal browser smoke descrivono
+correttamente il rispettivo ambito.
+
+### Confronto della selezione storica (#172)
+
+La PR #171 contiene 32 file modificati (web Tre Sigilli, ricerca, README/docs e
+manifest bilingue). Rieseguendo quella lista esatta con il selettore originale
+si selezionano tutti e tre i gruppi opzionali, coerentemente con il
+[run 51845015155](https://github.com/gcomneno/boardlands/actions/runs/51845015155).
+Il nuovo selettore non seleziona nessuno dei gruppi opzionali estranei: 7 job
+eseguiti diventano 2, mantenendo la validazione e aggiungendo i test di modulo
+Tre Sigilli. Le durate approssimative nei log storici dei cinque job evitati
+sono 199 s (APK unsigned), 424 s (smoke Dado; la issue originale riporta 7m8s),
+339 s (UI Android), 151 s (APK debug) e 21 s (parity Kotlin). La loro somma,
+circa 18m54s di attività registrata dei runner, è una **stima ipotetica**, non
+un risparmio misurato a tempo di orologio né una nuova misurazione. La nuova
+validazione comprende ulteriori operazioni Node; parallelismo, preparazione e
+code dei runner influenzano il tempo trascorso effettivo.
+
 ## Formattazione automatica
 
 Quando Ruff segnala file non formattati:

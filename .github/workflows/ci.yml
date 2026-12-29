@@ -102,6 +102,14 @@ jobs:
       - name: Validate repository
         run: scripts/check-repository.sh
 
+      - name: Set up Node.js 22 for Tre Sigilli module checks
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Verify Tre Sigilli web modules
+        run: node --test web/tre-sigilli/*.test.mjs web/tre-sigilli/test.mjs
+
   kotlin-parity:
     needs: changes
     # Only an explicit false from a successful selector may skip this check.
