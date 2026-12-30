@@ -1,5 +1,7 @@
 # M009 — Post-playtest terminology
 
+[English](PLAYTEST-TERMINOLOGY.md) | [Italiano](PLAYTEST-TERMINOLOGY.it.md)
+
 2026-12-30. Human playtest of candidate 2ce82dd23d2f79561d858e920765120ede434f72 was reported PASS/GO, with a final request to replace player-facing “bit” wording in Italian and English.
 
 The binary model, board geometry, game rules, fixture data and scoring are unchanged.
