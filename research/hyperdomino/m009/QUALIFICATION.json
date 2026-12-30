@@ -1,0 +1,81 @@
+{
+  "mission": "HYPERDOMINO-M009",
+  "date": "2026-12-29",
+  "baseline": "1b5cfc2dd5c02a661d9ec033a8024015d95ed4cd",
+  "status": "RELEASE_CANDIDATE",
+  "crc": {
+    "scope": "Scoring, explicit confirmation, domino-only identity and acceptance",
+    "baseline": "M008 qualified web candidate",
+    "advantage": "Explicit player agency and efficiency feedback",
+    "falsification": "Incorrect scoring, confirmation semantics, regression or unusable interaction",
+    "stop": "Four planned refinements completed or mandatory blocker unresolved",
+    "budget": {
+      "paid_services_eur": 0,
+      "planned_pull_requests": 1,
+      "automatic_ci_retries": 0
+    }
+  },
+  "gameplay_contract": {
+    "score_formula": "floor(1000*(B+1-M)/(B+1+U))",
+    "B": "Original move budget",
+    "M": "Current path length",
+    "U": "Total valid moves attempted minus current path length",
+    "undo_restores_budget": true,
+    "undo_penalizes_score": true,
+    "incorrect_confirmation_consumes_moves": false,
+    "explicit_confirmation_required": true,
+    "confirmed_win_allows_undo": false,
+    "restart_resets_counters": true,
+    "sandbox_scoring": false,
+    "competitive_ranking": false,
+    "scientific_discovery_accounting": "PRESERVED"
+  },
+  "qualification": {
+    "javascript_tests_passed": 113,
+    "historical_javascript_tests_passed": 89,
+    "scoring_property_cases": 139425,
+    "catalogue_levels_passed": 25,
+    "explicit_confirmations_passed": 25,
+    "score_verifications_passed": 25,
+    "responsive_checks_passed": 40,
+    "reconstruction_transitions": 28,
+    "reconstruction_undo_transitions": 28,
+    "structural_touch_transitions": 20,
+    "structural_touch_undo_transitions": 20,
+    "domino_only_modes_passed": 4,
+    "sandbox": "PASS",
+    "keyboard": "PASS",
+    "language_switch": "PASS",
+    "runtime_errors": 0,
+    "human_acceptance": "PASS_USER_REPORTED_QUALITATIVE"
+  },
+  "limitations": {
+    "EXP006": "PARTIAL_QUALITATIVE_ONLY",
+    "human_sample_size": 1,
+    "quantitative_difficulty_calibration": "NOT_ESTABLISHED",
+    "competitive_scoring": "NOT_QUALIFIED",
+    "comprehensive_accessibility": "NOT_ESTABLISHED",
+    "M009_physical_device_details": "NOT_RECORDED"
+  },
+  "mathematical_core_modified": false,
+  "session_policy_modified": true,
+  "automatic_scientific_policy_preserved": true,
+  "catalogues_modified": false,
+  "historical_evidence_preserved": true,
+  "publication": "PENDING",
+  "visual_identity_experiment": {
+    "mission": "M009-C2",
+    "dark_monochrome": "REJECTED_CONCEPT",
+    "light_monochrome": "REJECTED_HUMAN_VISUAL_ACCEPTANCE",
+    "selected_identity": "JADE",
+    "rollback": "EXACT_SHA256_VERIFIED",
+    "additional_regression_required": false
+  },
+  "final_regression": {
+    "javascript_tests_passed": 113,
+    "python_tests_passed": 3082,
+    "python_subtests_passed": 36,
+    "python_duration_seconds": 145.4,
+    "result": "PASS"
+  }
+}

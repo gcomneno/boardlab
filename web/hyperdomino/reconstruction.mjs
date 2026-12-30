@@ -65,10 +65,10 @@ export function createLevel({
   });
 }
 
-function createState(level, configuration, consumed) {
+function createState(level, configuration, consumed, manual = false) {
   const remaining = level.budget - consumed;
 
-  const result =
+  const result = manual ? null :
     configuration === level.target
       ? Outcome.WIN
       : remaining === 0
@@ -88,12 +88,16 @@ export class ReconstructionSession {
   #state;
   #history = [];
 
-  constructor(level) {
+  #manual;
+
+  constructor(level, { manual = false } = {}) {
+    this.#manual = manual;
     this.#level = createLevel(level);
     this.#state = createState(
       this.#level,
       this.#level.initial,
       0,
+      this.#manual,
     );
   }
 
@@ -114,7 +118,7 @@ export class ReconstructionSession {
   }
 
   get isTerminal() {
-    return this.#state.result !== null;
+    return this.#state.result !== null || this.#state.remaining === 0;
   }
 
   legalMoves() {
@@ -152,6 +156,7 @@ export class ReconstructionSession {
       this.#level,
       successor,
       this.#state.consumed + 1,
+      this.#manual,
     );
 
     this.#history.push(this.#state);
@@ -175,6 +180,7 @@ export class ReconstructionSession {
       this.#level,
       this.#level.initial,
       0,
+      this.#manual,
     );
 
     this.#history = [];

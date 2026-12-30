@@ -6,7 +6,6 @@ import {
 
 import {
   createLevel,
-  ReconstructionSession,
 } from "./reconstruction.mjs";
 
 import {
@@ -16,6 +15,7 @@ import {
 } from "./sessions.mjs";
 
 import { discoverProperties } from "./structure.mjs";
+import { GameplaySession } from "./gameplay.mjs";
 
 import { translate } from "./i18n.mjs";
 
@@ -134,7 +134,9 @@ function updateBoard(collection, configuration, interactive) {
     );
     element.classList.toggle("selected", interactive && selected);
 
-    const label = t("bitLabel", { cell, depth, value }) +
+    const label = t("bitLabel", {
+      cell, depth, value: t(value === 1 ? "markedHalf" : "emptyHalf"),
+    }) +
       (interactive && mismatch
         ? t(mode === "symmetry" ? "mixedLabel" : "mismatchLabel")
         : "");
@@ -205,6 +207,12 @@ function render() {
 
   byId("remaining").textContent = sandbox ? "∞" : String(state.remaining);
   byId("consumed").textContent = String(state.consumed);
+  byId("undone-metric").hidden = sandbox;
+  byId("score-metric").hidden = sandbox;
+  byId("undone").textContent = String(state.undone ?? 0);
+  byId("score").textContent = String(state.efficiency ?? "—");
+  byId("domino").hidden = sandbox;
+  byId("domino").disabled = sandbox || session.isTerminal;
 
   const discovered = exploration
     ? state.discoveredProperties
@@ -250,7 +258,8 @@ function render() {
     t(symmetry ? "mixedOrbit" : "mismatch");
 
   document.querySelector('[data-i18n="rulesText"]').textContent =
-    t(reconstruction ? "rulesText" : `${mode}Rules`);
+    t(reconstruction ? "rulesText" : `${mode}Rules`) +
+    (sandbox ? "" : " " + t("confirmationRules"));
 
   byId("selection").textContent = t("selection", {
     cell: selectedCell,
@@ -262,9 +271,11 @@ function render() {
   status.dataset.result = state.result ?? "ongoing";
 
   status.textContent = t(
-    state.result ?? (legal.length === 0
-      ? "stuck"
-      : mode === "reconstruction" ? "ongoing" : `${mode}Ongoing`),
+    state.result ??
+      (state.rejected ? "confirmationRejected"
+        : !sandbox && state.remaining === 0 ? "confirmationRequired"
+        : legal.length === 0 ? "stuck"
+        : mode === "reconstruction" ? "ongoing" : `${mode}Ongoing`),
   );
 
   for (const button of operatorButtons) {
@@ -329,23 +340,14 @@ function startLevel(id) {
     throw new RangeError("Unknown level");
   }
 
-  session = mode === "reconstruction"
-    ? new ReconstructionSession(level)
-    : mode === "symmetry"
-      ? new SymmetrySession(level)
-      : mode === "exploration"
-        ? new ExplorationSession(level)
-        : new ScientificSandbox(level.initial);
+  session = mode === "sandbox"
+    ? new ScientificSandbox(level.initial)
+    : new GameplaySession(mode, level);
   selectedCell = 0;
   selectedDepth = 0;
 
   render();
 }
-
-byId("visual-style").addEventListener("change", (event) => {
-  document.body.dataset.visualStyle =
-    event.target.value === "numeric" ? "numeric" : "domino";
-});
 
 byId("language").addEventListener("change", (event) => {
   language = event.target.value === "en" ? "en" : "it";
@@ -368,6 +370,13 @@ byId("restart").addEventListener("click", () => {
     session.restart();
     selectedCell = 0;
     selectedDepth = 0;
+    render();
+  }
+});
+
+byId("domino").addEventListener("click", () => {
+  if (session && mode !== "sandbox" && !session.isTerminal) {
+    session.confirm();
     render();
   }
 });

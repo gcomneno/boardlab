@@ -547,12 +547,12 @@ footer {
 
 
 /* M008: domino identity; pairs are presentation only. */
-body[data-visual-style="domino"] .board {
+.board {
   row-gap: 0;
   column-gap: 5px;
 }
 
-body[data-visual-style="domino"] .bit {
+.bit {
   background: #eee9db;
   color: transparent;
   border: 1px solid #b6b1a3;
@@ -560,17 +560,17 @@ body[data-visual-style="domino"] .bit {
   touch-action: manipulation;
 }
 
-body[data-visual-style="domino"] .bit[data-half="upper"] {
+.bit[data-half="upper"] {
   border-radius: 6px 6px 0 0;
   border-bottom-color: #88867b;
 }
 
-body[data-visual-style="domino"] .bit[data-half="lower"] {
+.bit[data-half="lower"] {
   border-radius: 0 0 6px 6px;
   margin-bottom: 5px;
 }
 
-body[data-visual-style="domino"] .bit.one::before {
+.bit.one::before {
   content: "";
   position: absolute;
   width: 29%;
@@ -582,43 +582,43 @@ body[data-visual-style="domino"] .bit.one::before {
   transform: translate(-50%, -50%);
 }
 
-body[data-visual-style="domino"] .bit.selected-column {
+.bit.selected-column {
   background: #c6ead5;
 }
 
-body[data-visual-style="domino"] button.bit:hover:not(:disabled) {
+button.bit:hover:not(:disabled) {
   background: #a9dec1;
   color: transparent;
 }
 
-body[data-visual-style="domino"] .bit.selected {
+.bit.selected {
   outline: 3px solid #397f5d;
   outline-offset: -3px;
   z-index: 1;
 }
 
-body[data-visual-style="domino"] .bit.mismatch {
+.bit.mismatch {
   border-color: #a65c00;
   box-shadow: inset 0 0 0 1px #a65c00;
 }
 
-body[data-visual-style="domino"] .bit.mismatch::after {
+.bit.mismatch::after {
   color: #854900;
 }
 
-body[data-visual-style="domino"] button.bit:focus-visible {
+button.bit:focus-visible {
   outline: 3px solid white;
   outline-offset: 1px;
 }
 
-body[data-visual-style="domino"] .sample.zero,
-body[data-visual-style="domino"] .sample.one {
+.sample.zero,
+.sample.one {
   position: relative;
   background: #eee9db;
   color: transparent;
 }
 
-body[data-visual-style="domino"] .sample.one::before {
+.sample.one::before {
   content: "";
   position: absolute;
   width: 8px;
@@ -644,5 +644,46 @@ body[data-visual-style="domino"] .sample.one::before {
 
   .settings #restart {
     grid-column: 1 / -1;
+  }
+}
+
+
+/* M009: permanent domino presentation and gameplay controls. */
+[hidden] {
+  display: none !important;
+}
+
+.metrics {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+#domino {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.5rem;
+  background: #c6ead5;
+  color: #10241f;
+  border: 2px solid #79b99a;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+#domino:disabled {
+  opacity: 0.5;
+}
+
+#domino:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+#score {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

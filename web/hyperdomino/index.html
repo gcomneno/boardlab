@@ -9,12 +9,12 @@
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
 </head>
-<body data-visual-style="domino">
+<body>
   <main class="shell">
     <header class="hero">
       <p class="eyebrow">GIADAWARE · BOARDLANDS</p>
       <h1>HYPERDOMINO</h1>
-      <p data-i18n="subtitle">Sessantaquattro bit. Una configurazione da ricostruire.</p>
+      <p data-i18n="subtitle">Trentadue tessere. Trasforma, ricostruisci, esplora.</p>
       <span class="mode" id="mode-label">Ricostruzione</span>
     </header>
 
@@ -39,13 +39,6 @@
         <span data-i18n="level">Livello</span>
         <select id="level" disabled></select>
       </label>
-      <label>
-        <span data-i18n="visualStyle">Visualizzazione</span>
-        <select id="visual-style">
-          <option value="domino" data-i18n="dominoStyle">Domino</option>
-          <option value="numeric" data-i18n="numericStyle">Binaria</option>
-        </select>
-      </label>
       <button id="restart" type="button" disabled data-i18n="restart">
         Ricomincia
       </button>
@@ -61,8 +54,16 @@
         <strong id="consumed">—</strong>
       </div>
       <div class="metric">
-        <span id="feedback-label" data-i18n="differences">Bit differenti</span>
+        <span id="feedback-label" data-i18n="differences">Tessere differenti</span>
         <strong id="differences">—</strong>
+      </div>
+      <div class="metric" id="undone-metric">
+        <span data-i18n="undone">Mosse annullate</span>
+        <strong id="undone">0</strong>
+      </div>
+      <div class="metric" id="score-metric">
+        <span data-i18n="score">Punteggio</span>
+        <strong id="score">—</strong>
       </div>
     </section>
 
@@ -73,11 +74,11 @@
         </h2>
         <div id="current-board" class="board"
              role="group" aria-labelledby="current-title"></div>
-        <code id="current-hex" class="hex"></code>
+        <code id="current-hex" class="hex" hidden></code>
     <section class="controls">
       <h2 data-i18n="operators">Operatori</h2>
       <p data-i18n="selectionHelp">
-        Seleziona un bit della configurazione corrente.
+        Seleziona una metà di tessera della configurazione corrente.
       </p>
       <p id="selection" aria-live="polite"></p>
 
@@ -100,7 +101,7 @@
         </button>
         <button type="button" data-operator="T" disabled>
           <strong>T ↔</strong>
-          <span data-i18n="swapBits">Scambia bit</span>
+          <span data-i18n="swapBits">Scambia metà di tessera</span>
         </button>
         <button type="button" data-operator="C" hidden disabled>
           <strong>C</strong>
@@ -112,6 +113,10 @@
         S e T agiscono sulla cella selezionata e su quella alla sua destra.
       </p>
 
+      <button id="domino" type="button" disabled>
+        DOMINO!
+      </button>
+
       <button id="undo" type="button" disabled data-i18n="undo">
         Annulla ultima mossa
       </button>
@@ -121,7 +126,7 @@
         <h2 id="target-title" data-i18n="target">Obiettivo</h2>
         <div id="target-board" class="board"
              role="group" aria-labelledby="target-title"></div>
-        <code id="target-hex" class="hex"></code>
+        <code id="target-hex" class="hex" hidden></code>
       </article>
     </section>
 
@@ -137,8 +142,8 @@
     </section>
 
     <section class="legend" id="legend">
-      <span><i class="sample zero">0</i> Bit 0</span>
-      <span><i class="sample one">1</i> Bit 1</span>
+      <span><i class="sample zero" aria-hidden="true"></i> <span data-i18n="emptyHalf">Vuoto</span></span>
+      <span><i class="sample one" aria-hidden="true"></i> <span data-i18n="markedHalf">Punto</span></span>
       <span id="mismatch-legend"><i class="sample mismatch">!</i>
         <span data-i18n="mismatch">Differenza</span>
       </span>
@@ -152,7 +157,8 @@
         Riproduci esattamente l'obiettivo entro il budget.
         Ogni trasformazione effettiva costa una mossa.
         Le mosse inefficaci non sono consentite.
-        La popolazione dei bit rimane invariata.
+        Il numero di metà con un punto rimane invariato.
+        Le differenze sono contate per metà di tessera.
       </p>
       <p data-i18n="qualification">
         I livelli disponibili hanno una soluzione verificata,

@@ -1,0 +1,576 @@
+TAP version 13
+# Subtest: reference fixture contract
+ok 1 - reference fixture contract
+  ---
+  duration_ms: 2.098161
+  ...
+# Subtest: Python parity: 0000000000000000 / conservative
+ok 2 - Python parity: 0000000000000000 / conservative
+  ---
+  duration_ms: 4.426693
+  ...
+# Subtest: Python parity: 0000000000000000 / extended
+ok 3 - Python parity: 0000000000000000 / extended
+  ---
+  duration_ms: 6.177132
+  ...
+# Subtest: Python parity: ffffffffffffffff / conservative
+ok 4 - Python parity: ffffffffffffffff / conservative
+  ---
+  duration_ms: 5.272598
+  ...
+# Subtest: Python parity: ffffffffffffffff / extended
+ok 5 - Python parity: ffffffffffffffff / extended
+  ---
+  duration_ms: 6.963676
+  ...
+# Subtest: Python parity: 8000000000000000 / conservative
+ok 6 - Python parity: 8000000000000000 / conservative
+  ---
+  duration_ms: 6.738086
+  ...
+# Subtest: Python parity: 8000000000000000 / extended
+ok 7 - Python parity: 8000000000000000 / extended
+  ---
+  duration_ms: 5.583281
+  ...
+# Subtest: Python parity: 0100000000000080 / conservative
+ok 8 - Python parity: 0100000000000080 / conservative
+  ---
+  duration_ms: 3.712305
+  ...
+# Subtest: Python parity: 0100000000000080 / extended
+ok 9 - Python parity: 0100000000000080 / extended
+  ---
+  duration_ms: 5.011528
+  ...
+# Subtest: Python parity: aaaaaaaaaaaaaaaa / conservative
+ok 10 - Python parity: aaaaaaaaaaaaaaaa / conservative
+  ---
+  duration_ms: 5.989502
+  ...
+# Subtest: Python parity: aaaaaaaaaaaaaaaa / extended
+ok 11 - Python parity: aaaaaaaaaaaaaaaa / extended
+  ---
+  duration_ms: 6.314142
+  ...
+# Subtest: Python parity: 5555555555555555 / conservative
+ok 12 - Python parity: 5555555555555555 / conservative
+  ---
+  duration_ms: 4.987184
+  ...
+# Subtest: Python parity: 5555555555555555 / extended
+ok 13 - Python parity: 5555555555555555 / extended
+  ---
+  duration_ms: 5.42656
+  ...
+# Subtest: Python parity: ff00000000000000 / conservative
+ok 14 - Python parity: ff00000000000000 / conservative
+  ---
+  duration_ms: 11.488105
+  ...
+# Subtest: Python parity: ff00000000000000 / extended
+ok 15 - Python parity: ff00000000000000 / extended
+  ---
+  duration_ms: 7.488448
+  ...
+# Subtest: Python parity: a53cc35a9966f00f / conservative
+ok 16 - Python parity: a53cc35a9966f00f / conservative
+  ---
+  duration_ms: 5.418574
+  ...
+# Subtest: Python parity: a53cc35a9966f00f / extended
+ok 17 - Python parity: a53cc35a9966f00f / extended
+  ---
+  duration_ms: 5.739773
+  ...
+# Subtest: Python parity: 4b3c5ac39966f00f / conservative
+ok 18 - Python parity: 4b3c5ac39966f00f / conservative
+  ---
+  duration_ms: 5.842714
+  ...
+# Subtest: Python parity: 4b3c5ac39966f00f / extended
+ok 19 - Python parity: 4b3c5ac39966f00f / extended
+  ---
+  duration_ms: 5.316784
+  ...
+# Subtest: Python parity: 0123456789abcdef / conservative
+ok 20 - Python parity: 0123456789abcdef / conservative
+  ---
+  duration_ms: 5.550321
+  ...
+# Subtest: Python parity: 0123456789abcdef / extended
+ok 21 - Python parity: 0123456789abcdef / extended
+  ---
+  duration_ms: 5.621957
+  ...
+# Subtest: Python parity: 8040201008040201 / conservative
+ok 22 - Python parity: 8040201008040201 / conservative
+  ---
+  duration_ms: 4.979598
+  ...
+# Subtest: Python parity: 8040201008040201 / extended
+ok 23 - Python parity: 8040201008040201 / extended
+  ---
+  duration_ms: 5.683667
+  ...
+# Subtest: Python parity: 8142241818244281 / conservative
+ok 24 - Python parity: 8142241818244281 / conservative
+  ---
+  duration_ms: 5.701714
+  ...
+# Subtest: Python parity: 8142241818244281 / extended
+ok 25 - Python parity: 8142241818244281 / extended
+  ---
+  duration_ms: 5.104268
+  ...
+# Subtest: parameterized action counts and uniqueness
+ok 26 - parameterized action counts and uniqueness
+  ---
+  duration_ms: 0.890711
+  ...
+# Subtest: invalid configurations and indices are rejected
+ok 27 - invalid configurations and indices are rejected
+  ---
+  duration_ms: 1.114323
+  ...
+# Subtest: operator and universe boundaries
+ok 28 - operator and universe boundaries
+  ---
+  duration_ms: 0.746056
+  ...
+# Subtest: public transition values are immutable
+ok 29 - public transition values are immutable
+  ---
+  duration_ms: 3.353945
+  ...
+# SCORING_PROPERTY_CASES=139425
+# Subtest: Scoring reference values
+ok 30 - Scoring reference values
+  ---
+  duration_ms: 2.371769
+  ...
+# Subtest: Scoring bounds and monotonicity
+ok 31 - Scoring bounds and monotonicity
+  ---
+  duration_ms: 79.543234
+  ...
+# Subtest: Invalid scoring counters are rejected
+ok 32 - Invalid scoring counters are rejected
+  ---
+  duration_ms: 0.583092
+  ...
+# Subtest: Winning configuration requires explicit confirmation
+ok 33 - Winning configuration requires explicit confirmation
+  ---
+  duration_ms: 2.13588
+  ...
+# Subtest: Undo cannot erase attempted moves
+ok 34 - Undo cannot erase attempted moves
+  ---
+  duration_ms: 0.418609
+  ...
+# Subtest: Wrong confirmation does not consume moves
+ok 35 - Wrong confirmation does not consume moves
+  ---
+  duration_ms: 0.245214
+  ...
+# Subtest: Last available move can still be confirmed
+ok 36 - Last available move can still be confirmed
+  ---
+  duration_ms: 0.297128
+  ...
+# Subtest: Exhausted unsuccessful board permits recovery
+ok 37 - Exhausted unsuccessful board permits recovery
+  ---
+  duration_ms: 0.328881
+  ...
+# Subtest: Illegal and ineffective moves do not count
+ok 38 - Illegal and ineffective moves do not count
+  ---
+  duration_ms: 0.423293
+  ...
+# Subtest: Restart clears gameplay counters and result
+ok 39 - Restart clears gameplay counters and result
+  ---
+  duration_ms: 0.39345
+  ...
+# Subtest: Initially solved zero-budget level needs confirmation
+ok 40 - Initially solved zero-budget level needs confirmation
+  ---
+  duration_ms: 0.33348
+  ...
+# Subtest: symmetry S01: witness and explicit confirmation
+ok 41 - symmetry S01: witness and explicit confirmation
+  ---
+  duration_ms: 8.54725
+  ...
+# Subtest: symmetry S02: witness and explicit confirmation
+ok 42 - symmetry S02: witness and explicit confirmation
+  ---
+  duration_ms: 6.053453
+  ...
+# Subtest: symmetry S03: witness and explicit confirmation
+ok 43 - symmetry S03: witness and explicit confirmation
+  ---
+  duration_ms: 2.09977
+  ...
+# Subtest: symmetry S04: witness and explicit confirmation
+ok 44 - symmetry S04: witness and explicit confirmation
+  ---
+  duration_ms: 1.907566
+  ...
+# Subtest: symmetry S05: witness and explicit confirmation
+ok 45 - symmetry S05: witness and explicit confirmation
+  ---
+  duration_ms: 2.850579
+  ...
+# Subtest: symmetry S06: witness and explicit confirmation
+ok 46 - symmetry S06: witness and explicit confirmation
+  ---
+  duration_ms: 4.921523
+  ...
+# Subtest: symmetry S07: witness and explicit confirmation
+ok 47 - symmetry S07: witness and explicit confirmation
+  ---
+  duration_ms: 6.208997
+  ...
+# Subtest: exploration E01: witness and explicit confirmation
+ok 48 - exploration E01: witness and explicit confirmation
+  ---
+  duration_ms: 7.284252
+  ...
+# Subtest: exploration E02: witness and explicit confirmation
+ok 49 - exploration E02: witness and explicit confirmation
+  ---
+  duration_ms: 6.129994
+  ...
+# Subtest: exploration E03: witness and explicit confirmation
+ok 50 - exploration E03: witness and explicit confirmation
+  ---
+  duration_ms: 5.076134
+  ...
+# Subtest: exploration E04: witness and explicit confirmation
+ok 51 - exploration E04: witness and explicit confirmation
+  ---
+  duration_ms: 10.563766
+  ...
+# Subtest: exploration E05: witness and explicit confirmation
+ok 52 - exploration E05: witness and explicit confirmation
+  ---
+  duration_ms: 7.878105
+  ...
+# Subtest: exploration E06: witness and explicit confirmation
+ok 53 - exploration E06: witness and explicit confirmation
+  ---
+  duration_ms: 11.20254
+  ...
+# Subtest: Python session parity: R1-01
+ok 54 - Python session parity: R1-01
+  ---
+  duration_ms: 8.478073
+  ...
+# Subtest: Python session parity: R1-02
+ok 55 - Python session parity: R1-02
+  ---
+  duration_ms: 8.761418
+  ...
+# Subtest: Python session parity: R1-04
+ok 56 - Python session parity: R1-04
+  ---
+  duration_ms: 22.324717
+  ...
+# Subtest: Python session parity: R2-01
+ok 57 - Python session parity: R2-01
+  ---
+  duration_ms: 6.812482
+  ...
+# Subtest: Python session parity: R2-02
+ok 58 - Python session parity: R2-02
+  ---
+  duration_ms: 3.860959
+  ...
+# Subtest: Python session parity: R2-04
+ok 59 - Python session parity: R2-04
+  ---
+  duration_ms: 12.25908
+  ...
+# Subtest: Python session parity: R3-01
+ok 60 - Python session parity: R3-01
+  ---
+  duration_ms: 2.88981
+  ...
+# Subtest: Python session parity: R3-02
+ok 61 - Python session parity: R3-02
+  ---
+  duration_ms: 8.513481
+  ...
+# Subtest: Python session parity: R3-04
+ok 62 - Python session parity: R3-04
+  ---
+  duration_ms: 11.849383
+  ...
+# Subtest: Python session parity: R4-01
+ok 63 - Python session parity: R4-01
+  ---
+  duration_ms: 2.775806
+  ...
+# Subtest: Python session parity: R4-02
+ok 64 - Python session parity: R4-02
+  ---
+  duration_ms: 5.265071
+  ...
+# Subtest: Python session parity: R4-04
+ok 65 - Python session parity: R4-04
+  ---
+  duration_ms: 18.127721
+  ...
+# Subtest: last move wins before budget exhaustion
+ok 66 - last move wins before budget exhaustion
+  ---
+  duration_ms: 0.444321
+  ...
+# Subtest: budget exhaustion loses and undo restores ongoing state
+ok 67 - budget exhaustion loses and undo restores ongoing state
+  ---
+  duration_ms: 0.432931
+  ...
+# Subtest: initial goal takes precedence over zero budget
+ok 68 - initial goal takes precedence over zero budget
+  ---
+  duration_ms: 0.523936
+  ...
+# Subtest: unsolved zero-budget level loses immediately
+ok 69 - unsolved zero-budget level loses immediately
+  ---
+  duration_ms: 0.400253
+  ...
+# Subtest: empty alphabet does not imply a terminal result
+ok 70 - empty alphabet does not imply a terminal result
+  ---
+  duration_ms: 0.898742
+  ...
+# Subtest: illegal moves preserve state and history
+ok 71 - illegal moves preserve state and history
+  ---
+  duration_ms: 0.714129
+  ...
+# Subtest: level validation rejects invalid population and alphabet
+ok 72 - level validation rejects invalid population and alphabet
+  ---
+  duration_ms: 0.625493
+  ...
+# Subtest: budget must be a nonnegative safe integer
+ok 73 - budget must be a nonnegative safe integer
+  ---
+  duration_ms: 0.665203
+  ...
+# Subtest: level and session snapshots are immutable
+ok 74 - level and session snapshots are immutable
+  ---
+  duration_ms: 0.522699
+  ...
+# Subtest: Structural parity: 0000000000000000
+ok 75 - Structural parity: 0000000000000000
+  ---
+  duration_ms: 11.446365
+  ...
+# Subtest: Structural parity: ffffffffffffffff
+ok 76 - Structural parity: ffffffffffffffff
+  ---
+  duration_ms: 5.750475
+  ...
+# Subtest: Structural parity: 8000000000000000
+ok 77 - Structural parity: 8000000000000000
+  ---
+  duration_ms: 5.392628
+  ...
+# Subtest: Structural parity: 0100000000000080
+ok 78 - Structural parity: 0100000000000080
+  ---
+  duration_ms: 7.802546
+  ...
+# Subtest: Structural parity: aaaaaaaaaaaaaaaa
+ok 79 - Structural parity: aaaaaaaaaaaaaaaa
+  ---
+  duration_ms: 7.139808
+  ...
+# Subtest: Structural parity: 5555555555555555
+ok 80 - Structural parity: 5555555555555555
+  ---
+  duration_ms: 6.081539
+  ...
+# Subtest: Structural parity: ff00000000000000
+ok 81 - Structural parity: ff00000000000000
+  ---
+  duration_ms: 5.264002
+  ...
+# Subtest: Structural parity: a53cc35a9966f00f
+ok 82 - Structural parity: a53cc35a9966f00f
+  ---
+  duration_ms: 7.032885
+  ...
+# Subtest: Structural parity: 0123456789abcdef
+ok 83 - Structural parity: 0123456789abcdef
+  ---
+  duration_ms: 7.05243
+  ...
+# Subtest: Structural parity: 8040201008040201
+ok 84 - Structural parity: 8040201008040201
+  ---
+  duration_ms: 4.959527
+  ...
+# Subtest: Structural parity: 8142241818244281
+ok 85 - Structural parity: 8142241818244281
+  ---
+  duration_ms: 4.378122
+  ...
+# Subtest: Structural parity: 00f0f0f0f0f0f0f0
+ok 86 - Structural parity: 00f0f0f0f0f0f0f0
+  ---
+  duration_ms: 5.253313
+  ...
+# Subtest: Structural parity: fff0f0f0f0f0f0f0
+ok 87 - Structural parity: fff0f0f0f0f0f0f0
+  ---
+  duration_ms: 5.299255
+  ...
+# Subtest: Structural parity: aa55000000000000
+ok 88 - Structural parity: aa55000000000000
+  ---
+  duration_ms: 5.408789
+  ...
+# Subtest: All 256 byte periods
+ok 89 - All 256 byte periods
+  ---
+  duration_ms: 0.842693
+  ...
+# Subtest: Weight compatibility: CENTRAL_SYMMETRY
+ok 90 - Weight compatibility: CENTRAL_SYMMETRY
+  ---
+  duration_ms: 10.986916
+  ...
+# Subtest: Weight compatibility: DIAGONAL_SYMMETRY
+ok 91 - Weight compatibility: DIAGONAL_SYMMETRY
+  ---
+  duration_ms: 8.886231
+  ...
+# Subtest: Weight compatibility: DOUBLE_MIRROR
+ok 92 - Weight compatibility: DOUBLE_MIRROR
+  ---
+  duration_ms: 3.024316
+  ...
+# Subtest: Weight compatibility: FULL_D4
+ok 93 - Weight compatibility: FULL_D4
+  ---
+  duration_ms: 1.93753
+  ...
+# Subtest: Weight compatibility: HORIZONTAL_MIRROR
+ok 94 - Weight compatibility: HORIZONTAL_MIRROR
+  ---
+  duration_ms: 4.929983
+  ...
+# Subtest: Weight compatibility: QUARTER_TURN
+ok 95 - Weight compatibility: QUARTER_TURN
+  ---
+  duration_ms: 2.206762
+  ...
+# Subtest: Weight compatibility: VERTICAL_MIRROR
+ok 96 - Weight compatibility: VERTICAL_MIRROR
+  ---
+  duration_ms: 4.996561
+  ...
+# Subtest: Symmetry witness: S01
+ok 97 - Symmetry witness: S01
+  ---
+  duration_ms: 3.335505
+  ...
+# Subtest: Symmetry witness: S02
+ok 98 - Symmetry witness: S02
+  ---
+  duration_ms: 2.399252
+  ...
+# Subtest: Symmetry witness: S03
+ok 99 - Symmetry witness: S03
+  ---
+  duration_ms: 1.725793
+  ...
+# Subtest: Symmetry witness: S04
+ok 100 - Symmetry witness: S04
+  ---
+  duration_ms: 1.83304
+  ...
+# Subtest: Symmetry witness: S05
+ok 101 - Symmetry witness: S05
+  ---
+  duration_ms: 2.078708
+  ...
+# Subtest: Symmetry witness: S06
+ok 102 - Symmetry witness: S06
+  ---
+  duration_ms: 1.729478
+  ...
+# Subtest: Symmetry witness: S07
+ok 103 - Symmetry witness: S07
+  ---
+  duration_ms: 1.817934
+  ...
+# Subtest: Exploration parity: E01
+ok 104 - Exploration parity: E01
+  ---
+  duration_ms: 4.609625
+  ...
+# Subtest: Exploration parity: E02
+ok 105 - Exploration parity: E02
+  ---
+  duration_ms: 4.724024
+  ...
+# Subtest: Exploration parity: E03
+ok 106 - Exploration parity: E03
+  ---
+  duration_ms: 4.422866
+  ...
+# Subtest: Exploration parity: E04
+ok 107 - Exploration parity: E04
+  ---
+  duration_ms: 4.371222
+  ...
+# Subtest: Exploration parity: E05
+ok 108 - Exploration parity: E05
+  ---
+  duration_ms: 4.572804
+  ...
+# Subtest: Exploration parity: E06
+ok 109 - Exploration parity: E06
+  ---
+  duration_ms: 4.353422
+  ...
+# Subtest: Exploration parity: repeat-reward
+ok 110 - Exploration parity: repeat-reward
+  ---
+  duration_ms: 9.512253
+  ...
+# Subtest: Exploration parity: same-class-new-property
+ok 111 - Exploration parity: same-class-new-property
+  ---
+  duration_ms: 4.615494
+  ...
+# Subtest: Public catalogue contains verified challenges only
+ok 112 - Public catalogue contains verified challenges only
+  ---
+  duration_ms: 0.379933
+  ...
+# Subtest: Sandbox reference trace and complete undo
+ok 113 - Sandbox reference trace and complete undo
+  ---
+  duration_ms: 1.517111
+  ...
+1..113
+# tests 113
+# suites 0
+# pass 113
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 575.948832

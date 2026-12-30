@@ -49,22 +49,37 @@ compresi i risultati sperimentali negativi e inconcludenti.
 La candidata al rilascio Web comprende tutte e tre le
 modalità di gioco, 25 livelli verificati e un laboratorio libero.
 
-La visualizzazione Domino predefinita raggruppa 64 bit
-indipendenti in 32 tessere grafiche. La visualizzazione
-binaria rimane disponibile. Cambiare visualizzazione
-non modifica lo stato del gioco.
+La visualizzazione Domino permanente raggruppa 64 bit
+indipendenti in 32 tessere grafiche. La visualizzazione numerica
+non è più disponibile. La rappresentazione matematica sottostante
+rimane invariata.
 
-Seleziona un bit, quindi applica un operatore disponibile.
-R ruota una colonna, F ne inverte la profondità, S scambia
-colonne adiacenti, T scambia bit adiacenti alla profondità
-selezionata e C complementa una colonna nelle modalità estese.
-Sono disponibili annullamento e riavvio.
+Seleziona una metà della tessera, quindi applica un operatore
+disponibile. R ruota una colonna, F ne inverte la profondità,
+S scambia colonne adiacenti, T scambia bit adiacenti alla
+profondità selezionata e C complementa una colonna nelle modalità estese.
 
-L'ispezione visiva desktop, la qualificazione automatizzata
-del browser, la navigazione da tastiera e i controlli touch
-simulati sono stati superati.
-Il playtest umano e il touch su smartphone reale sono stati
-superati secondo l'accettazione dichiarata dall'utente.
+Premi DOMINO! per confermare esplicitamente l'obiettivo.
+Una conferma errata non consuma mosse.
+Se il budget è esaurito, conferma il tabellone oppure annulla.
+Una vittoria confermata conclude il tentativo.
+
+Il punteggio di efficienza viene assegnato soltanto dopo
+una vittoria confermata. È la parte intera inferiore di 1000
+moltiplicato per il budget residuo più uno, diviso per il budget
+originario più uno più il numero di mosse annullate.
+
+L'annullamento ripristina il budget delle mosse ma riduce
+il punteggio finale. Il riavvio azzera il tentativo e i contatori.
+L'Esplorazione conserva la contabilità scientifica separata
+delle scoperte. Il laboratorio libero non assegna punteggi
+di efficienza.
+
+La qualificazione automatizzata del browser è stata superata
+per tutti i 25 livelli, comprese conferma esplicita, punteggio,
+annullamento e riavvio. Navigazione da tastiera, touch simulato
+e controlli responsive sono stati superati.
+L'accettazione umana è stata dichiarata PASS.
 
 La calibrazione della difficoltà umana rimane incompleta.
 Il punteggio competitivo non è qualificato.
