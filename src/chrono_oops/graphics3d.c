@@ -3050,16 +3050,15 @@ int main(int argc, char **argv)
                 22.0f, 0.3f, RAYWHITE
             );
 
-            DrawTextEx(
-                regular,
-                won
-                    ? (english ? "The timeline can finally breathe again."
-                               : "La linea temporale puo' finalmente respirare.")
-                    : (english ? "Time moves on. The pigeon is doing fine."
-                               : "Il tempo passa. Il piccione sta benissimo."),
-                (Vector2){225.0f, 342.0f},
-                20.0f, 0.3f, LIGHTGRAY
-            );
+            if (won) {
+                DrawTextEx(
+                    regular,
+                    english ? "The timeline can finally breathe again."
+                            : "La linea temporale puo' finalmente respirare.",
+                    (Vector2){225.0f, 342.0f},
+                    20.0f, 0.3f, LIGHTGRAY
+                );
+            }
 
             DrawTextEx(
                 regular,
