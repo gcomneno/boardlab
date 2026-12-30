@@ -236,11 +236,13 @@ try{
    if(id===-2){await key('r');await key('Tab');menuOpen=true;}
    else if(id===-1){await key(' ');}
    else {
-    if(!menuOpen) await key('Tab');
+    if(!menuOpen) { await key('Tab'); menuOpen=true; }
     await hitMission(m,id);
-    menuOpen=false; // Accepted actions uncover the scene during playback.
    }
    await expectedAt(m,ref,i++);
+   // A rejected action leaves Actions open; only success closes it.
+   if(id>=0) menuOpen=!/\bresult=0\b/.test(ref[i-1]);
+   if(id===-1 && m>=4 && ref[i-1].endsWith('changed=1')) menuOpen=false;
    if(id>=0 || ref[i-1].endsWith('changed=1')){await p.waitForTimeout(3400);}
   }
   assert.deepEqual(trace(m),ref);
@@ -310,16 +312,18 @@ try{
  await key('Tab');
  const prior=trace(4).length-1; // already opened from selector after reload
  assert.equal(trace(4)[prior],failRef[0]);
+ let failMenuOpen=true; // The initial Tab above opened the menu.
  for(let j=0;j<failRoute.length;j++){
   const id=failRoute[j];
   if(id===-1)await key(' ');
   else {
-   // The previous accepted action closed the menu.
-   if(j>0) await key('Tab');
+   if(!failMenuOpen) { await key('Tab'); failMenuOpen=true; }
    await hitMission(4,id);
   }
   await wait(()=>trace(4).length>prior+j+1,'failure route '+j);
   assert.equal(trace(4)[prior+j+1],failRef[j+1]);
+  if(id>=0) failMenuOpen=!/\bresult=0\b/.test(failRef[j+1]);
+  if(id===-1 && failRef[j+1].endsWith('changed=1')) failMenuOpen=false;
   if(id>=0 || failRef[j+1].endsWith('changed=1'))await p.waitForTimeout(3400);
  }
  await verifyAbort('/progress.v1');
