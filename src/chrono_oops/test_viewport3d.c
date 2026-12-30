@@ -23,6 +23,24 @@ static void check(int w, int h)
         assert(chrono_viewport3d_action(x, y) == i);
     }
     assert(chrono_viewport3d_action(640, 100) == -1);
+    for(int i=0;i<5;++i){
+        float mx=CHRONO_MISSION_CARD_X+10;
+        float my=CHRONO_MISSION_CARD_Y+i*CHRONO_MISSION_CARD_STEP+10;
+        assert(chrono_viewport3d_pointer(v,v.x+mx*v.scale,v.y+my*v.scale,&x,&y));
+        assert(chrono_viewport3d_mission_card(x,y)==i+1);
+    }
+    assert(!chrono_viewport3d_mission_card(CHRONO_MISSION_CARD_X+10,
+        CHRONO_MISSION_CARD_Y+CHRONO_MISSION_CARD_HEIGHT+2));
+    assert(chrono_viewport3d_mission_back(CHRONO_MISSION_BACK_X+1,CHRONO_MISSION_BACK_Y+1));
+    assert(!chrono_viewport3d_mission_card(CHRONO_MISSION_BACK_X+1,CHRONO_MISSION_BACK_Y+1));
+    for(int i=0;i<2;++i){
+        float ox=CHRONO_SETUP_OPTION_X+10;
+        float oy=CHRONO_SETUP_OPTION_Y+i*CHRONO_SETUP_OPTION_STEP+10;
+        assert(chrono_viewport3d_pointer(v,v.x+ox*v.scale,v.y+oy*v.scale,&x,&y));
+        assert(chrono_viewport3d_setup_option(x,y)==i+1);
+    }
+    assert(!chrono_viewport3d_setup_option(CHRONO_SETUP_BACK_X+1,CHRONO_SETUP_BACK_Y+1));
+
     assert(chrono_viewport3d_pointer(v,v.x+(CHRONO_SETUP_BACK_X+1)*v.scale,
         v.y+(CHRONO_SETUP_BACK_Y+1)*v.scale,&x,&y));
     assert(chrono_viewport3d_setup_back(x,y));

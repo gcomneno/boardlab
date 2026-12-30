@@ -113,6 +113,13 @@ The objective appears once at the top; the lower line reports actual
 feedback. Extended mission action lists use stable mixed presentation orders,
 independent of the action identifiers, core rules and save format.
 
+The mission selector and both setup screens accept mouse/touch and their
+keyboard shortcuts. All five missions offer Easy (action availability
+indicators) and Hard (no action availability indicators). Mission rules,
+history and persistence remain unchanged; extended-mission replay records
+are not separated by difficulty. Their mission-status details are inside
+the action menu, leaving the main HUD concise.
+
 Review the exact run evidence before declaring a release or closing any
 production hosting work. Primary toolchain guidance:
 [raylib web](https://github.com/raysan5/raylib/wiki/Working-for-Web-(HTML5)),

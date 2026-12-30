@@ -16,6 +16,8 @@ static int width=1280, height=720;
 static bool saw_paradox, saw_settled, saw_victory, saw_english, saw_italian;
 static bool saw_objective_en, saw_objective_it;
 static unsigned objective_count;
+static bool test_hard;
+static unsigned ready_hints, status_heading;
 static bool saw_first_action_en, saw_first_action_it, saw_second_action_it, saw_spent_it;
 static bool ending, in_texture, in_hud;
 
@@ -33,6 +35,10 @@ void DrawTextEx(Font f,const char *s,Vector2 p,float size,float spacing,Color c)
 {
     (void)f; (void)p; (void)size; (void)spacing; (void)c;
     assert(!in_texture && in_hud);
+    if(!strcmp(s,"Mission status")||!strcmp(s,"Stato missione")) { ++status_heading; assert(p.y==441); }
+    if(!strcmp(s,"READY")||!strcmp(s,"PRONTA")||!strcmp(s,"LOCKED")||
+       !strcmp(s,"BLOCCATA")||!strcmp(s,"OTHER")||!strcmp(s,"ALTRO")||
+       !strcmp(s,"PARADOX")||!strcmp(s,"PARADOSSO")) ++ready_hints;
     if(!strcmp(s,"Character 1985 | Turn: 1 | Action: 1/2")) saw_first_action_en=true;
     if(!strcmp(s,"Personaggio 1985 | Turno: 1 | Azione: 1/2")) saw_first_action_it=true;
     if(!strcmp(s,"Personaggio 1985 | Turno: 1 | Azione: 2/2")) saw_second_action_it=true;
@@ -87,9 +93,10 @@ void DrawRectangleLines(int x,int y,int w,int h,Color c)
 
 static void frame(ChronoM004Session *s,int key,bool en)
 {
-    pressed=key; ending=false; objective_count=0;
-    assert(!chrono_m004_3d_frame(s,en,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
-    assert(ending && objective_count==1); pressed=0;
+    pressed=key; ending=false; objective_count=0; ready_hints=0; status_heading=0;
+    assert(!chrono_m004_3d_frame(s,en,test_hard,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
+    assert(ending && objective_count==1);
+    assert(status_heading==(unsigned)(s->menu&&!s->state.finished)); pressed=0;
 }
 static void action(ChronoM004Session *s,int index)
 {
@@ -111,6 +118,9 @@ int main(void)
     width=1600; height=1000; clicked=true; pointer=(Vector2){0,0};
     frame(&s,0,true); assert(s.state.action_points==2 && !s.menu);
     frame(&s,KEY_TAB,false); assert(s.menu);
+    assert(ready_hints>0);
+    test_hard=true; frame(&s,0,false); assert(ready_hints==0);
+    test_hard=false; frame(&s,0,false); assert(ready_hints>0);
     pointer=(Vector2){(chrono_menu_left(10,8)+10)*1.25f,50+(chrono_menu_top(10,8)+10)*1.25f};
     frame(&s,0,false); clicked=false;
     assert(s.state.distributor_inspected && s.state.action_points==1);
@@ -172,7 +182,7 @@ int main(void)
     frame(&s,KEY_TAB,false); assert(!s.menu);
     frame(&s,KEY_ENTER,false); assert(s.state.action_points==2);
     pressed=KEY_ESCAPE; ending=false;
-    assert(chrono_m004_3d_frame(&s,false,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
+    assert(chrono_m004_3d_frame(&s,false,false,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
     assert(ending); /* ESC must poll input before returning to the selector. */
     assert(saw_english && saw_italian && saw_objective_en && saw_objective_it);
     assert(saw_first_action_en && saw_first_action_it && saw_second_action_it && saw_spent_it);

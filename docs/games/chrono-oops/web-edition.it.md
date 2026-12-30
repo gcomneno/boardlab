@@ -123,6 +123,14 @@ feedback effettivo. Gli elenchi azioni delle missioni estese adottano
 ordini di presentazione mescolati e stabili, indipendenti dagli
 identificativi delle azioni, dalle regole del motore e dai salvataggi.
 
+Il selettore missioni ed entrambe le schermate di configurazione accettano
+mouse/touch e le rispettive scorciatoie da tastiera. Tutte le cinque missioni
+offrono Facile (indicatori di disponibilità delle azioni) e Difficile
+(senza indicatori di disponibilità). Regole, cronologia e persistenza
+rimangono invariate; i record REPLAY delle missioni estese non sono separati
+per difficoltà. I dettagli dello stato delle missioni sono nel menu azioni,
+lasciando essenziale la schermata principale.
+
 Esaminare le evidenze del run esatto prima di dichiarare una release
 o chiudere qualunque attività di hosting. Fonti primarie per la toolchain:
 [raylib web](https://github.com/raysan5/raylib/wiki/Working-for-Web-(HTML5)),

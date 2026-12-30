@@ -25,6 +25,12 @@ static void text(Font f, const char *value, int x, int y, int size, Color c)
         fitted -= 1;
     DrawTextEx(f, value, (Vector2){(float)x, (float)y}, fitted, 0.3f, c);
 }
+static void menu_status_text(Font f, const char *value, int x, int y, int size, Color c)
+{
+    float fitted=(float)size;
+    while(fitted>12 && MeasureTextEx(f,value,fitted,0.3f).x>1108-x) fitted-=1;
+    DrawTextEx(f,value,(Vector2){(float)x,(float)y},fitted,0.3f,c);
+}
 void chrono_m004_3d_present(RenderTexture2D canvas)
 {
     ChronoViewport3D v = chrono_viewport3d(GetScreenWidth(), GetScreenHeight());
@@ -34,7 +40,7 @@ void chrono_m004_3d_present(RenderTexture2D canvas)
         (Rectangle){v.x,v.y,v.width,v.height}, (Vector2){0,0}, 0, WHITE);
     EndDrawing();
 }
-bool chrono_m004_3d_frame(ChronoM004Session *s, bool en,
+bool chrono_m004_3d_frame(ChronoM004Session *s, bool en, bool hard,
                          Font font, Font heading, RenderTexture2D canvas, RenderTexture2D scene)
 {
     if (IsKeyPressed(KEY_ESCAPE)) {
@@ -90,14 +96,6 @@ bool chrono_m004_3d_frame(ChronoM004Session *s, bool en,
          a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->turn,
          chrono_turn_action_number(a->action_points),
          a->action_points==0 ? (en?" (spent)":" (esaurite)") : ""),28,610,20,RAYWHITE);
-    const ChronoReplayMission *progress=chrono_replay_get(&s->replay.progress,4);
-    text(font,TextFormat(en?"REPLAY | Wins: %u | Best turn: %u":"REPLAY | Vittorie: %u | Miglior turno: %u",
-        progress->victories,progress->best_turn),760,610,17,GOLD);
-    DrawRectangle(28,542,1224,62,(Color){27,40,54,255});
-    text(font,TextFormat(en?"Beacon: %s | Register: %s | Historical contact: %u -> confirmed: %u":"Faro: %s | Registro: %s | Contatto storico: %u -> confermato: %u",
-        a->beacon_active?"ON":"OFF",a->register_active?"ON":"OFF",(unsigned)a->configuration,(unsigned)a->propagated_configuration),38,547,19,RAYWHITE);
-    text(font,TextFormat(en?"Checks B/R: %s/%s | Certification: %s | Common origin: %s | Coherence: %s":"Verifiche F/R: %s/%s | Certificazione: %s | Origine comune: %s | Coerenza: %s",
-        a->beacon_verified?"OK":"--",a->register_verified?"OK":"--",a->configuration_certified?"OK":"--",a->common_origin_recorded?"OK":"--",a->coherence_validated?"OK":"--"),38,573,18,SKYBLUE);
     if (s->menu && !a->finished) {
         DrawRectangle(150,125,980,460,(Color){20,30,44,246});
         DrawRectangleLines(150,125,980,460,(Color){114,154,187,255});
@@ -108,22 +106,30 @@ bool chrono_m004_3d_frame(ChronoM004Session *s, bool en,
             ChronoM004Result r=chrono_m004_apply(&probe,(ChronoM004Action)action_id);
             int x=(int)chrono_menu_left(i,8)+5, y=(int)chrono_menu_top(i,8)+4;
             if(i==s->selected) DrawRectangle(x-5,y-4,CHRONO_MENU_WIDTH,CHRONO_MENU_ROW,(Color){56,83,108,255});
-            const Color color=r==CHRONO_M004_OK ? (Color){174,237,175,255}
+            const Color color=hard ? (Color){228,229,224,255} : r==CHRONO_M004_OK ? (Color){174,237,175,255}
                 : (Color){151,160,172,255};
-            const char *marker=r==CHRONO_M004_OK ? (en?"READY":"PRONTA")
+            const char *marker=hard ? "" : r==CHRONO_M004_OK ? (en?"READY":"PRONTA")
                 : r==CHRONO_M004_WRONG_PLAYER ? (en?"OTHER":"ALTRO")
                 : (en?"LOCKED":"BLOCCATA");
             DrawTextEx(font,labels[en][action_id],(Vector2){x,y},17,0.2f,color);
             DrawTextEx(font,marker,(Vector2){x+375,y+2},13,0.1f,color);
         }
+        text(heading,en?"Mission status":"Stato missione",172,441,17,RAYWHITE);
+        menu_status_text(font,TextFormat(en?"Beacon: %s | Register: %s | Historical contact: %u -> confirmed: %u":"Faro: %s | Registro: %s | Contatto storico: %u -> confermato: %u",
+        a->beacon_active?"ON":"OFF",a->register_active?"ON":"OFF",(unsigned)a->configuration,(unsigned)a->propagated_configuration),172,467,16,RAYWHITE);
+        menu_status_text(font,TextFormat(en?"Checks B/R: %s/%s | Certification: %s | Common origin: %s | Coherence: %s":"Verifiche F/R: %s/%s | Certificazione: %s | Origine comune: %s | Coerenza: %s",
+        a->beacon_verified?"OK":"--",a->register_verified?"OK":"--",a->configuration_certified?"OK":"--",a->common_origin_recorded?"OK":"--",a->coherence_validated?"OK":"--"),172,495,16,SKYBLUE);
     }
-    const char *feedback = en?"Ready":"Pronto";
+    const char *ready = en?"Ready":"Pronto";
+    const char *feedback = ready;
     if (s->result != CHRONO_M004_OK) feedback=en?"Action refused: other character, missing prerequisite or no AP. State unchanged.":"Azione rifiutata: altro personaggio, prerequisito mancante o PA esauriti. Stato invariato.";
     else if (a->propagation_pending) feedback=en?"Historical change accepted; future updates only at end of turn.":"Modifica storica accettata: futuro aggiornato solo a fine turno.";
     else if (s->trace.changed) feedback=en
         ? TextFormat("Distributor -> beacon %s + register %s; old checks invalidated.",a->beacon_active?"ON":"OFF",a->register_active?"ON":"OFF")
         : TextFormat("Distributore -> faro %s + registro %s; verifiche precedenti invalidate.",a->beacon_active?"ON":"OFF",a->register_active?"ON":"OFF");
-    text(font,feedback,28,640,19,YELLOW);
+    if (feedback==ready)
+        text(font,feedback,830,610,18,YELLOW);
+    else text(font,feedback,28,635,18,YELLOW);
     if (a->finished) {
         DrawRectangle(180,170,920,360,(Color){19,29,43,250});
         DrawRectangleLines(180,170,920,360,GOLD);
@@ -132,7 +138,11 @@ bool chrono_m004_3d_frame(ChronoM004Session *s, bool en,
         text(font,TextFormat(en?"REPLAY | Wins: %u | Best turn: %u":"REPLAY | Vittorie: %u | Miglior turno: %u",record->victories,record->best_turn),225,394,22,GOLD);
         text(font,en?"R: replay from turn 1 | ESC: missions":"R: rigioca dal turno 1 | ESC: missioni",225,446,22,RAYWHITE);
     }
-    text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito") : !s->store_enabled ? (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)") : (en?"REPLAY progress storage ready":"Archivio progresso REPLAY disponibile"),28,696,14,LIGHTGRAY);
+#ifndef __EMSCRIPTEN__
+    if(s->save_error || !s->store_enabled)
+        text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito")
+            : (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)"),28,696,14,LIGHTGRAY);
+#endif
     text(font,en?"TAB menu | Arrows select | ENTER act | SPACE end turn | R restart | ESC missions":"TAB menu | Frecce scegli | INVIO agisci | SPAZIO fine turno | R ricomincia | ESC missioni",28,672,17,LIGHTGRAY);
     EndMode2D();
     EndScissorMode();

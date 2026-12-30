@@ -33,7 +33,15 @@ enum {
     CHRONO_MENU_COLUMN=485, CHRONO_MENU_ROW=29, CHRONO_MENU_WIDTH=464,
     CHRONO_DIORAMA_TOP=0, CHRONO_DIORAMA_HEIGHT=720,
     CHRONO_SETUP_BACK_X=820, CHRONO_SETUP_BACK_Y=465,
-    CHRONO_SETUP_BACK_WIDTH=230, CHRONO_SETUP_BACK_HEIGHT=44
+    CHRONO_SETUP_BACK_WIDTH=230, CHRONO_SETUP_BACK_HEIGHT=44,
+    CHRONO_SETUP_OPTION_X=250, CHRONO_SETUP_OPTION_Y=326,
+    CHRONO_SETUP_OPTION_WIDTH=780, CHRONO_SETUP_OPTION_HEIGHT=52,
+    CHRONO_SETUP_OPTION_STEP=60,
+    CHRONO_MISSION_CARD_X=180, CHRONO_MISSION_CARD_Y=165,
+    CHRONO_MISSION_CARD_WIDTH=920, CHRONO_MISSION_CARD_HEIGHT=66,
+    CHRONO_MISSION_CARD_STEP=78, CHRONO_MISSION_BACK_X=820,
+    CHRONO_MISSION_BACK_Y=620, CHRONO_MISSION_BACK_WIDTH=280,
+    CHRONO_MISSION_BACK_HEIGHT=52
 };
 
 /* Display the next/current action ordinal, not the number of AP left.
@@ -49,6 +57,34 @@ static inline int chrono_viewport3d_setup_back(float x, float y)
            x < CHRONO_SETUP_BACK_X + CHRONO_SETUP_BACK_WIDTH &&
            y >= CHRONO_SETUP_BACK_Y &&
            y < CHRONO_SETUP_BACK_Y + CHRONO_SETUP_BACK_HEIGHT;
+}
+
+static inline int chrono_viewport3d_setup_option(float x, float y)
+{
+    if (x < CHRONO_SETUP_OPTION_X || x >= CHRONO_SETUP_OPTION_X + CHRONO_SETUP_OPTION_WIDTH)
+        return 0;
+    for (int i=0; i<2; ++i) {
+        float top=CHRONO_SETUP_OPTION_Y+i*CHRONO_SETUP_OPTION_STEP;
+        if (y>=top && y<top+CHRONO_SETUP_OPTION_HEIGHT) return i+1;
+    }
+    return 0;
+}
+
+static inline int chrono_viewport3d_mission_card(float x, float y)
+{
+    if (x < CHRONO_MISSION_CARD_X || x >= CHRONO_MISSION_CARD_X + CHRONO_MISSION_CARD_WIDTH)
+        return 0;
+    for (int i=0; i<5; ++i) {
+        float top=CHRONO_MISSION_CARD_Y+i*CHRONO_MISSION_CARD_STEP;
+        if (y>=top && y<top+CHRONO_MISSION_CARD_HEIGHT) return i+1;
+    }
+    return 0;
+}
+
+static inline int chrono_viewport3d_mission_back(float x, float y)
+{
+    return x>=CHRONO_MISSION_BACK_X && x<CHRONO_MISSION_BACK_X+CHRONO_MISSION_BACK_WIDTH &&
+        y>=CHRONO_MISSION_BACK_Y && y<CHRONO_MISSION_BACK_Y+CHRONO_MISSION_BACK_HEIGHT;
 }
 
 /* Presentation-only order. Stable across a mission, language, and restart;

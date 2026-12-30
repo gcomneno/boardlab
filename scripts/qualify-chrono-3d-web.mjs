@@ -134,7 +134,14 @@ try{
  await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=mission from=difficulty input=pointer')),'difficulty Back');
  await key('Escape');
  await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=language from=mission input=escape')),'selector Escape');
- await key('e');await key('1');await key('1');await p.waitForTimeout(500);
+ await hit(400,410); // English card
+ await wait(()=>logs.some(l=>l.includes('P2_SELECTOR language=en')),'language pointer');
+ await (touch?p:canvas).screenshot({path:path.join(out,'mission-selector.png')});
+ await hit(400,195); // M001 card
+ await wait(()=>logs.some(l=>l.includes('P2_SELECTOR mission=1 input=pointer')),'mission pointer');
+ await hit(400,350); // Easy difficulty card
+ await wait(()=>logs.some(l=>l.includes('P2_SELECTOR mission=1 difficulty=easy')),'difficulty pointer');
+ await p.waitForTimeout(500);
  console.log('SETUP_BACK_ESCAPE_AND_POINTER=PASS');
  await (touch?p:canvas).screenshot({path:path.join(out,'mission001-start.png')});
  // Actual Easy-mode UI: an executed WAIT is a decoy and charges one AP.
@@ -166,7 +173,12 @@ try{
  console.log('MISSION_001_COMPLETE_PARITY',ref.length);
  for(let m=2;m<=5;m++){
   const route=routes[m];ref=native(m,route);i=0;
-  await key(String(m));await expectedAt(m,ref,i++);
+  await hit(400,165+(m-1)*78+30);
+  await wait(()=>logs.some(l=>l.includes('P2_SELECTOR mission='+m+' input=pointer')),'mission card '+m);
+  const hard=m%2===1;
+  await hit(400,hard?410:350);
+  await wait(()=>logs.some(l=>l.includes('P2_SELECTOR mission='+m+' difficulty='+(hard?'hard':'easy'))),'mission difficulty '+m);
+  await expectedAt(m,ref,i++);
   if(touch&&m===2){
    await p.setViewportSize({width:390,height:844});await p.waitForTimeout(900);
    assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[1280,720]);
@@ -213,14 +225,14 @@ try{
  await p.reload();await status.and(p.locator('[data-state="ready"]')).waitFor({timeout:30000});
  assert.deepEqual(await durable(),saved);await p.waitForTimeout(1000);
  if(touch){
-  await key('i');await key('4');
+  await key('i');await key('4');await key('1');
   assert.equal(await p.locator('#error').isVisible(),false);
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
   fs.writeFileSync(path.join(out,'durable.json'),JSON.stringify(saved,null,2));
   fs.writeFileSync(path.join(out,'browser.log'),logs.join('\n')+'\n');
   console.log('TOUCH_ALL_MISSIONS_PARITY=PASS TOUCH_HALL_REPLAY_RELOAD=PASS TOUCH_PORTRAIT_LANDSCAPE=PASS TOUCH_SECOND_TAB=PASS');
  }else{
- await canvas.click({position:{x:12,y:12}});await key('i');await key('4');
+ await canvas.click({position:{x:12,y:12}});await key('i');await key('4');await key('1');
  await p.waitForTimeout(400);await (touch?p:canvas).screenshot({path:path.join(out,'reopened-replay.png')});
  // Verify responsive pointer projection and re-opened run starts at turn 1.
  await p.setViewportSize({width:980,height:680});await p.waitForTimeout(700);

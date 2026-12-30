@@ -30,6 +30,12 @@ static void text(Font f, const char *value, int x, int y, int size, Color c)
         fitted -= 1;
     DrawTextEx(f, value, (Vector2){(float)x, (float)y}, fitted, 0.3f, c);
 }
+static void menu_status_text(Font f, const char *value, int x, int y, int size, Color c)
+{
+    float fitted=(float)size;
+    while(fitted>12 && MeasureTextEx(f,value,fitted,0.3f).x>1108-x) fitted-=1;
+    DrawTextEx(f,value,(Vector2){(float)x,(float)y},fitted,0.3f,c);
+}
 void chrono_m003_3d_present(RenderTexture2D canvas)
 {
     ChronoViewport3D v = chrono_viewport3d(GetScreenWidth(), GetScreenHeight());
@@ -39,7 +45,7 @@ void chrono_m003_3d_present(RenderTexture2D canvas)
         (Rectangle){v.x,v.y,v.width,v.height}, (Vector2){0,0}, 0, WHITE);
     EndDrawing();
 }
-bool chrono_m003_3d_frame(ChronoM003Session *s, bool en,
+bool chrono_m003_3d_frame(ChronoM003Session *s, bool en, bool hard,
                          Font font, Font heading, RenderTexture2D canvas, RenderTexture2D scene)
 {
     if (IsKeyPressed(KEY_ESCAPE)) {
@@ -96,14 +102,6 @@ bool chrono_m003_3d_frame(ChronoM003Session *s, bool en,
          a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->turn,
          chrono_turn_action_number(a->action_points),
          a->action_points==0 ? (en?" (spent)":" (esaurite)") : ""),28,610,20,RAYWHITE);
-    DrawRectangle(28,542,1224,62,(Color){27,40,54,255});
-    text(font,TextFormat(en ? "Warning: %s | Safety: %s | Testimony / source: %s" : "Avvertimento: %s | Sicurezza: %s | Testimonianza / fonte: %s",
-        a->warning_received ? (en?"RECEIVED":"RICEVUTO") : a->warning_transmitted ? (en?"SENT":"INVIATO") : "--",
-        a->people_safe ? "OK" : a->safety_pending ? (en?"PENDING":"IN ATTESA") : "--",
-        a->testimony_available ? "OK" : (en?"LOST":"PERSA")),38,547,19,RAYWHITE);
-    text(font,TextFormat(en ? "Record: %s | Certification: %s | Provenance: %s" : "Registro: %s | Certificazione: %s | Provenienza: %s",
-        a->record_checked?"OK":a->record_consulted?(en?"READ":"LETTO"):"--",
-        a->demonstration_certified?"OK":"--", a->provenance_validated?"OK":"--"),38,573,18,SKYBLUE);
     if (s->menu && !a->finished) {
         DrawRectangle(150,125,980,460,(Color){20,30,44,246});
         DrawRectangleLines(150,125,980,460,(Color){114,154,187,255});
@@ -114,17 +112,26 @@ bool chrono_m003_3d_frame(ChronoM003Session *s, bool en,
             ChronoM003Result r=chrono_m003_apply(&probe,(ChronoM003Action)action_id);
             int x=(int)chrono_menu_left(i,7)+5, y=(int)chrono_menu_top(i,7)+4;
             if(i==s->selected) DrawRectangle(x-5,y-4,CHRONO_MENU_WIDTH,CHRONO_MENU_ROW,(Color){56,83,108,255});
-            const Color color=r==CHRONO_M003_OK ? (Color){174,237,175,255}
+            const Color color=hard ? (Color){228,229,224,255} : r==CHRONO_M003_OK ? (Color){174,237,175,255}
                 : r==CHRONO_M003_CAUSAL_PARADOX ? RED : (Color){151,160,172,255};
-            const char *marker=r==CHRONO_M003_OK ? (en?"READY":"PRONTA")
+            const char *marker=hard ? "" : r==CHRONO_M003_OK ? (en?"READY":"PRONTA")
                 : r==CHRONO_M003_WRONG_PLAYER ? (en?"OTHER":"ALTRO")
                 : r==CHRONO_M003_CAUSAL_PARADOX ? (en?"PARADOX":"PARADOSSO")
                 : (en?"LOCKED":"BLOCCATA");
             DrawTextEx(font,labels[en][action_id],(Vector2){x,y},17,0.2f,color);
             DrawTextEx(font,marker,(Vector2){x+375,y+2},13,0.1f,color);
         }
+        text(heading,en?"Mission status":"Stato missione",172,441,17,RAYWHITE);
+        menu_status_text(font,TextFormat(en ? "Warning: %s | Safety: %s | Testimony / source: %s" : "Avvertimento: %s | Sicurezza: %s | Testimonianza / fonte: %s",
+        a->warning_received ? (en?"RECEIVED":"RICEVUTO") : a->warning_transmitted ? (en?"SENT":"INVIATO") : "--",
+        a->people_safe ? "OK" : a->safety_pending ? (en?"PENDING":"IN ATTESA") : "--",
+        a->testimony_available ? "OK" : (en?"LOST":"PERSA")),172,467,16,RAYWHITE);
+        menu_status_text(font,TextFormat(en ? "Record: %s | Certification: %s | Provenance: %s" : "Registro: %s | Certificazione: %s | Provenienza: %s",
+        a->record_checked?"OK":a->record_consulted?(en?"READ":"LETTO"):"--",
+        a->demonstration_certified?"OK":"--", a->provenance_validated?"OK":"--"),172,495,16,SKYBLUE);
     }
-    const char *feedback = en?"Ready":"Pronto";
+    const char *ready = en?"Ready":"Pronto";
+    const char *feedback = ready;
     if (s->result==CHRONO_M003_CAUSAL_PARADOX)
         feedback=en?"Cancellation refused: erases the witness testimony behind the 2025 record. State / AP unchanged.":"Cancellazione rifiutata: elimina la testimonianza fonte del registro 2025. Stato e PA invariati.";
     else if (s->result==CHRONO_M003_WRONG_PLAYER) feedback=en?"Action belongs to the other character.":"Azione dell'altro personaggio.";
@@ -135,7 +142,9 @@ bool chrono_m003_3d_frame(ChronoM003Session *s, bool en,
         ? (en?"1985 safe discharge -> authentic testimony preserved -> 2025 record remains valid.":"Scarica sicura 1985 -> testimonianza autentica conservata -> registro 2025 valido.")
         : (en?"Demonstration cancelled -> testimony lost -> warning source erased.":"Prova cancellata -> testimonianza persa -> fonte dell'avvertimento eliminata.");
     else if (a->warning_transmitted) feedback=en?"2025 record -> warning to 1985: preserve the witness's observable demonstration.":"Registro 2025 -> avvertimento al 1985: conserva la prova osservabile dal testimone.";
-    text(font,feedback,28,640,19,YELLOW);
+    if (feedback==ready)
+        text(font,feedback,830,610,18,YELLOW);
+    else text(font,feedback,28,635,18,YELLOW);
     if (a->finished) {
         DrawRectangle(180,170,920,360,(Color){19,29,43,250});
         DrawRectangleLines(180,170,920,360,GOLD);
@@ -146,7 +155,11 @@ bool chrono_m003_3d_frame(ChronoM003Session *s, bool en,
         text(font,TextFormat(en?"REPLAY | Wins: %u | Best turn: %u":"REPLAY | Vittorie: %u | Miglior turno: %u",record->victories,record->best_turn),225,394,22,GOLD);
         text(font,en?"R: replay from turn 1 | ESC: missions":"R: rigioca dal turno 1 | ESC: missioni",225,446,22,RAYWHITE);
     }
-    text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito") : !s->store_enabled ? (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)") : (en?"REPLAY progress storage ready":"Archivio progresso REPLAY disponibile"),28,696,14,LIGHTGRAY);
+#ifndef __EMSCRIPTEN__
+    if(s->save_error || !s->store_enabled)
+        text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito")
+            : (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)"),28,696,14,LIGHTGRAY);
+#endif
     text(font,en?"TAB menu | Arrows select | ENTER act | SPACE end turn | R restart | ESC missions":"TAB menu | Frecce scegli | INVIO agisci | SPAZIO fine turno | R ricomincia | ESC missioni",28,672,17,LIGHTGRAY);
     EndMode2D();
     EndScissorMode();

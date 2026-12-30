@@ -192,6 +192,45 @@ static Camera3D chrono_diorama_camera(void)
     };
 }
 
+static void draw_selector_card(Font regular, Font heading, Rectangle rect,
+                               const char *key, const char *label, bool hover)
+{
+    const Color edge = hover ? (Color){222,190,126,255} : (Color){92,120,145,255};
+    const Color fill = hover ? (Color){52,76,99,255} : (Color){27,42,58,255};
+    DrawRectangleRounded(rect,0.12f,8,edge);
+    DrawRectangleRounded((Rectangle){rect.x+1,rect.y+1,rect.width-2,rect.height-2},0.12f,8,fill);
+    DrawRectangleRounded((Rectangle){rect.x+14,rect.y+7,48,rect.height-14},
+                         0.18f,8,(Color){45,59,76,255});
+    const float key_width = MeasureTextEx(heading,key,20,0.3f).x;
+    DrawTextEx(heading,key,(Vector2){rect.x+38-key_width/2,rect.y+(rect.height-20)/2},
+               20,0.3f,GOLD);
+    DrawTextEx(regular,label,(Vector2){rect.x+80,rect.y+(rect.height-25)/2},25,0.3f,RAYWHITE);
+    DrawTextEx(heading,">",(Vector2){rect.x+rect.width-36,rect.y+(rect.height-22)/2},
+               22,0.3f,hover?GOLD:LIGHTGRAY);
+}
+
+static void draw_menu_back(Font font, Rectangle rect, const char *label, bool hover)
+{
+    DrawRectangleRounded(rect,0.15f,8,hover?(Color){76,103,127,255}:(Color){56,83,108,255});
+    DrawTextEx(font,label,(Vector2){rect.x+14,rect.y+(rect.height-19)/2},19,0.3f,RAYWHITE);
+}
+
+static void begin_selector_draw(ChronoViewport3D v)
+{
+    BeginDrawing();
+    ClearBackground(BLACK);
+    BeginScissorMode((int)ceilf(v.x),(int)ceilf(v.y),(int)floorf(v.width),(int)floorf(v.height));
+    BeginMode2D((Camera2D){.offset={v.x,v.y},.zoom=v.scale});
+    DrawRectangle(0,0,1280,720,(Color){24,36,49,255});
+}
+
+static void end_selector_draw(void)
+{
+    EndMode2D();
+    EndScissorMode();
+    EndDrawing();
+}
+
 static void draw_building_label(
     Camera3D camera, Vector3 anchor, const char *name
 )
@@ -2055,6 +2094,7 @@ int main(int argc, char **argv)
     bool menu_open = false;
     bool choosing_language = !screenshot_mode;
     bool choosing_difficulty = false;
+    int pending_mission = 1;
     bool english = false;
     bool hard_mode = false;
     unsigned decoys_used = 0;
@@ -2097,25 +2137,25 @@ int main(int argc, char **argv)
         }
         const double frame_start = frame_time_mode ? GetTime() : 0.0;
         if (mission004_active) {
-            if (chrono_m004_3d_frame(&mission004, english, regular, heading, mission_canvas, mission_scene)) {
+            if (chrono_m004_3d_frame(&mission004, english, hard_mode, regular, heading, mission_canvas, mission_scene)) {
                 mission004_active=false; choosing_mission=true;
             }
             continue;
         }
         if (mission005_active) {
-            if (chrono_m005_3d_frame(&mission005, english, regular, heading, mission_canvas, mission_scene)) {
+            if (chrono_m005_3d_frame(&mission005, english, hard_mode, regular, heading, mission_canvas, mission_scene)) {
                 mission005_active=false; choosing_mission=true;
             }
             continue;
         }
         if (mission003_active) {
-            if (chrono_m003_3d_frame(&mission003, english, regular, heading, mission_canvas, mission_scene)) {
+            if (chrono_m003_3d_frame(&mission003, english, hard_mode, regular, heading, mission_canvas, mission_scene)) {
                 mission003_active=false; choosing_mission=true;
             }
             continue;
         }
         if (mission002_active) {
-            if (chrono_m002_3d_frame(&mission002, english, regular, heading, mission_canvas, mission_scene)) {
+            if (chrono_m002_3d_frame(&mission002, english, hard_mode, regular, heading, mission_canvas, mission_scene)) {
                 mission002_active = false;
                 choosing_mission = true;
             }
@@ -2128,105 +2168,159 @@ int main(int argc, char **argv)
         const bool mouse_inside = chrono_viewport3d_pointer(
             viewport, mouse.x, mouse.y, &mouse_x, &mouse_y);
 
-        /* One setup dialog at a time. Back closes language or difficulty
-         * without quitting the app or passing the click to gameplay. */
-        const bool setup_dialog = choosing_language || choosing_difficulty;
-        const bool setup_escape = setup_dialog && IsKeyPressed(KEY_ESCAPE);
-        const bool setup_click = setup_dialog && mouse_inside &&
-            IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
-            chrono_viewport3d_setup_back(mouse_x, mouse_y);
-        if (setup_escape || setup_click) {
-            TraceLog(LOG_INFO, "P2_SETUP dialog=mission from=%s input=%s",
-                choosing_language ? "language" : "difficulty",
-                setup_escape ? "escape" : "pointer");
-            choosing_language = false;
-            choosing_difficulty = false;
-            choosing_mission = true;
-            menu_open = false;
-            hall_visible = false;
-            selected_action = 0;
-            chrono_m002_3d_present(mission_canvas);
+        /* Setup is a real screen, not layers of game HUD. Pointer and keys
+         * enter exactly the same choices; a transition consumes that frame. */
+        const bool pointer_click = mouse_inside && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+        if (choosing_language || choosing_difficulty) {
+            const bool language = choosing_language;
+            const int option = mouse_inside ? chrono_viewport3d_setup_option(mouse_x,mouse_y) : 0;
+            const bool back_hover = mouse_inside && chrono_viewport3d_setup_back(mouse_x,mouse_y);
+            const bool back_key = IsKeyPressed(KEY_ESCAPE);
+            if (back_key || (pointer_click && back_hover)) {
+                TraceLog(LOG_INFO,"P2_SETUP dialog=mission from=%s input=%s",
+                    language?"language":"difficulty",back_key?"escape":"pointer");
+                choosing_language=false;
+                choosing_difficulty=false;
+                choosing_mission=true;
+                menu_open=false;
+                hall_visible=false;
+                selected_action=0;
+                chrono_m002_3d_present(mission_canvas);
+                continue;
+            }
+            int choice=pointer_click?option:0;
+            if (language) {
+                if (IsKeyPressed(KEY_I)) choice=1;
+                if (IsKeyPressed(KEY_E)) choice=2;
+                if (choice) {
+                    english=choice==2;
+                    choosing_language=false;
+                    choosing_mission=true;
+                    feedback=english?"Ready":"Pronto";
+                    TraceLog(LOG_INFO,"P2_SELECTOR language=%s",english?"en":"it");
+                    chrono_m002_3d_present(mission_canvas);
+                    continue;
+                }
+            } else {
+                if (IsKeyPressed(KEY_ONE)||IsKeyPressed(KEY_KP_1)) choice=1;
+                if (IsKeyPressed(KEY_TWO)||IsKeyPressed(KEY_KP_2)) choice=2;
+                if (choice) {
+                    hard_mode=choice==2;
+                    choosing_difficulty=false;
+                    choosing_mission=false;
+                    TraceLog(LOG_INFO,"P2_SELECTOR mission=%d difficulty=%s",
+                             pending_mission,hard_mode?"hard":"easy");
+                    switch (pending_mission) {
+                    case 2: chrono_m002_3d_open(&mission002); mission002_active=true; break;
+                    case 3: chrono_m003_3d_open(&mission003); mission003_active=true; break;
+                    case 4: chrono_m004_3d_open(&mission004); mission004_active=true; break;
+                    case 5: chrono_m005_3d_open(&mission005); mission005_active=true; break;
+                    default: break;
+                    }
+                    chrono_m002_3d_present(mission_canvas);
+                    continue;
+                }
+            }
+            begin_selector_draw(viewport);
+            DrawTextEx(heading,"ChronoOops!",(Vector2){200,145},42,0.5f,RAYWHITE);
+            DrawTextEx(regular,language?"Lingua / Language":english?"Choose difficulty":"Scegli la difficolta'",
+                       (Vector2){200,218},30,0.3f,RAYWHITE);
+            DrawTextEx(regular,language?"Scegli la lingua / Select your language":
+                       english?"Same mission rules. Choose your level of assistance.":
+                               "Stesse regole. Scegli il livello di assistenza.",
+                       (Vector2){200,270},20,0.3f,LIGHTGRAY);
+            for (int i=0;i<2;++i) {
+                Rectangle rect={CHRONO_SETUP_OPTION_X,
+                    CHRONO_SETUP_OPTION_Y+i*CHRONO_SETUP_OPTION_STEP,
+                    CHRONO_SETUP_OPTION_WIDTH,CHRONO_SETUP_OPTION_HEIGHT};
+                const char *key=language?(i?"E":"I"):(i?"2":"1");
+                const char *label=language?(i?"English":"Italiano"):
+                    i?(english?"HARD - no action hints":"DIFFICILE - nessun suggerimento"):
+                      (english?"EASY - action hints":"FACILE - suggerimenti sulle azioni");
+                draw_selector_card(regular,heading,rect,key,label,option==i+1);
+            }
+            draw_menu_back(regular,(Rectangle){CHRONO_SETUP_BACK_X,CHRONO_SETUP_BACK_Y,
+                CHRONO_SETUP_BACK_WIDTH,CHRONO_SETUP_BACK_HEIGHT},
+                language?"ESC - Indietro / Back":english?"ESC - Back":"ESC - Indietro",back_hover);
+            end_selector_draw();
             continue;
         }
-        if (choosing_mission && !choosing_language) {
-            if (IsKeyPressed(KEY_ESCAPE)) {
+        if (choosing_mission) {
+            const int hover=mouse_inside?chrono_viewport3d_mission_card(mouse_x,mouse_y):0;
+            const bool back_hover=mouse_inside&&chrono_viewport3d_mission_back(mouse_x,mouse_y);
+            const bool back_key=IsKeyPressed(KEY_ESCAPE);
+            if (back_key || (pointer_click&&back_hover)) {
 #ifdef __EMSCRIPTEN__
-                choosing_language = true;
-                choosing_difficulty = false;
-                menu_open = false;
-                TraceLog(LOG_INFO, "P2_SETUP dialog=language from=mission input=escape");
+                choosing_language=true;
+                menu_open=false;
+                TraceLog(LOG_INFO,"P2_SETUP dialog=language from=mission input=%s",
+                         back_key?"escape":"pointer");
                 chrono_m002_3d_present(mission_canvas);
                 continue;
 #else
                 break;
 #endif
             }
-            if (IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_KP_1)) {
-                choosing_mission = false;
-                /* A new Mission 001 starts clean even after returning from
-                 * a completed/abandoned game; saved Hall scores are retained. */
-                chrono_init(&state);
-                if (!chrono_3d_scene_from_state(&state, &scene)) break;
-                choosing_difficulty = true;
-                TraceLog(LOG_INFO, "P2_SETUP dialog=difficulty from=mission input=select");
-                result_processed = false; initials_pending = false;
-                hall_visible = false; hall_session.saved = false;
-                decoys_used = 0; menu_open = false; selected_action = 0;
-                active_effects = (Chrono3DEffects){0};
-                bridge_elapsed = 1.2f; character_elapsed = 2.4f;
-                character_action = CHRONO_ACTION_WAIT;
-                character_player = CHRONO_PLAYER_A;
-                previous_location_b = CHRONO_LOCATION_WEST_BANK;
-                feedback = english ? "Ready" : "Pronto";
+            int choice=pointer_click?hover:0;
+            if(IsKeyPressed(KEY_ONE)||IsKeyPressed(KEY_KP_1)) choice=1;
+            if(IsKeyPressed(KEY_TWO)||IsKeyPressed(KEY_KP_2)) choice=2;
+            if(IsKeyPressed(KEY_THREE)||IsKeyPressed(KEY_KP_3)) choice=3;
+            if(IsKeyPressed(KEY_FOUR)||IsKeyPressed(KEY_KP_4)) choice=4;
+            if(IsKeyPressed(KEY_FIVE)||IsKeyPressed(KEY_KP_5)) choice=5;
+            if(choice) {
+                pending_mission=choice;
+                choosing_mission=false;
+                choosing_difficulty=true;
+                menu_open=false;
+                selected_action=0;
+                TraceLog(LOG_INFO,"P2_SETUP dialog=difficulty from=mission input=select");
+                TraceLog(LOG_INFO,"P2_SELECTOR mission=%d input=%s",choice,
+                         pointer_click&&hover==choice?"pointer":"keyboard");
+                if(choice==1) {
+                    chrono_init(&state);
+                    if(!chrono_3d_scene_from_state(&state,&scene)) break;
+                    result_processed=false; initials_pending=false;
+                    hall_visible=false; hall_session.saved=false;
+                    decoys_used=0; active_effects=(Chrono3DEffects){0};
+                    bridge_elapsed=1.2f; character_elapsed=2.4f;
+                    character_action=CHRONO_ACTION_WAIT;
+                    character_player=CHRONO_PLAYER_A;
+                    previous_location_b=CHRONO_LOCATION_WEST_BANK;
+                    feedback=english?"Ready":"Pronto";
+                }
                 chrono_m002_3d_present(mission_canvas);
                 continue;
             }
-            if (IsKeyPressed(KEY_TWO) || IsKeyPressed(KEY_KP_2)) {
-                /* Reload shared progress after another mission saved it. */
-                chrono_m002_3d_open(&mission002);
-                mission002_active = true;
-                chrono_m002_3d_present(mission_canvas);
-                continue;
+            const char *titles[2][5]={
+                {"La capsula temporale","Il prestito di domani","Il messaggio che non doveva arrivare",
+                 "Due eventi, una causa","Il minuto mai esistito"},
+                {"The Time Capsule","Borrowing from Tomorrow","The Message That Should Never Have Arrived",
+                 "Two Events, One Cause","The Minute That Never Existed"}
+            };
+            begin_selector_draw(viewport);
+            DrawTextEx(regular,"BOARDLANDS  /  CHRONOOOPS",(Vector2){180,38},16,0.5f,GOLD);
+            DrawTextEx(heading,english?"Choose your mission":"Scegli la missione",
+                       (Vector2){180,65},40,0.3f,RAYWHITE);
+            DrawTextEx(regular,english?"1985  /  2025  -  Two eras. Five objectives.":
+                                     "1985  /  2025  -  Due epoche. Cinque obiettivi.",
+                       (Vector2){180,117},20,0.3f,LIGHTGRAY);
+            for(int i=0;i<5;++i){
+                Rectangle rect={CHRONO_MISSION_CARD_X,
+                    CHRONO_MISSION_CARD_Y+i*CHRONO_MISSION_CARD_STEP,
+                    CHRONO_MISSION_CARD_WIDTH,CHRONO_MISSION_CARD_HEIGHT};
+                draw_selector_card(regular,heading,rect,TextFormat("%d",i+1),titles[english][i],hover==i+1);
             }
-            if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3)) {
-                chrono_m003_3d_open(&mission003);
-                mission003_active=true;
-                chrono_m002_3d_present(mission_canvas);
-                continue;
-            }
-            if (IsKeyPressed(KEY_FOUR) || IsKeyPressed(KEY_KP_4)) {
-                chrono_m004_3d_open(&mission004);
-                mission004_active=true;
-                chrono_m002_3d_present(mission_canvas);
-                continue;
-            }
-            if (IsKeyPressed(KEY_FIVE) || IsKeyPressed(KEY_KP_5)) {
-                chrono_m005_3d_open(&mission005);
-                mission005_active=true;
-                chrono_m002_3d_present(mission_canvas);
-                continue;
-            }
-            BeginTextureMode(mission_canvas);
-            ClearBackground((Color){19,29,43,255});
-            DrawTextEx(heading, english ? "Choose mission" : "Scegli missione",
-                       (Vector2){180,170}, 36, 0.3f, RAYWHITE);
-            DrawTextEx(regular, english ? "1 - Mission 001: the time capsule" : "1 - Missione 001: la capsula temporale",
-                       (Vector2){180,280}, 28, 0.3f, GOLD);
-            DrawTextEx(regular, english ? "2 - Mission 002: Borrowing from Tomorrow" : "2 - Missione 002: Il prestito di domani",
-                       (Vector2){180,360}, 28, 0.3f, SKYBLUE);
-            DrawTextEx(regular, english ? "3 - Mission 003: The message" : "3 - Missione 003: Il messaggio",
-                       (Vector2){180,420},28,0.3f,GREEN);
-            DrawTextEx(regular,
+            DrawTextEx(regular,english?"Click / tap a mission or press 1-5":"Clicca / tocca una missione o premi 1-5",
+                       (Vector2){180,634},18,0.3f,LIGHTGRAY);
+            draw_menu_back(regular,(Rectangle){CHRONO_MISSION_BACK_X,CHRONO_MISSION_BACK_Y,
+                CHRONO_MISSION_BACK_WIDTH,CHRONO_MISSION_BACK_HEIGHT},
 #ifdef __EMSCRIPTEN__
-                       english ? "1 / 2 / 3 / 4 / 5: choose | ESC: back" : "1 / 2 / 3 / 4 / 5: scegli | ESC: indietro",
+                english?"ESC - Change language":"ESC - Cambia lingua",
 #else
-                       english ? "1 / 2 / 3 / 4 / 5: choose | ESC: exit" : "1 / 2 / 3 / 4 / 5: scegli | ESC: esci",
+                english?"ESC - Exit":"ESC - Esci",
 #endif
-                       (Vector2){180,630}, 22, 0.3f, LIGHTGRAY);
-            DrawTextEx(regular, english ? "4 - Two Events, One Cause" : "4 - Due eventi, una causa",(Vector2){180,490},28,0.3f,GOLD);
-            DrawTextEx(regular, english ? "5 - The Minute That Never Existed" : "5 - Il minuto mai esistito",(Vector2){180,560},28,0.3f,SKYBLUE);
-            EndTextureMode();
-            chrono_m002_3d_present(mission_canvas);
+                back_hover);
+            end_selector_draw();
             continue;
         }
         if (IsKeyPressed(KEY_ESCAPE)) {
@@ -2336,32 +2430,6 @@ int main(int argc, char **argv)
             character_player = CHRONO_PLAYER_A;
             previous_location_b = CHRONO_LOCATION_WEST_BANK;
             feedback = "Pronto";
-        }
-
-        if (choosing_language) {
-            if (IsKeyPressed(KEY_I)) {
-                english = false;
-                choosing_language = false;
-                feedback = english ? "Ready" : "Pronto";
-            } else if (IsKeyPressed(KEY_E)) {
-                english = true;
-                choosing_language = false;
-                feedback = english ? "Ready" : "Pronto";
-            }
-            if (!choosing_language) {
-                menu_open = false;
-                chrono_m002_3d_present(mission_canvas);
-                continue;
-            }
-        } else if (choosing_difficulty) {
-            if (IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_KP_1)) {
-                hard_mode = false;
-                choosing_difficulty = false;
-            } else if (IsKeyPressed(KEY_TWO) ||
-                       IsKeyPressed(KEY_KP_2)) {
-                hard_mode = true;
-                choosing_difficulty = false;
-            }
         }
 
         if (!choosing_language && !choosing_difficulty &&
@@ -2779,72 +2847,6 @@ int main(int argc, char **argv)
                     13.0f, 0.1f, action_color
                 );
             }
-        }
-
-        if (choosing_difficulty && !choosing_language) {
-            DrawRectangle(
-                200, 165, 880, 365, (Color){19, 29, 43, 255}
-            );
-            DrawRectangleLines(
-                200, 165, 880, 365, (Color){157, 185, 211, 255}
-            );
-            DrawTextEx(
-                heading, "ChronoOops!",
-                (Vector2){250.0f, 202.0f},
-                39.0f, 0.5f, RAYWHITE
-            );
-            DrawTextEx(
-                regular, english ? "Choose difficulty" : "Scegli la difficolta'",
-                (Vector2){250.0f, 265.0f},
-                27.0f, 0.3f, RAYWHITE
-            );
-            DrawTextEx(
-                regular, english ? "1 - EASY: blocked actions indicated" : "1 - FACILE: azioni bloccate segnalate",
-                (Vector2){250.0f, 337.0f},
-                21.0f, 0.3f, (Color){174, 237, 175, 255}
-            );
-            DrawTextEx(
-                regular, english ? "2 - HARD: no assistance" : "2 - DIFFICILE: nessun aiuto",
-                (Vector2){250.0f, 389.0f},
-                21.0f, 0.3f, (Color){255, 198, 133, 255}
-            );
-            DrawTextEx(
-                regular, english ? "8 turns - 2 Action points per turn" : "8 turni - 2 Punti azione per turno",
-                (Vector2){250.0f, 459.0f},
-                18.0f, 0.3f, (Color){179, 194, 210, 255}
-            );
-        }
-
-        if (choosing_language) {
-            DrawRectangle(200, 165, 880, 365,
-                          (Color){19, 29, 43, 255});
-            DrawRectangleLines(200, 165, 880, 365,
-                               (Color){157, 185, 211, 255});
-            DrawTextEx(heading, "ChronoOops!",
-                       (Vector2){250.0f, 202.0f},
-                       39.0f, 0.5f, RAYWHITE);
-            DrawTextEx(regular, "Lingua / Language",
-                       (Vector2){250.0f, 270.0f},
-                       27.0f, 0.3f, RAYWHITE);
-            DrawTextEx(regular, "I - Italiano",
-                       (Vector2){250.0f, 345.0f},
-                       23.0f, 0.3f, RAYWHITE);
-            DrawTextEx(regular, "E - English",
-                       (Vector2){250.0f, 405.0f},
-                       23.0f, 0.3f, RAYWHITE);
-        }
-
-        if (choosing_language || choosing_difficulty) {
-            DrawRectangle(CHRONO_SETUP_BACK_X, CHRONO_SETUP_BACK_Y,
-                CHRONO_SETUP_BACK_WIDTH, CHRONO_SETUP_BACK_HEIGHT,
-                (Color){56,83,108,255});
-            DrawRectangleLines(CHRONO_SETUP_BACK_X, CHRONO_SETUP_BACK_Y,
-                CHRONO_SETUP_BACK_WIDTH, CHRONO_SETUP_BACK_HEIGHT,
-                (Color){157,185,211,255});
-            DrawTextEx(regular, choosing_language ? "ESC - Indietro / Back"
-                : english ? "ESC - Back" : "ESC - Indietro",
-                (Vector2){CHRONO_SETUP_BACK_X+12, CHRONO_SETUP_BACK_Y+12},
-                16,0.3f,RAYWHITE);
         }
 
         if (state.finished && !choosing_language &&
