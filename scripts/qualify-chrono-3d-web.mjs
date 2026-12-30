@@ -231,10 +231,15 @@ try{
   await (touch?p:canvas).screenshot({path:path.join(out,'mission00'+m+'-objective.png')});
   await hit(100,678);
   await (touch?p:canvas).screenshot({path:path.join(out,'mission00'+m+'-menu.png')});
+  let menuOpen=true;
   for(const id of route){
-   if(id===-2){await key('r');await key('Tab');}
+   if(id===-2){await key('r');await key('Tab');menuOpen=true;}
    else if(id===-1){await key(' ');}
-   else await hitMission(m,id);
+   else {
+    if(!menuOpen) await key('Tab');
+    await hitMission(m,id);
+    menuOpen=false; // Accepted actions uncover the scene during playback.
+   }
    await expectedAt(m,ref,i++);
    if(id>=0 || ref[i-1].endsWith('changed=1')){await p.waitForTimeout(3400);}
   }
@@ -308,7 +313,11 @@ try{
  for(let j=0;j<failRoute.length;j++){
   const id=failRoute[j];
   if(id===-1)await key(' ');
-  else await hitMission(4,id);
+  else {
+   // The previous accepted action closed the menu.
+   if(j>0) await key('Tab');
+   await hitMission(4,id);
+  }
   await wait(()=>trace(4).length>prior+j+1,'failure route '+j);
   assert.equal(trace(4)[prior+j+1],failRef[j+1]);
   if(id>=0 || failRef[j+1].endsWith('changed=1'))await p.waitForTimeout(3400);

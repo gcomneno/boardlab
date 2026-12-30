@@ -126,6 +126,7 @@ void chrono_m004_3d_action(ChronoM004Session *s, ChronoM004Action action)
     s->result = chrono_m004_apply(&s->state, action);
     WEB_TRACE(s, "action", action, 0);
     if (s->result == CHRONO_M004_OK) {
+        s->menu = false; /* Uncover the diorama during the accepted action. */
         s->animation_action = action;
         s->animation_player = player;
         s->causal_animation = false;
@@ -137,6 +138,7 @@ void chrono_m004_3d_end(ChronoM004Session *s)
     s->result = chrono_m004_end_turn(&s->state, &s->trace);
     WEB_TRACE(s, "end", -1, s->trace.changed);
     if (s->result == CHRONO_M004_OK && s->trace.changed) {
+        s->menu = false; /* Also reveal turn-end causal propagation. */
         s->causal_animation = true;
         s->animation_action = s->trace.cause;
         s->animation_player = CHRONO_PLAYER_A;
