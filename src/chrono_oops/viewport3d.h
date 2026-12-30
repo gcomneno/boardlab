@@ -31,8 +31,18 @@ static inline int chrono_viewport3d_pointer(
 enum {
     CHRONO_MENU_LEFT=167, CHRONO_MENU_TOP=180,
     CHRONO_MENU_COLUMN=485, CHRONO_MENU_ROW=29, CHRONO_MENU_WIDTH=464,
-    CHRONO_DIORAMA_TOP=0, CHRONO_DIORAMA_HEIGHT=720
+    CHRONO_DIORAMA_TOP=0, CHRONO_DIORAMA_HEIGHT=720,
+    CHRONO_SETUP_BACK_X=820, CHRONO_SETUP_BACK_Y=465,
+    CHRONO_SETUP_BACK_WIDTH=230, CHRONO_SETUP_BACK_HEIGHT=44
 };
+
+static inline int chrono_viewport3d_setup_back(float x, float y)
+{
+    return x >= CHRONO_SETUP_BACK_X &&
+           x < CHRONO_SETUP_BACK_X + CHRONO_SETUP_BACK_WIDTH &&
+           y >= CHRONO_SETUP_BACK_Y &&
+           y < CHRONO_SETUP_BACK_Y + CHRONO_SETUP_BACK_HEIGHT;
+}
 
 /* Presentation-only order. Stable across a mission, language, and restart;
  * each action ID occurs once. M001 already has a curated mixed catalogue. */

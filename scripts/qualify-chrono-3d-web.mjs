@@ -124,7 +124,18 @@ try{
   assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[1280,720]);
   for(const button of await p.locator('#touch-panel button:visible').all()){const r=await button.boundingBox();assert.ok(r.width>=44&&r.height>=44);}
  }else assert.equal(await p.locator('#touch-panel').isVisible(),false);
+ // ESC closes the language dialog, M001 opens difficulty, clickable Back
+ // closes difficulty, ESC from the selector opens language again.
+ await key('Escape');
+ await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=mission from=language input=escape')),'language Escape');
+ await key('1');
+ await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=difficulty from=mission input=select')),'difficulty opened');
+ await hit(900,485);
+ await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=mission from=difficulty input=pointer')),'difficulty Back');
+ await key('Escape');
+ await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=language from=mission input=escape')),'selector Escape');
  await key('e');await key('1');await key('1');await p.waitForTimeout(500);
+ console.log('SETUP_BACK_ESCAPE_AND_POINTER=PASS');
  await (touch?p:canvas).screenshot({path:path.join(out,'mission001-start.png')});
  // Actual Easy-mode UI: an executed WAIT is a decoy and charges one AP.
  // Using both AP also triggers the existing automatic turn-end path.
