@@ -106,6 +106,13 @@ second-tab storage fencing, failed IndexedDB write and unavailable
 storage, responsive canvas and browser errors. New browser work does not
 replace native regression CI or the separate Windows/SDL investigation.
 
+The second playtest refinement shares Mission 001's full 1280x720 orthographic
+camera, background, temporal captions and central action-menu styling in
+Missions 002–005. Each mission keeps its own props and status indicators.
+The objective appears once at the top; the lower line reports actual
+feedback. Extended mission action lists use stable mixed presentation orders,
+independent of the action identifiers, core rules and save format.
+
 Review the exact run evidence before declaring a release or closing any
 production hosting work. Primary toolchain guidance:
 [raylib web](https://github.com/raysan5/raylib/wiki/Working-for-Web-(HTML5)),

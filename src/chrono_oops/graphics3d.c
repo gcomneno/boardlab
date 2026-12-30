@@ -181,6 +181,17 @@ static void village_lamp(float x, float z)
     DrawSphere((Vector3){x, 2.27f, z}, 0.045f, brass);
 }
 
+static Camera3D chrono_diorama_camera(void)
+{
+    return (Camera3D){
+        .position = {18.0f, 25.0f, 32.0f},
+        .target = {0.0f, 0.0f, 0.0f},
+        .up = {0.0f, 1.0f, 0.0f},
+        .fovy = 25.0f,
+        .projection = CAMERA_ORTHOGRAPHIC
+    };
+}
+
 static void draw_building_label(
     Camera3D camera, Vector3 anchor, const char *name
 )
@@ -1481,18 +1492,6 @@ typedef struct {
     bool lit;
 } M002DioramaAssets;
 
-static void m002_sign(Font font, Camera3D camera, Vector3 anchor,
-                      int panel, const char *label)
-{
-    Vector2 p = GetWorldToScreenEx(anchor, camera, 640, CHRONO_DIORAMA_HEIGHT);
-    (void)font;
-    float width = (float)MeasureText(label, 17);
-    p.x += panel * 640 - width / 2;
-    p.y += CHRONO_DIORAMA_TOP;
-    DrawRectangle((int)p.x-7, (int)p.y-3, (int)width+14, 23,
-                  (Color){27,40,54,235});
-    DrawText(label, (int)p.x, (int)p.y, 17, (Color){246,236,204,255});
-}
 
 static void m002_diorama(const ChronoM002Session *session, bool en, Font font, bool overlay, void *ctx)
 {
@@ -1501,17 +1500,15 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
     const float elapsed = session->animation_elapsed;
     const ChronoM002Action action = session->animation_action;
     M002DioramaAssets *a = ctx;
-    Camera3D cameras[2];
+    Camera3D camera = chrono_diorama_camera();
     for (int panel=0; panel<2; ++panel) {
         float x = panel ? 8 : -8;
-        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
-            .up={0,1,0}, .fovy=12.0f*CHRONO_DIORAMA_HEIGHT/260.0f, .projection=CAMERA_ORTHOGRAPHIC};
-        cameras[panel] = camera;
         if (overlay) continue;
         BeginMode3D(camera);
-        rlViewport(panel*640,0,640,CHRONO_DIORAMA_HEIGHT);
-        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,
-            -6.0*CHRONO_DIORAMA_HEIGHT/260,6.0*CHRONO_DIORAMA_HEIGHT/260,0.01,1000));
+        const double half_height = camera.fovy / 2.0;
+        rlSetMatrixProjection(MatrixOrtho(
+            -half_height * 1280.0 / 720.0, half_height * 1280.0 / 720.0,
+            -half_height, half_height, 0.01, 1000.0));
         if (a->lit) BeginShaderMode(a->lighting);
         if (!panel) {
             float cx = s->archive_consulted ? -5.5f : -10.5f;
@@ -1586,32 +1583,20 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
         const int panel = session->animation_player == CHRONO_PLAYER_B;
         const float cx = panel ? 5.4f : s->archive_consulted ? -5.5f : -10.5f;
         Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
-        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, CHRONO_DIORAMA_HEIGHT);
-        pos.x += panel * 640;
-        pos.y += CHRONO_DIORAMA_TOP;
+        Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
-    m002_sign(font,cameras[0],(Vector3){-10.5f,4.2f,-1.4f},0,en?"Town hall":"Municipio");
-    m002_sign(font,cameras[0],(Vector3){-5.5f,3.6f,-1.4f},0,en?"Archive / Design":"Archivio / Progetto");
-    m002_sign(font,cameras[1],(Vector3){11.75f,5.4f,-1.5f},1,en?"Research tower":"Torre di ricerca");
-    m002_sign(font,cameras[1],(Vector3){8,3.1f,1.7f},1,en?"Cronophone":"Cronofono");
-    DrawTextEx(font,"1985 / A",(Vector2){28,CHRONO_DIORAMA_TOP+8},20,0.3f,
-               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
-    DrawTextEx(font,"2025 / B",(Vector2){668,CHRONO_DIORAMA_TOP+8},20,0.3f,
-               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
+    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive / Design":"Archivio / Progetto");
+    draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
+    draw_building_label(camera,(Vector3){8,3.1f,1.7f},en?"Cronophone":"Cronofono");
+    DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
+               (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
+    DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
+               (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
 /* Mission 003 signs use the loaded font in the final HUD viewport. */
-static void m003_sign(Font font, Camera3D camera, Vector3 anchor,
-                      int panel, const char *label)
-{
-    Vector2 pos=GetWorldToScreenEx(anchor,camera,640,CHRONO_DIORAMA_HEIGHT);
-    float width=MeasureTextEx(font,label,17,0.3f).x;
-    pos.x+=panel*640-width/2;
-    pos.y+=CHRONO_DIORAMA_TOP;
-    DrawRectangle((int)pos.x-7,(int)pos.y-3,(int)width+14,23,(Color){27,40,54,235});
-    DrawTextEx(font,label,pos,17,0.3f,(Color){246,236,204,255});
-}
 
 static void m003_diorama(const ChronoM003Session *session, bool en, Font font, bool overlay, void *ctx)
 {
@@ -1620,17 +1605,15 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
     const float elapsed = session->animation_elapsed;
     const ChronoM003Action action = session->animation_action;
     M002DioramaAssets *a = ctx;
-    Camera3D cameras[2];
+    Camera3D camera = chrono_diorama_camera();
     for (int panel=0; panel<2; ++panel) {
         float x = panel ? 8 : -8;
-        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
-            .up={0,1,0}, .fovy=12.0f*CHRONO_DIORAMA_HEIGHT/260.0f, .projection=CAMERA_ORTHOGRAPHIC};
-        cameras[panel] = camera;
         if (overlay) continue;
         BeginMode3D(camera);
-        rlViewport(panel*640,0,640,CHRONO_DIORAMA_HEIGHT);
-        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,
-            -6.0*CHRONO_DIORAMA_HEIGHT/260,6.0*CHRONO_DIORAMA_HEIGHT/260,0.01,1000));
+        const double half_height = camera.fovy / 2.0;
+        rlSetMatrixProjection(MatrixOrtho(
+            -half_height * 1280.0 / 720.0, half_height * 1280.0 / 720.0,
+            -half_height, half_height, 0.01, 1000.0));
         if (a->lit) BeginShaderMode(a->lighting);
         if (!panel) {
             float cx = s->equipment_inspected ? -5.5f : -10.5f;
@@ -1685,19 +1668,17 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
         const int panel = session->animation_player == CHRONO_PLAYER_B;
         const float cx = panel ? 5.4f : s->equipment_inspected ? -5.5f : -10.5f;
         Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
-        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, CHRONO_DIORAMA_HEIGHT);
-        pos.x += panel * 640;
-        pos.y += CHRONO_DIORAMA_TOP;
+        Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
-    m003_sign(font,cameras[0],(Vector3){-10.5f,4.2f,-1.4f},0,en?"Public test / 1985":"Prova pubblica / 1985");
-    m003_sign(font,cameras[0],(Vector3){-5.5f,3.6f,-1.4f},0,en?"Witness / testimony":"Testimone / testimonianza");
-    m003_sign(font,cameras[1],(Vector3){11.75f,5.4f,-1.5f},1,en?"Research tower":"Torre di ricerca");
-    m003_sign(font,cameras[1],(Vector3){8,3.1f,1.7f},1,en?"Record / warning source":"Registro / fonte avvertimento");
-    DrawTextEx(font,"1985 / A",(Vector2){28,CHRONO_DIORAMA_TOP+8},20,0.3f,
-               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
-    DrawTextEx(font,"2025 / B",(Vector2){668,CHRONO_DIORAMA_TOP+8},20,0.3f,
-               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Public test / 1985":"Prova pubblica / 1985");
+    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Witness / testimony":"Testimone / testimonianza");
+    draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
+    draw_building_label(camera,(Vector3){8,3.1f,1.7f},en?"Record / warning source":"Registro / fonte avvertimento");
+    DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
+               (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
+    DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
+               (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
 /* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
@@ -1710,17 +1691,15 @@ static void m005_diorama(const ChronoM005Session *session, bool en, Font font, b
     const float elapsed = session->animation_elapsed;
     const ChronoM005Action action = session->animation_action;
     M002DioramaAssets *a = ctx;
-    Camera3D cameras[2];
+    Camera3D camera = chrono_diorama_camera();
     for (int panel=0; panel<2; ++panel) {
         float x = panel ? 8 : -8;
-        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
-            .up={0,1,0}, .fovy=12.0f*CHRONO_DIORAMA_HEIGHT/260.0f, .projection=CAMERA_ORTHOGRAPHIC};
-        cameras[panel] = camera;
         if (overlay) continue;
         BeginMode3D(camera);
-        rlViewport(panel*640,0,640,CHRONO_DIORAMA_HEIGHT);
-        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,
-            -6.0*CHRONO_DIORAMA_HEIGHT/260,6.0*CHRONO_DIORAMA_HEIGHT/260,0.01,1000));
+        const double half_height = camera.fovy / 2.0;
+        rlSetMatrixProjection(MatrixOrtho(
+            -half_height * 1280.0 / 720.0, half_height * 1280.0 / 720.0,
+            -half_height, half_height, 0.01, 1000.0));
         if (a->lit) BeginShaderMode(a->lighting);
         if (!panel) {
             float cx = s->clock_inspected ? -5.5f : -10.5f;
@@ -1768,17 +1747,15 @@ static void m005_diorama(const ChronoM005Session *session, bool en, Font font, b
         const int panel = session->animation_player == CHRONO_PLAYER_B;
         const float cx = panel ? 5.4f : s->clock_inspected ? -5.5f : -10.5f;
         Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
-        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, CHRONO_DIORAMA_HEIGHT);
-        pos.x += panel * 640;
-        pos.y += CHRONO_DIORAMA_TOP;
+        Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
-    m003_sign(font,cameras[0],(Vector3){-8,3.8f,1.7f},0,en?"Clock: -60 seconds":"Orologio: -60 secondi");
-    m003_sign(font,cameras[1],(Vector3){8,3.8f,1.7f},1,en?"Signal -> response / evidence":"Segnale -> risposta / prova");
-    DrawTextEx(font,"1985 / A",(Vector2){28,CHRONO_DIORAMA_TOP+8},20,0.3f,
-               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
-    DrawTextEx(font,"2025 / B",(Vector2){668,CHRONO_DIORAMA_TOP+8},20,0.3f,
-               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+    draw_building_label(camera,(Vector3){-8,3.8f,1.7f},en?"Clock: -60 seconds":"Orologio: -60 secondi");
+    draw_building_label(camera,(Vector3){8,3.8f,1.7f},en?"Signal -> response / evidence":"Segnale -> risposta / prova");
+    DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
+               (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
+    DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
+               (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
 /* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
@@ -1791,17 +1768,15 @@ static void m004_diorama(const ChronoM004Session *session, bool en, Font font, b
     const float elapsed = session->animation_elapsed;
     const ChronoM004Action action = session->animation_action;
     M002DioramaAssets *a = ctx;
-    Camera3D cameras[2];
+    Camera3D camera = chrono_diorama_camera();
     for (int panel=0; panel<2; ++panel) {
         float x = panel ? 8 : -8;
-        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
-            .up={0,1,0}, .fovy=12.0f*CHRONO_DIORAMA_HEIGHT/260.0f, .projection=CAMERA_ORTHOGRAPHIC};
-        cameras[panel] = camera;
         if (overlay) continue;
         BeginMode3D(camera);
-        rlViewport(panel*640,0,640,CHRONO_DIORAMA_HEIGHT);
-        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,
-            -6.0*CHRONO_DIORAMA_HEIGHT/260,6.0*CHRONO_DIORAMA_HEIGHT/260,0.01,1000));
+        const double half_height = camera.fovy / 2.0;
+        rlSetMatrixProjection(MatrixOrtho(
+            -half_height * 1280.0 / 720.0, half_height * 1280.0 / 720.0,
+            -half_height, half_height, 0.01, 1000.0));
         if (a->lit) BeginShaderMode(a->lighting);
         if (!panel) {
             float cx = s->distributor_inspected ? -5.5f : -10.5f;
@@ -1855,17 +1830,15 @@ static void m004_diorama(const ChronoM004Session *session, bool en, Font font, b
         const int panel = session->animation_player == CHRONO_PLAYER_B;
         const float cx = panel ? 5.4f : s->distributor_inspected ? -5.5f : -10.5f;
         Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
-        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, CHRONO_DIORAMA_HEIGHT);
-        pos.x += panel * 640;
-        pos.y += CHRONO_DIORAMA_TOP;
+        Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
-    m003_sign(font,cameras[0],(Vector3){-8,3.8f,1.7f},0,en?"Distributor / dual pulse":"Distributore / impulso doppio");
-    m003_sign(font,cameras[1],(Vector3){8,3.8f,1.7f},1,en?"Beacon + register":"Faro + registro");
-    DrawTextEx(font,"1985 / A",(Vector2){28,CHRONO_DIORAMA_TOP+8},20,0.3f,
-               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
-    DrawTextEx(font,"2025 / B",(Vector2){668,CHRONO_DIORAMA_TOP+8},20,0.3f,
-               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+    draw_building_label(camera,(Vector3){-8,3.8f,1.7f},en?"Distributor / dual pulse":"Distributore / impulso doppio");
+    draw_building_label(camera,(Vector3){8,3.8f,1.7f},en?"Beacon + register":"Faro + registro");
+    DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
+               (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
+    DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
+               (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
 /* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
@@ -2058,13 +2031,7 @@ int main(int argc, char **argv)
 
     SetTargetFPS(60);
 
-    Camera3D camera = {
-        .position = {18.0f, 25.0f, 32.0f},
-        .target = {0.0f, 0.0f, 0.0f},
-        .up = {0.0f, 1.0f, 0.0f},
-        .fovy = 25.0f,
-        .projection = CAMERA_ORTHOGRAPHIC
-    };
+    Camera3D camera = chrono_diorama_camera();
 
     const char *feedback = "Pronto";
     RenderTexture2D mission_canvas = LoadRenderTexture(1280, 720);

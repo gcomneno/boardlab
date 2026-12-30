@@ -64,12 +64,12 @@ bool chrono_m005_3d_frame(ChronoM005Session *s, bool en,
     }
     if (!s->state.finished && !animating) {
         if (s->menu && (IsKeyPressed(KEY_ENTER) || click))
-            chrono_m005_3d_action(s, (ChronoM005Action)s->selected);
+            chrono_m005_3d_action(s, (ChronoM005Action)chrono_mission_menu_action_id(5,s->selected));
         if (IsKeyPressed(KEY_SPACE) && s->animation_elapsed >= 2.4f) chrono_m005_3d_end(s);
     }
     const ChronoM005State *a = &s->state;
     BeginTextureMode(scene);
-    ClearBackground((Color){18,28,43,255});
+    ClearBackground((Color){34,48,67,255});
     if (draw_diorama) draw_diorama(s, en, font, false, diorama_context);
     EndTextureMode();
     /* Match M001: draw typography at the final framebuffer resolution.
@@ -81,34 +81,41 @@ bool chrono_m005_3d_frame(ChronoM005Session *s, bool en,
     BeginScissorMode((int)ceilf(v.x), (int)ceilf(v.y),
                      (int)floorf(v.width), (int)floorf(v.height));
     BeginMode2D((Camera2D){.offset={v.x,v.y}, .zoom=v.scale});
-    DrawRectangle(0,0,1280,720,(Color){18,28,43,255});
+    DrawRectangle(0,0,1280,720,(Color){34,48,67,255});
     DrawTextureRec(scene.texture, (Rectangle){0,0,1280,-CHRONO_DIORAMA_HEIGHT}, (Vector2){0,CHRONO_DIORAMA_TOP}, WHITE);
     if (draw_diorama) draw_diorama(s, en, font, true, diorama_context);
     DrawTextEx(heading,en ? "005 - The Minute That Never Existed" : "005 - Il minuto mai esistito",(Vector2){28,24},29,0.5f,RAYWHITE);
     text(font,chrono_mission_objective3d(5,en),28,60,18,GOLD);
-    text(font,TextFormat(en ? "Turn %u/8 | %c | AP %u/2" : "Turno %u/8 | %c | PA %u/2",
-         a->turn,a->active_player==CHRONO_PLAYER_A?'A':'B',a->action_points),28,610,20,RAYWHITE);
+    text(font,TextFormat(en ? "Turn %u | Character %s | Action points: %u/2" : "Turno %u | Personaggio %s | Punti azione: %u/2",
+         a->turn,a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->action_points),28,610,20,RAYWHITE);
     const ChronoReplayMission *progress=chrono_replay_get(&s->replay.progress,5);
     text(font,TextFormat(en?"REPLAY | Wins: %u | Best turn: %u":"REPLAY | Vittorie: %u | Miglior turno: %u",
-        progress->victories,progress->best_turn),760,25,17,GOLD);
+        progress->victories,progress->best_turn),760,610,17,GOLD);
     DrawRectangle(28,542,1224,62,(Color){27,40,54,255});
     text(font,TextFormat(en?"Clock: -%us | Timestamps: %s | Independent evidence: %s | Order reconstructed: %s":"Orologio: -%us | Orari: %s | Prova indipendente: %s | Ordine ricostruito: %s",
         a->clock_loss_seconds,a->timestamps_show_inversion?(en?"INVERTED":"INVERTITI"):(en?"CORRECTED":"CORRETTI"),a->independent_evidence_available?"OK":"--",a->real_order_reconstructed?"OK":"--"),38,547,19,RAYWHITE);
     text(font,TextFormat(en?"Evidence compared: %s | Source certified: %s | Provenance: %s | Chronology: %s":"Prove confrontate: %s | Fonte certificata: %s | Provenienza: %s | Cronologia: %s",
         a->evidence_compared?"OK":"--",a->original_source_certified?"OK":"--",a->historical_provenance_recorded?"OK":"--",a->chronology_validated?"OK":"--"),38,573,18,SKYBLUE);
     if (s->menu && !a->finished) {
-        DrawRectangle(150,125,980,390,(Color){20,30,44,246});
-        DrawRectangleLines(150,125,980,390,(Color){114,154,187,255});
-        text(font,en?"Actions (green: ready)":"Azioni (verde: pronte)",172,137,23,RAYWHITE);
+        DrawRectangle(150,125,980,460,(Color){20,30,44,246});
+        DrawRectangleLines(150,125,980,460,(Color){114,154,187,255});
+        text(heading,en?"Mission 005 - Actions":"Missione 005 - Azioni",172,137,23,RAYWHITE);
         for (int i=0;i<15;++i) {
+            const int action_id=chrono_mission_menu_action_id(5,i);
             ChronoM005State probe=*a;
-            ChronoM005Result r=chrono_m005_apply(&probe,(ChronoM005Action)i);
+            ChronoM005Result r=chrono_m005_apply(&probe,(ChronoM005Action)action_id);
             int x=(int)chrono_menu_left(i,8)+5, y=(int)chrono_menu_top(i,8)+4;
             if(i==s->selected) DrawRectangle(x-5,y-4,CHRONO_MENU_WIDTH,CHRONO_MENU_ROW,(Color){56,83,108,255});
-            text(font,labels[en][i],x,y,19,r==CHRONO_M005_OK?GREEN:GRAY);
+            const Color color=r==CHRONO_M005_OK ? (Color){174,237,175,255}
+                : (Color){151,160,172,255};
+            const char *marker=r==CHRONO_M005_OK ? (en?"READY":"PRONTA")
+                : r==CHRONO_M005_WRONG_PLAYER ? (en?"OTHER":"ALTRO")
+                : (en?"LOCKED":"BLOCCATA");
+            DrawTextEx(font,labels[en][action_id],(Vector2){x,y},17,0.2f,color);
+            DrawTextEx(font,marker,(Vector2){x+375,y+2},13,0.1f,color);
         }
     }
-    const char *feedback = en?"1985 independent evidence -> 2025 authentic order. Clock loses 60s; timestamps are not proof.":"Prova indipendente 1985 -> ordine autentico 2025. Ritardo 60s: gli orari non sono una prova.";
+    const char *feedback = en?"Ready":"Pronto";
     if (s->result != CHRONO_M005_OK) feedback=en?"Action refused: other character, missing prerequisite or no AP. State unchanged.":"Azione rifiutata: altro personaggio, prerequisito mancante o PA esauriti. Stato invariato.";
     else if (a->evidence_propagation_pending) feedback=en?"Historical change accepted; future updates only at end of turn.":"Modifica storica accettata: futuro aggiornato solo a fine turno.";
     else if (a->superficial_correction) feedback=en?"Corrected timestamps are not evidence: recognize insufficiency and restore the original archive.":"Gli orari corretti non sono prove: riconosci insufficienza e ripristina l'archivio originale.";
@@ -122,8 +129,8 @@ bool chrono_m005_3d_frame(ChronoM005Session *s, bool en,
         text(font,TextFormat(en?"REPLAY | Wins: %u | Best turn: %u":"REPLAY | Vittorie: %u | Miglior turno: %u",record->victories,record->best_turn),225,394,22,GOLD);
         text(font,en?"R: replay from turn 1 | ESC: missions":"R: rigioca dal turno 1 | ESC: missioni",225,446,22,RAYWHITE);
     }
-    text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito") : !s->store_enabled ? (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)") : (en?"REPLAY progress storage ready":"Archivio progresso REPLAY disponibile"),28,660,14,LIGHTGRAY);
-    text(font,en?"TAB menu | Arrows select | ENTER act | SPACE end turn | R restart | ESC missions":"TAB menu | Frecce scegli | INVIO agisci | SPAZIO fine turno | R ricomincia | ESC missioni",28,691,16,RAYWHITE);
+    text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito") : !s->store_enabled ? (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)") : (en?"REPLAY progress storage ready":"Archivio progresso REPLAY disponibile"),28,696,14,LIGHTGRAY);
+    text(font,en?"TAB menu | Arrows select | ENTER act | SPACE end turn | R restart | ESC missions":"TAB menu | Frecce scegli | INVIO agisci | SPAZIO fine turno | R ricomincia | ESC missioni",28,672,17,LIGHTGRAY);
     EndMode2D();
     EndScissorMode();
     EndDrawing();

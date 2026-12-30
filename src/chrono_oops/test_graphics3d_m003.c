@@ -15,6 +15,7 @@ static Vector2 pointer;
 static int width=1280, height=720;
 static bool saw_paradox, saw_settled, saw_victory, saw_english, saw_italian;
 static bool saw_objective_en, saw_objective_it;
+static unsigned objective_count;
 static bool ending, in_texture, in_hud;
 
 bool IsKeyPressed(int key) { return pressed==key; }
@@ -31,8 +32,8 @@ void DrawTextEx(Font f,const char *s,Vector2 p,float size,float spacing,Color c)
 {
     (void)f; (void)p; (void)size; (void)spacing; (void)c;
     assert(!in_texture && in_hud);
-    if(strstr(s,"Objective:")) saw_objective_en=true;
-    if(strstr(s,"Scopo:")) saw_objective_it=true;
+    if(strstr(s,"Objective:")) { saw_objective_en=true; ++objective_count; assert(p.y==60); }
+    if(strstr(s,"Scopo:")) { saw_objective_it=true; ++objective_count; assert(p.y==60); }
     if(strstr(s,"Cancellazione rifiutata")) saw_paradox=true;
     if(strstr(s,"registro 2025 valido")) saw_settled=true;
     if(strstr(s,"MISSIONE COMPLETATA")) saw_victory=true;
@@ -68,7 +69,7 @@ void EndMode3D(void) {}
 void DrawTexturePro(Texture2D t,Rectangle a,Rectangle b,Vector2 v,float f,Color c)
 {(void)t;(void)a;(void)b;(void)v;(void)f;(void)c;}
 void DrawTextureRec(Texture2D t,Rectangle r,Vector2 v,Color c)
-{(void)t;(void)r;(void)v;(void)c;}
+{(void)t;(void)c; assert(r.width==1280 && r.height==-720 && v.x==0 && v.y==0);}
 void DrawCube(Vector3 v,float x,float y,float z,Color c)
 {(void)v;(void)x;(void)y;(void)z;(void)c;}
 void DrawSphere(Vector3 v,float r,Color c) {(void)v;(void)r;(void)c;}
@@ -81,14 +82,14 @@ void DrawRectangleLines(int x,int y,int w,int h,Color c)
 
 static void frame(ChronoM003Session *s,int key,bool en)
 {
-    pressed=key; ending=false;
+    pressed=key; ending=false; objective_count=0;
     assert(!chrono_m003_3d_frame(s,en,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
-    assert(ending); pressed=0;
+    assert(ending && objective_count==1); pressed=0;
 }
 static void action(ChronoM003Session *s,int index)
 {
     if(!s->menu) frame(s,KEY_TAB,false);
-    while(s->selected!=index) frame(s,KEY_DOWN,false);
+    while(chrono_mission_menu_action_id(3,s->selected)!=index) frame(s,KEY_DOWN,false);
     frame(s,KEY_ENTER,false);
     assert(s->result==CHRONO_M003_OK);
 }
@@ -102,7 +103,7 @@ int main(void)
     frame(&s,0,true); assert(s.state.action_points==2 && !s.menu);
     frame(&s,KEY_TAB,false); assert(s.menu);
     /* Scaled click on Consult archive (letterbox offset 50, scale 1.25). */
-    pointer=(Vector2){(CHRONO_MENU_LEFT+10)*1.25f,50+(CHRONO_MENU_TOP+CHRONO_MENU_ROW+10)*1.25f};
+    pointer=(Vector2){(chrono_menu_left(9,7)+10)*1.25f,50+(chrono_menu_top(9,7)+10)*1.25f};
     frame(&s,0,false); clicked=false;
     assert(s.state.equipment_inspected && s.state.action_points==1);
     /* Execution and turn changes wait for the accepted presentation. */
@@ -116,7 +117,7 @@ int main(void)
     action(&s,2); frame(&s,KEY_SPACE,false);
     action(&s,3); action(&s,4); frame(&s,KEY_SPACE,false);
     ChronoM003State before=s.state;
-    while(s.selected!=6) frame(&s,KEY_DOWN,false);
+    while(chrono_mission_menu_action_id(3,s.selected)!=6) frame(&s,KEY_DOWN,false);
     frame(&s,KEY_ENTER,false);
     assert(saw_paradox && !memcmp(&before,&s.state,sizeof(before)));
     action(&s,5); action(&s,7);

@@ -114,6 +114,15 @@ scrittura IndexedDB fallita e storage indisponibile, canvas ridimensionato
 ed errori del browser. Il lavoro web non sostituisce la CI delle
 regressioni native o l'indagine Windows/SDL separata.
 
+La seconda revisione dopo il collaudo condivide con la Missione 001 la
+camera ortografica a pieno schermo 1280x720, lo sfondo, le intestazioni
+temporali e lo stile del menu azioni centrale nelle Missioni 002–005.
+Ogni missione mantiene i propri oggetti e indicatori di stato.
+Lo scopo appare una sola volta in alto; la riga inferiore riporta il
+feedback effettivo. Gli elenchi azioni delle missioni estese adottano
+ordini di presentazione mescolati e stabili, indipendenti dagli
+identificativi delle azioni, dalle regole del motore e dai salvataggi.
+
 Esaminare le evidenze del run esatto prima di dichiarare una release
 o chiudere qualunque attività di hosting. Fonti primarie per la toolchain:
 [raylib web](https://github.com/raysan5/raylib/wiki/Working-for-Web-(HTML5)),

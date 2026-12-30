@@ -70,12 +70,12 @@ bool chrono_m002_3d_frame(ChronoM002Session *s, bool en,
     }
     if (!s->state.finished && !animating) {
         if (s->menu && (IsKeyPressed(KEY_ENTER) || click))
-            chrono_m002_3d_action(s, (ChronoM002Action)s->selected);
+            chrono_m002_3d_action(s, (ChronoM002Action)chrono_mission_menu_action_id(2,s->selected));
         if (IsKeyPressed(KEY_SPACE) && s->animation_elapsed >= 2.4f) chrono_m002_3d_end(s);
     }
     const ChronoM002State *a = &s->state;
     BeginTextureMode(scene);
-    ClearBackground((Color){18,28,43,255});
+    ClearBackground((Color){34,48,67,255});
     if (draw_diorama) draw_diorama(s, en, font, false, diorama_context);
     EndTextureMode();
     /* Match M001: draw typography at the final framebuffer resolution.
@@ -87,14 +87,14 @@ bool chrono_m002_3d_frame(ChronoM002Session *s, bool en,
     BeginScissorMode((int)ceilf(v.x), (int)ceilf(v.y),
                      (int)floorf(v.width), (int)floorf(v.height));
     BeginMode2D((Camera2D){.offset={v.x,v.y}, .zoom=v.scale});
-    DrawRectangle(0,0,1280,720,(Color){18,28,43,255});
+    DrawRectangle(0,0,1280,720,(Color){34,48,67,255});
     DrawTextureRec(scene.texture, (Rectangle){0,0,1280,-CHRONO_DIORAMA_HEIGHT}, (Vector2){0,CHRONO_DIORAMA_TOP}, WHITE);
     if (draw_diorama) draw_diorama(s, en, font, true, diorama_context);
     DrawTextEx(heading,en ? "002 - Borrowing from Tomorrow" : "002 - Il prestito di domani",
                (Vector2){28,24},29,0.5f,RAYWHITE);
     text(font,chrono_mission_objective3d(2,en),28,60,18,GOLD);
-    text(font,TextFormat(en ? "Turn %u/8 | %c | AP %u/2" : "Turno %u/8 | %c | PA %u/2",
-         a->turn,a->active_player==CHRONO_PLAYER_A?'A':'B',a->action_points),28,610,20,RAYWHITE);
+    text(font,TextFormat(en ? "Turn %u | Character %s | Action points: %u/2" : "Turno %u | Personaggio %s | Punti azione: %u/2",
+         a->turn,a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->action_points),28,610,20,RAYWHITE);
     DrawRectangle(28,542,1224,62,(Color){27,40,54,255});
     text(font,TextFormat(en ? "Origin: %s | Production: %s" : "Origine: %s | Produzione: %s",
          a->historical_origin_exists ? "OK" : "--", a->production_pending ? (en?"PENDING":"IN ATTESA") : a->production_approved?"OK":"--"),38,547,19,RAYWHITE);
@@ -103,18 +103,26 @@ bool chrono_m002_3d_frame(ChronoM002Session *s, bool en,
          a->module_installed ? (en?"INSTALLED":"INSTALLATO") : a->module_borrowed ? (en?"BORROWED":"ANTICIPATO") : "--",
          a->cronophone_active ? "ON" : "OFF"),38,573,18,a->debt_open?ORANGE:SKYBLUE);
     if (s->menu && !a->finished) {
-        DrawRectangle(150,125,980,390,(Color){20,30,44,246});
-        DrawRectangleLines(150,125,980,390,(Color){114,154,187,255});
-        text(font,en?"Actions (green: ready; red: paradox prevented)":"Azioni (verde: pronte; rosso: paradosso impedito)",172,137,23,RAYWHITE);
+        DrawRectangle(150,125,980,460,(Color){20,30,44,246});
+        DrawRectangleLines(150,125,980,460,(Color){114,154,187,255});
+        text(heading,en?"Mission 002 - Actions":"Missione 002 - Azioni",172,137,23,RAYWHITE);
         for (int i=0;i<13;++i) {
+            const int action_id=chrono_mission_menu_action_id(2,i);
             ChronoM002State probe=*a;
-            ChronoM002Result r=chrono_m002_apply(&probe,(ChronoM002Action)i);
+            ChronoM002Result r=chrono_m002_apply(&probe,(ChronoM002Action)action_id);
             int x=(int)chrono_menu_left(i,7)+5, y=(int)chrono_menu_top(i,7)+4;
             if(i==s->selected) DrawRectangle(x-5,y-4,CHRONO_MENU_WIDTH,CHRONO_MENU_ROW,(Color){56,83,108,255});
-            text(font,labels[en][i],x,y,19,r==CHRONO_M002_OK?GREEN:r==CHRONO_M002_CAUSAL_PARADOX?RED:GRAY);
+            const Color color=r==CHRONO_M002_OK ? (Color){174,237,175,255}
+                : r==CHRONO_M002_CAUSAL_PARADOX ? RED : (Color){151,160,172,255};
+            const char *marker=r==CHRONO_M002_OK ? (en?"READY":"PRONTA")
+                : r==CHRONO_M002_WRONG_PLAYER ? (en?"OTHER":"ALTRO")
+                : r==CHRONO_M002_CAUSAL_PARADOX ? (en?"PARADOX":"PARADOSSO")
+                : (en?"LOCKED":"BLOCCATA");
+            DrawTextEx(font,labels[en][action_id],(Vector2){x,y},17,0.2f,color);
+            DrawTextEx(font,marker,(Vector2){x+375,y+2},13,0.1f,color);
         }
     }
-    const char *feedback = en?"Reactivate the Cronophone and settle the debt within 8 turns.":"Riattiva il Cronofono e salda il debito entro 8 turni.";
+    const char *feedback = en?"Ready":"Pronto";
     if (s->result==CHRONO_M002_CAUSAL_PARADOX)
         feedback=en?"Design destruction refused: open debt requires its origin. State and AP unchanged.":"Distruzione rifiutata: il debito aperto richiede l'origine. Stato e PA invariati.";
     else if (s->result==CHRONO_M002_WRONG_PLAYER) feedback=en?"Action belongs to the other character.":"Azione dell'altro personaggio.";
@@ -134,8 +142,8 @@ bool chrono_m002_3d_frame(ChronoM002Session *s, bool en,
         text(font,TextFormat(en?"REPLAY | Wins: %u | Best turn: %u":"REPLAY | Vittorie: %u | Miglior turno: %u",record->victories,record->best_turn),225,394,22,GOLD);
         text(font,en?"R: replay from turn 1 | ESC: missions":"R: rigioca dal turno 1 | ESC: missioni",225,446,22,RAYWHITE);
     }
-    text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito") : !s->store_enabled ? (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)") : (en?"REPLAY progress storage ready":"Archivio progresso REPLAY disponibile"),28,660,14,LIGHTGRAY);
-    text(font,en?"TAB menu | Arrows select | ENTER act | SPACE end turn | R restart | ESC missions":"TAB menu | Frecce scegli | INVIO agisci | SPAZIO fine turno | R ricomincia | ESC missioni",28,691,16,RAYWHITE);
+    text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito") : !s->store_enabled ? (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)") : (en?"REPLAY progress storage ready":"Archivio progresso REPLAY disponibile"),28,696,14,LIGHTGRAY);
+    text(font,en?"TAB menu | Arrows select | ENTER act | SPACE end turn | R restart | ESC missions":"TAB menu | Frecce scegli | INVIO agisci | SPAZIO fine turno | R ricomincia | ESC missioni",28,672,17,LIGHTGRAY);
     EndMode2D();
     EndScissorMode();
     EndDrawing();

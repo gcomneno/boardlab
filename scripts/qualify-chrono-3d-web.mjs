@@ -26,6 +26,13 @@ const routes={
 };
 // 26-entry shuffled catalog. UI selects by actual menu row.
 const menu1=[23,3,8,11,2,24,12,14,7,5,20,15,10,22,1,16,6,13,19,25,9,17,4,18,0,21];
+// Fixed presentation order, independent of the action enum / native route.
+const menus={
+ 2:[7,1,11,4,0,9,5,12,3,8,2,10,6],
+ 3:[6,10,2,13,5,0,8,4,11,1,7,12,3,9],
+ 4:[10,5,14,2,8,0,12,4,7,13,1,9,6,11,3],
+ 5:[6,12,3,0,10,5,14,8,1,11,4,13,7,2,9],
+};
 const mime={'.html':'text/html','.js':'application/javascript','.wasm':'application/wasm','.data':'application/octet-stream'};
 const server=createServer((req,res)=>{
  const u=new URL(req.url,'http://127.0.0.1');
@@ -69,6 +76,11 @@ try{
    await p.waitForTimeout(300);
   }
  async function hit(x,y){const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);const px=box.x+(box.width-1280*s)/2+x*s,py=box.y+(box.height-720*s)/2+y*s;if(touch){await p.touchscreen.tap(px,py);await p.waitForTimeout(180);return;}await p.mouse.move(px,py);await p.mouse.down();await p.waitForTimeout(140);await p.mouse.up();}
+ async function hitMission(m,id){
+  const menu=menus[m], slot=menu.indexOf(id),rows=Math.ceil(menu.length/2);
+  assert.notEqual(slot,-1);
+  await hit(167+Math.floor(slot/rows)*485+100,180+slot%rows*29+12);
+ }
  async function start(page=p){await page.goto(url);await page.locator('#storage[data-state="ready"]').waitFor({timeout:30000});await wait(()=>logs.some(l=>l.includes('Framebuffer object created successfully')),'WebGL startup');await page.waitForTimeout(700);assert.equal(await page.locator('#error').isVisible(),false);if(!touch)await page.locator('#canvas').click({position:{x:12,y:12}});}
  function native(m,route){const r=spawnSync(oracle,[String(m),...route.map(String)],{env:{PATH:process.env.PATH,XDG_DATA_HOME:nativeDir,HOME:nativeDir},encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim().split('\n').filter(l=>m===1?l.startsWith('P2_'):l.startsWith('WEB_TRACE'));}
  async function expectedAt(m,expected,i){await wait(()=>trace(m).length>i,'trace '+expected[i]);assert.equal(trace(m)[i],expected[i]);}
@@ -162,7 +174,7 @@ try{
   for(const id of route){
    if(id===-2){await key('r');await key('Tab');}
    else if(id===-1){await key(' ');}
-   else{const rows=m<4?7:8;await hit(167+Math.floor(id/rows)*485+100,180+(id%rows)*29+12);}
+   else await hitMission(m,id);
    await expectedAt(m,ref,i++);
    if(id>=0 || ref[i-1].endsWith('changed=1')){await p.waitForTimeout(3400);}
   }
@@ -236,7 +248,7 @@ try{
  for(let j=0;j<failRoute.length;j++){
   const id=failRoute[j];
   if(id===-1)await key(' ');
-  else await hit(167+Math.floor(id/8)*485+100,180+(id%8)*29+12);
+  else await hitMission(4,id);
   await wait(()=>trace(4).length>prior+j+1,'failure route '+j);
   assert.equal(trace(4)[prior+j+1],failRef[j+1]);
   if(id>=0 || failRef[j+1].endsWith('changed=1'))await p.waitForTimeout(3400);

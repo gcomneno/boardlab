@@ -40,6 +40,24 @@ static void check(int w, int h)
 
 int main(void)
 {
+    for(int m=2;m<=5;++m) {
+        const int count=m==2?13:m==3?14:15;
+        unsigned seen=0;
+        int ordered_neighbours=0;
+        for(int slot=0;slot<count;++slot) {
+            int id=chrono_mission_menu_action_id(m,slot);
+            assert(id>=0 && id<count && !(seen & (1u<<id)));
+            seen |= 1u<<id;
+            assert(chrono_mission_menu_slot(m,id)==slot);
+            if(slot>0 && id==chrono_mission_menu_action_id(m,slot-1)+1)
+                ++ordered_neighbours;
+        }
+        assert(seen==(1u<<count)-1);
+        assert(ordered_neighbours<2);
+        assert(chrono_mission_menu_action_id(m,count)==-1);
+        assert(chrono_mission_menu_action_id(m,-1)==-1);
+        assert(chrono_mission_menu_slot(m,-1)==-1);
+    }
     check(1280, 720);
     check(800, 600);
     check(1200, 500);

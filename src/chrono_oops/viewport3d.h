@@ -31,8 +31,33 @@ static inline int chrono_viewport3d_pointer(
 enum {
     CHRONO_MENU_LEFT=167, CHRONO_MENU_TOP=180,
     CHRONO_MENU_COLUMN=485, CHRONO_MENU_ROW=29, CHRONO_MENU_WIDTH=464,
-    CHRONO_DIORAMA_TOP=88, CHRONO_DIORAMA_HEIGHT=452
+    CHRONO_DIORAMA_TOP=0, CHRONO_DIORAMA_HEIGHT=720
 };
+
+/* Presentation-only order. Stable across a mission, language, and restart;
+ * each action ID occurs once. M001 already has a curated mixed catalogue. */
+static inline int chrono_mission_menu_action_id(int mission, int slot)
+{
+    static const int m2[] = {7,1,11,4,0,9,5,12,3,8,2,10,6};
+    static const int m3[] = {6,10,2,13,5,0,8,4,11,1,7,12,3,9};
+    static const int m4[] = {10,5,14,2,8,0,12,4,7,13,1,9,6,11,3};
+    static const int m5[] = {6,12,3,0,10,5,14,8,1,11,4,13,7,2,9};
+    switch (mission) {
+    case 2: return slot >= 0 && slot < 13 ? m2[slot] : -1;
+    case 3: return slot >= 0 && slot < 14 ? m3[slot] : -1;
+    case 4: return slot >= 0 && slot < 15 ? m4[slot] : -1;
+    case 5: return slot >= 0 && slot < 15 ? m5[slot] : -1;
+    default: return -1;
+    }
+}
+
+static inline int chrono_mission_menu_slot(int mission, int action_id)
+{
+    for (int slot = 0; slot < 15; ++slot)
+        if (chrono_mission_menu_action_id(mission, slot) == action_id && action_id >= 0)
+            return slot;
+    return -1;
+}
 
 static inline float chrono_menu_left(int index, int rows)
 {
