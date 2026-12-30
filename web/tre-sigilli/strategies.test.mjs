@@ -7,7 +7,7 @@ import {
 } from "./strategies.mjs";
 
 assert.deepEqual(
-  strategyNames, ["random", "minimax", "alpha_beta", "mcts"]
+  strategyNames, ["random", "minimax", "alpha_beta", "mcts", "exact_classic"]
 );
 
 // An equally good alternative beats immediate backtracking, but a strictly

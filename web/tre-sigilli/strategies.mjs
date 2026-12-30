@@ -9,7 +9,8 @@ const schemas = Object.freeze({
   random: ["seed"],
   minimax: ["depth"],
   alpha_beta: ["depth"],
-  mcts: ["simulations", "exploration", "seed"]
+  mcts: ["simulations", "exploration", "seed"],
+  exact_classic: []
 });
 
 export const strategyNames = Object.freeze(Object.keys(schemas));
@@ -57,6 +58,8 @@ export function validateStrategy(config) {
 
   const { algorithm } = config;
 
+  if (algorithm === "exact_classic") return { algorithm, parameters: {} };
+
   if (algorithm === "random") {
     return {
       algorithm,
@@ -93,6 +96,18 @@ export function validateStrategy(config) {
       seed: integer(params.seed ?? 42, 0, 4294967295, "seed")
     }
   };
+}
+
+const difficultyProfiles = Object.freeze({
+  casual: Object.freeze({ algorithm: "random", parameters: Object.freeze({ seed: 42 }) }),
+  tactical: Object.freeze({ algorithm: "alpha_beta", parameters: Object.freeze({ depth: 1 }) }),
+  strategic: Object.freeze({ algorithm: "alpha_beta", parameters: Object.freeze({ depth: 4 }) }),
+  perfect: Object.freeze({ algorithm: "exact_classic", parameters: Object.freeze({}) })
+});
+
+export function difficultyConfiguration(profile) {
+  if (!Object.hasOwn(difficultyProfiles, profile)) throw new Error("Unknown difficulty profile");
+  return validateStrategy(difficultyProfiles[profile]);
 }
 
 function evaluate(position, root) {
@@ -218,9 +233,11 @@ function mcts(state, simulations, exploration, random) {
   return best;
 }
 
-export function createStrategy(config) {
+export function createStrategy(config, exact = null) {
   const effective = validateStrategy(config);
   const { algorithm, parameters } = effective;
+  if (algorithm === "exact_classic" && typeof exact?.choose !== "function")
+    throw new Error("Exact Classic table not loaded");
   const random = seedRandom(parameters.seed ?? 42);
 
   return Object.freeze({
@@ -231,6 +248,8 @@ export function createStrategy(config) {
       if (!moves.length) throw new Error("No legal moves");
 
       switch (algorithm) {
+        case "exact_classic":
+          return exact.choose(state);
         case "random":
           return moves[Math.floor(random() * moves.length)];
         case "minimax":

@@ -1,0 +1,13 @@
+Protocol frozen and reported before experiment:
+6a405129dbba53aa57fa95650926b4b335a2eb821a088c0d6b278d0411528156
+One actual campaign COMPLETED, exit zero. The RESOURCE.json report and
+EVIDENCE.jsonl are the preserved first-run outputs. No second campaign
+was run; no threshold or sample changed.
+For repository formatting compliance only, Ruff 0.15.22 reformatted
+the Python watchdog after execution. AST equivalence verified:
+Executed wrapper SHA256 2e26679c7f800ebb8b1deff94deb6257735fa47060f077e38fb629f775769ece
+Formatted wrapper SHA256 91b7cf1d7a7cb2719e536370c419634e71ea57eb89aab932ad4dda59095fe24f
+Identical normalized AST SHA256 e842f18cb84cd96286c5ecef73d706b668ba173d61c44aa89d112274ea6aa69b
+Ruff check and format check PASS; Node syntax check PASS.
+Canonical bilingual validator 68/68 PASS.
+No application files changed.

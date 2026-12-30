@@ -1,0 +1,8 @@
+{
+  "status": "COMPLETED",
+  "exitCode": 0,
+  "elapsedSeconds": 22.243954321000018,
+  "peakRssBytes": 211894272,
+  "wallLimitSeconds": 120,
+  "rssLimitBytes": 536870912
+}
