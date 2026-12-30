@@ -121,7 +121,9 @@ are not separated by difficulty. Their mission-status details are inside
 the action menu, leaving the main HUD concise.
 
 The TAB/Actions footer button opens and closes the same action menu as the
-keyboard shortcut without consuming an action. Labels are shown on hover
+keyboard shortcut without consuming an action. SPACE/End turn and ESC/Exit
+are clickable footer controls with the same keyboard behavior. Arrow/Enter
+hints are shown only inside the action menu. Labels are shown on hover
 or a brief touch tap over relevant scene objects and characters; labels
 use rendered positions, are hidden by menus and do not trigger actions.
 

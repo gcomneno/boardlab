@@ -28,6 +28,17 @@ static void check(int w, int h)
     assert(chrono_viewport3d_actions_button(x,y));
     assert(chrono_viewport3d_action(x,y)==-1);
     assert(!chrono_viewport3d_actions_button(CHRONO_ACTIONS_BUTTON_X-1,CHRONO_ACTIONS_BUTTON_Y));
+    for (int i=0;i<2;++i) {
+        float bx=i?CHRONO_EXIT_BUTTON_X+10:CHRONO_SPACE_BUTTON_X+10;
+        assert(chrono_viewport3d_pointer(v,v.x+bx*v.scale,
+            v.y+(CHRONO_ACTIONS_BUTTON_Y+10)*v.scale,&x,&y));
+        assert(chrono_viewport3d_space_button(x,y)==!i);
+        assert(chrono_viewport3d_exit_button(x,y)==i);
+        assert(!chrono_viewport3d_actions_button(x,y));
+        assert(chrono_viewport3d_action(x,y)==-1);
+    }
+    assert(!chrono_viewport3d_space_button(CHRONO_SPACE_BUTTON_X-1,CHRONO_ACTIONS_BUTTON_Y));
+    assert(!chrono_viewport3d_exit_button(CHRONO_EXIT_BUTTON_X+CHRONO_EXIT_BUTTON_WIDTH,CHRONO_ACTIONS_BUTTON_Y));
 
     for(int i=0;i<5;++i){
         float mx=CHRONO_MISSION_CARD_X+10;

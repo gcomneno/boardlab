@@ -17,7 +17,8 @@ static bool saw_paradox, saw_settled, saw_victory, saw_english, saw_italian;
 static bool saw_objective_en, saw_objective_it;
 static unsigned objective_count;
 static bool test_hard;
-static unsigned ready_hints, status_heading;
+static unsigned ready_hints, status_heading, menu_keys;
+static unsigned space_button, exit_button;
 static bool saw_first_action_en, saw_first_action_it, saw_second_action_it, saw_spent_it;
 static bool ending, in_texture, in_hud;
 
@@ -48,8 +49,10 @@ void DrawTextEx(Font f,const char *s,Vector2 p,float size,float spacing,Color c)
     if(strstr(s,"Azione rifiutata")) saw_paradox=true;
     if(strstr(s,"Distributore ->")) saw_settled=true;
     if(strstr(s,"MISSIONE COMPLETATA")) saw_victory=true;
-    if(strstr(s,"Arrows select")) saw_english=true;
-    if(strstr(s,"Frecce scegli")) saw_italian=true;
+    if(strstr(s,"Arrows select")) {saw_english=true; ++menu_keys; assert(p.y==562);}
+    if(strstr(s,"Frecce scegli")) {saw_italian=true; ++menu_keys; assert(p.y==562);}
+    if(strstr(s,"SPACE | End turn")||strstr(s,"SPAZIO | Fine turno")) ++space_button;
+    if(strstr(s,"ESC | Exit")||strstr(s,"ESC | Esci")) ++exit_button;
 }
 const char *TextFormat(const char *format, ...);
 /* Keep the real formatter semantics with a small ring of buffers. */
@@ -93,10 +96,11 @@ void DrawRectangleLines(int x,int y,int w,int h,Color c)
 
 static void frame(ChronoM004Session *s,int key,bool en)
 {
-    pressed=key; ending=false; objective_count=0; ready_hints=0; status_heading=0;
+    pressed=key; ending=false; objective_count=0; ready_hints=0; status_heading=0; menu_keys=0; space_button=0; exit_button=0;
     assert(!chrono_m004_3d_frame(s,en,test_hard,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
     assert(ending && objective_count==1);
-    assert(status_heading==(unsigned)(s->menu&&!s->state.finished)); pressed=0;
+    assert(status_heading==(unsigned)(s->menu&&!s->state.finished));
+    assert(menu_keys==status_heading && space_button==1 && exit_button==1); pressed=0;
 }
 static void action(ChronoM004Session *s,int index)
 {
@@ -121,7 +125,7 @@ int main(void)
     ChronoM004State before_button=s.state;
     clicked=true; pointer=(Vector2){(CHRONO_ACTIONS_BUTTON_X+10)*1.25f,
         50+(CHRONO_ACTIONS_BUTTON_Y+10)*1.25f};
-    frame(&s,0,false); assert(s.menu&&!memcmp(&s.state,&before_button,sizeof(before_button)));
+    frame(&s,0,true); assert(s.menu&&!memcmp(&s.state,&before_button,sizeof(before_button)));
     frame(&s,0,false); assert(!s.menu&&!memcmp(&s.state,&before_button,sizeof(before_button)));
     clicked=false;
     frame(&s,KEY_TAB,false); assert(s.menu);
@@ -189,6 +193,15 @@ int main(void)
     frame(&s,KEY_TAB,false); assert(s.menu);
     frame(&s,KEY_TAB,false); assert(!s.menu);
     frame(&s,KEY_ENTER,false); assert(s.state.action_points==2);
+    clicked=true; pointer=(Vector2){(CHRONO_SPACE_BUTTON_X+10)*1.25f,
+        50+(CHRONO_ACTIONS_BUTTON_Y+10)*1.25f};
+    const int old_player=(int)s.state.active_player;
+    frame(&s,0,false); assert((int)s.state.active_player!=old_player && s.state.action_points==2);
+    pointer=(Vector2){(CHRONO_EXIT_BUTTON_X+10)*1.25f,
+        50+(CHRONO_ACTIONS_BUTTON_Y+10)*1.25f};
+    ending=false;
+    assert(chrono_m004_3d_frame(&s,false,false,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
+    assert(ending); clicked=false;
     pressed=KEY_ESCAPE; ending=false;
     assert(chrono_m004_3d_frame(&s,false,false,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
     assert(ending); /* ESC must poll input before returning to the selector. */

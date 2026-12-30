@@ -90,7 +90,7 @@ try{
   for(const id of routes[1]){
    const expect=async()=>{await wait(()=>trace(1).length>offset+i,'Mission 001 '+ref[i]);assert.equal(trace(1)[offset+i],ref[i]);i++;};
    if(id===-1){
-    if(ref[i].includes('turn=5 '))await key(' ');
+    if(ref[i].includes('turn=5 '))await hit(310,678);
     await expect();await p.waitForTimeout(1200);continue;
    }
    if(!menuOpen){await key('Tab');menuOpen=true;}
@@ -196,8 +196,8 @@ try{
  }
  await wait(()=>trace(1).length>=beforeDecoys+5,'automatic turn after easy decoys');
  assert.match(trace(1)[beforeDecoys+4],/^P2_CAUSAL /);
- await key('Escape');await key('1');await key('1');
- console.log('EASY_DECOY_AP_AND_TURN=PASS');
+ await hit(510,678);await key('1');await key('1');
+ console.log('EASY_DECOY_AP_AND_TURN_AND_EXIT_BUTTON=PASS');
  // Start with a rejected other-character action; it must not consume AP.
  let ref=await playMission001(),i=0;
  // Actual Hall of Fame entry through three initials + Enter.

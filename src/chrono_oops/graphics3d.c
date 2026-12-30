@@ -2484,7 +2484,9 @@ int main(int argc, char **argv)
             end_selector_draw();
             continue;
         }
-        if (IsKeyPressed(KEY_ESCAPE)) {
+        const bool exit_hover=mouse_inside&&chrono_viewport3d_exit_button(mouse_x,mouse_y);
+        const bool exit_clicked=pointer_click&&exit_hover&&!initials_pending;
+        if (IsKeyPressed(KEY_ESCAPE) || exit_clicked) {
             if (
 #ifdef __EMSCRIPTEN__
                 /* Browser cannot meaningfully close its tab from this key.
@@ -2626,7 +2628,9 @@ int main(int argc, char **argv)
             !animating && state.action_points == 0;
 
         const bool actions_hover=mouse_inside&&chrono_viewport3d_actions_button(mouse_x,mouse_y);
-        const bool actions_clicked=actions_hover&&IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+        const bool actions_clicked=actions_hover&&pointer_click;
+        const bool space_hover=mouse_inside&&chrono_viewport3d_space_button(mouse_x,mouse_y);
+        const bool space_clicked=space_hover&&pointer_click;
         if (!choosing_language && !choosing_difficulty &&
             !state.finished && !animating &&
             (IsKeyPressed(KEY_TAB)||actions_clicked)) {
@@ -2650,7 +2654,7 @@ int main(int argc, char **argv)
             if (IsKeyPressed(KEY_RIGHT) && selected_action < 13) {
                 selected_action += 13;
             }
-            const bool clicked_action = !actions_clicked && mouse_action >= 0 &&
+            const bool clicked_action = !actions_clicked && !space_clicked && mouse_action >= 0 &&
                 IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
             if (clicked_action) selected_action = mouse_action;
             if (IsKeyPressed(KEY_ENTER) || clicked_action) {
@@ -2726,7 +2730,7 @@ int main(int argc, char **argv)
 
         if (!choosing_language && !choosing_difficulty &&
             !state.finished && !animating &&
-            (automatic_turn_end || IsKeyPressed(KEY_SPACE))) {
+            (automatic_turn_end || IsKeyPressed(KEY_SPACE) || space_clicked)) {
             ChronoTrace trace = {0};
             input_result = chrono_3d_end_turn(&state, &trace);
             submitted = true;
@@ -2936,14 +2940,8 @@ int main(int argc, char **argv)
             (Vector2){805.0f, 95.0f}, 20.0f, 0.4f,
             (Color){158, 220, 246, 255}
         );
-        chrono_draw_actions_button(regular,english,menu_open,
-            !state.finished&&!animating,actions_hover);
-        DrawTextEx(
-            regular, english
-                ? "ARROWS select - ENTER act - SPACE end turn - ESC close"
-                : "FRECCE scegli - INVIO agisci - SPAZIO fine turno - ESC chiudi",
-            (Vector2){202.0f, 672.0f}, 17.0f, 0.3f, LIGHTGRAY
-        );
+        chrono_draw_footer(regular,english,menu_open,!state.finished&&!animating,
+                           !initials_pending,actions_hover,space_hover,exit_hover);
 
         DrawTextEx(regular, TextFormat(
             english
@@ -2973,6 +2971,7 @@ int main(int argc, char **argv)
                 23.0f, 0.3f, RAYWHITE
             );
 
+            chrono_draw_menu_keys(regular,english);
             for (int i = 0; i < CHRONO_3D_ACTION_COUNT; ++i) {
                 float x = chrono_menu_left(i, 13) + 5.0f;
                 float y = chrono_menu_top(i, 13) + 4.0f;

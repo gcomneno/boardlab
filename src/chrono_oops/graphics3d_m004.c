@@ -44,7 +44,14 @@ void chrono_m004_3d_present(RenderTexture2D canvas)
 bool chrono_m004_3d_frame(ChronoM004Session *s, bool en, bool hard,
                          Font font, Font heading, RenderTexture2D canvas, RenderTexture2D scene)
 {
-    if (IsKeyPressed(KEY_ESCAPE)) {
+    float mx, my;
+    Vector2 mouse = GetMousePosition();
+    bool inside = chrono_viewport3d_pointer(
+        chrono_viewport3d(GetScreenWidth(), GetScreenHeight()), mouse.x, mouse.y, &mx, &my);
+    const bool pointer_click=inside&&IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    const bool space_hover=inside&&chrono_viewport3d_space_button(mx,my);
+    const bool exit_hover=inside&&chrono_viewport3d_exit_button(mx,my);
+    if (IsKeyPressed(KEY_ESCAPE) || (exit_hover && pointer_click)) {
         /* EndDrawing polls input: consume ESC before the selector sees it. */
         chrono_m004_3d_present(canvas);
         return true;
@@ -59,23 +66,20 @@ bool chrono_m004_3d_frame(ChronoM004Session *s, bool en, bool hard,
     if (IsKeyPressed(KEY_LEFT) && s->selected >= 8) s->selected -= 8;
     if (IsKeyPressed(KEY_RIGHT) && s->selected < 8)
         s->selected = (s->selected + 8) % 15;
-    float mx, my;
-    Vector2 mouse = GetMousePosition();
-    bool inside = chrono_viewport3d_pointer(
-        chrono_viewport3d(GetScreenWidth(), GetScreenHeight()), mouse.x, mouse.y, &mx, &my);
     const bool actions_hover=inside&&chrono_viewport3d_actions_button(mx,my);
-    const bool actions_clicked=actions_hover&&IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    const bool actions_clicked=actions_hover&&pointer_click;
     if(!s->state.finished&&!animating&&(IsKeyPressed(KEY_TAB)||actions_clicked))
         s->menu=!s->menu;
+    const bool space_clicked=space_hover&&pointer_click;
     bool click = false;
-    if (s->menu && inside && !actions_clicked && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+    if (s->menu && inside && !actions_clicked && !space_clicked && pointer_click) {
         const int chosen=chrono_viewport3d_menu_action(mx,my,15,8);
         if (chosen>=0) {s->selected=chosen; click=true;}
     }
     if (!s->state.finished && !animating) {
         if (s->menu && (IsKeyPressed(KEY_ENTER) || click))
             chrono_m004_3d_action(s, (ChronoM004Action)chrono_mission_menu_action_id(4,s->selected));
-        if (IsKeyPressed(KEY_SPACE) && s->animation_elapsed >= 2.4f) chrono_m004_3d_end(s);
+        if ((IsKeyPressed(KEY_SPACE)||space_clicked) && s->animation_elapsed >= 2.4f) chrono_m004_3d_end(s);
     }
     const ChronoM004State *a = &s->state;
     BeginTextureMode(scene);
@@ -118,6 +122,7 @@ bool chrono_m004_3d_frame(ChronoM004Session *s, bool en, bool hard,
             DrawTextEx(font,labels[en][action_id],(Vector2){x,y},17,0.2f,color);
             DrawTextEx(font,marker,(Vector2){x+375,y+2},13,0.1f,color);
         }
+        chrono_draw_menu_keys(font,en);
         text(heading,en?"Mission status":"Stato missione",172,441,17,RAYWHITE);
         menu_status_text(font,TextFormat(en?"Beacon: %s | Register: %s | Historical contact: %u -> confirmed: %u":"Faro: %s | Registro: %s | Contatto storico: %u -> confermato: %u",
         a->beacon_active?"ON":"OFF",a->register_active?"ON":"OFF",(unsigned)a->configuration,(unsigned)a->propagated_configuration),172,467,16,RAYWHITE);
@@ -145,10 +150,10 @@ bool chrono_m004_3d_frame(ChronoM004Session *s, bool en, bool hard,
 #ifndef __EMSCRIPTEN__
     if(s->save_error || !s->store_enabled)
         text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito")
-            : (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)"),202,696,12,LIGHTGRAY);
+            : (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)"),620,684,12,LIGHTGRAY);
 #endif
-    chrono_draw_actions_button(font,en,s->menu,!a->finished&&!animating,actions_hover);
-    text(font,en?"Arrows select | ENTER act | SPACE end turn | R restart | ESC missions":"Frecce scegli | INVIO agisci | SPAZIO fine turno | R ricomincia | ESC missioni",202,672,17,LIGHTGRAY);
+    chrono_draw_footer(font,en,s->menu,!a->finished&&!animating,true,
+                       actions_hover,space_hover,exit_hover);
     EndMode2D();
     EndScissorMode();
     EndDrawing();
