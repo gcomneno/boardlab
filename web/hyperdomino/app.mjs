@@ -134,7 +134,9 @@ function updateBoard(collection, configuration, interactive) {
     );
     element.classList.toggle("selected", interactive && selected);
 
-    const label = t("bitLabel", { cell, depth, value }) +
+    const label = t("bitLabel", {
+      cell, depth, value: t(value === 1 ? "markedHalf" : "emptyHalf"),
+    }) +
       (interactive && mismatch
         ? t(mode === "symmetry" ? "mixedLabel" : "mismatchLabel")
         : "");

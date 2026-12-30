@@ -14,7 +14,7 @@
     <header class="hero">
       <p class="eyebrow">GIADAWARE · BOARDLANDS</p>
       <h1>HYPERDOMINO</h1>
-      <p data-i18n="subtitle">Sessantaquattro bit. Una configurazione da ricostruire.</p>
+      <p data-i18n="subtitle">Trentadue tessere. Trasforma, ricostruisci, esplora.</p>
       <span class="mode" id="mode-label">Ricostruzione</span>
     </header>
 
@@ -54,7 +54,7 @@
         <strong id="consumed">—</strong>
       </div>
       <div class="metric">
-        <span id="feedback-label" data-i18n="differences">Bit differenti</span>
+        <span id="feedback-label" data-i18n="differences">Tessere differenti</span>
         <strong id="differences">—</strong>
       </div>
       <div class="metric" id="undone-metric">
@@ -78,7 +78,7 @@
     <section class="controls">
       <h2 data-i18n="operators">Operatori</h2>
       <p data-i18n="selectionHelp">
-        Seleziona un bit della configurazione corrente.
+        Seleziona una metà di tessera della configurazione corrente.
       </p>
       <p id="selection" aria-live="polite"></p>
 
@@ -101,7 +101,7 @@
         </button>
         <button type="button" data-operator="T" disabled>
           <strong>T ↔</strong>
-          <span data-i18n="swapBits">Scambia bit</span>
+          <span data-i18n="swapBits">Scambia metà di tessera</span>
         </button>
         <button type="button" data-operator="C" hidden disabled>
           <strong>C</strong>
@@ -157,7 +157,8 @@
         Riproduci esattamente l'obiettivo entro il budget.
         Ogni trasformazione effettiva costa una mossa.
         Le mosse inefficaci non sono consentite.
-        La popolazione dei bit rimane invariata.
+        Il numero di metà con un punto rimane invariato.
+        Le differenze sono contate per metà di tessera.
       </p>
       <p data-i18n="qualification">
         I livelli disponibili hanno una soluzione verificata,

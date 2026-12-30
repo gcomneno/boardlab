@@ -90,6 +90,9 @@ try {
   await expect(page.locator("#target-board .bit")).toHaveCount(64);
 
   const bits = page.locator("#current-board button.bit");
+  await expect(page.locator("#feedback-label")).toHaveText("Tessere differenti");
+  await expect(page.locator('[data-i18n="swapBits"]')).toHaveText("Scambia metà di tessera");
+  await expect(bits.first()).toHaveAttribute("aria-label", /metà di tessera: (Punto|Vuoto)/);
 
   async function checkState(state, target) {
     await expect(page.locator("#current-hex"))
@@ -293,6 +296,9 @@ try {
   await page.locator("#language").selectOption("en");
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("#feedback-label")).toHaveText("Different tiles");
+  await expect(page.locator('[data-i18n="swapBits"]')).toHaveText("Swap tile halves");
+  await expect(bits.first()).toHaveAttribute("aria-label", /tile half: (Dot|Blank)/);
 
   await expect(page.locator("#current-title"))
     .toHaveText("Current configuration");
