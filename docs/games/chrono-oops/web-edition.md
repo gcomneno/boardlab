@@ -120,6 +120,11 @@ history and persistence remain unchanged; extended-mission replay records
 are not separated by difficulty. Their mission-status details are inside
 the action menu, leaving the main HUD concise.
 
+The TAB/Actions footer button opens and closes the same action menu as the
+keyboard shortcut without consuming an action. Labels are shown on hover
+or a brief touch tap over relevant scene objects and characters; labels
+use rendered positions, are hidden by menus and do not trigger actions.
+
 Review the exact run evidence before declaring a release or closing any
 production hosting work. Primary toolchain guidance:
 [raylib web](https://github.com/raysan5/raylib/wiki/Working-for-Web-(HTML5)),

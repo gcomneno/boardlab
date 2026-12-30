@@ -113,11 +113,19 @@ int main(void)
     /* A click outside the logical viewport must not execute an action. */
     width=1600; height=1000; clicked=true; pointer=(Vector2){0,0};
     frame(&s,0,true); assert(s.state.action_points==2 && !s.menu);
+    /* Footer button opens and closes exactly the same TAB menu without AP. */
+    ChronoM003State before_button=s.state;
+    clicked=true; pointer=(Vector2){(CHRONO_ACTIONS_BUTTON_X+10)*1.25f,
+        50+(CHRONO_ACTIONS_BUTTON_Y+10)*1.25f};
+    frame(&s,0,false); assert(s.menu&&!memcmp(&s.state,&before_button,sizeof(before_button)));
+    frame(&s,0,false); assert(!s.menu&&!memcmp(&s.state,&before_button,sizeof(before_button)));
+    clicked=false;
     frame(&s,KEY_TAB,false); assert(s.menu);
     assert(ready_hints>0);
     test_hard=true; frame(&s,0,false); assert(ready_hints==0);
     test_hard=false; frame(&s,0,false); assert(ready_hints>0);
     /* Scaled click on Consult archive (letterbox offset 50, scale 1.25). */
+    clicked=true;
     pointer=(Vector2){(chrono_menu_left(9,7)+10)*1.25f,50+(chrono_menu_top(9,7)+10)*1.25f};
     frame(&s,0,false); clicked=false;
     assert(s.state.equipment_inspected && s.state.action_points==1);

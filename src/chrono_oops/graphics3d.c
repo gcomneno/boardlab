@@ -1,4 +1,5 @@
 #include "action_menu3d.h"
+#include "action_menu_button3d.h"
 #include "graphics3d_m002.h"
 #include "graphics3d_m003.h"
 #include "graphics3d_m004.h"
@@ -25,6 +26,10 @@
 
 
 
+
+/* Hover targets use the rendered object's actual pose/size; no gameplay
+ * state is changed by pointing at a sensitive prop. */
+static void label_offer(Vector3 center, Vector3 size, const char *en, const char *it);
 
 static void archive_walk_pose(float elapsed, float start, float destination,
                               float *x, float *bob, float *yaw)
@@ -100,6 +105,7 @@ static void draw_plan_pages(float elapsed, float base_x)
     const float envelope = sinf(t * PI);
 
     /* A folder opens and three pages turn in sequence. */
+    label_offer((Vector3){base_x,1.35f,1.45f},(Vector3){0.9f,0.7f,0.7f},"Plans / documents","Progetti / documenti");
     DrawCubeV(
         (Vector3){base_x, 1.02f + envelope * 0.25f, 1.45f},
         (Vector3){0.82f, 0.065f, 0.57f},
@@ -237,14 +243,24 @@ static Vector2 label_pointer;
 static bool label_pointer_visible;
 static const char *label_this_frame;
 static const char *label_previous_frame;
+static const char *label_candidate;
+static Vector3 label_candidate_anchor;
+static float label_candidate_distance;
+static bool label_ray_ready;
+static Ray label_ray;
+static bool label_english;
 
-static void label_begin_frame(ChronoViewport3D viewport, bool enabled)
+static void label_begin_frame(ChronoViewport3D viewport, bool enabled, bool english)
 {
     if(label_this_frame!=label_previous_frame) {
         TraceLog(LOG_INFO,"P2_HOVER label=%s",label_this_frame?label_this_frame:"none");
         label_previous_frame=label_this_frame;
     }
     label_this_frame=NULL;
+    label_candidate=NULL;
+    label_candidate_distance=1.0e9f;
+    label_ray_ready=false;
+    label_english=english;
     Vector2 mouse=GetMousePosition();
     float x,y;
     const bool inside=chrono_viewport3d_pointer(viewport,mouse.x,mouse.y,&x,&y);
@@ -265,16 +281,27 @@ static void label_begin_frame(ChronoViewport3D viewport, bool enabled)
     label_pointer_visible=enabled&&inside;
 }
 
-static void draw_building_label(
-    Camera3D camera, Vector3 anchor, const char *name
-)
+static void label_offer(Vector3 center, Vector3 size, const char *en, const char *it)
 {
-    if(!label_pointer_visible || label_this_frame) return;
+    if(!label_pointer_visible) return;
+    if(!label_ray_ready) {
+        label_ray=GetScreenToWorldRayEx(label_pointer,chrono_diorama_camera(),1280,720);
+        label_ray_ready=true;
+    }
+    const Vector3 half={size.x/2,size.y/2,size.z/2};
+    const BoundingBox box={{center.x-half.x,center.y-half.y,center.z-half.z},
+                           {center.x+half.x,center.y+half.y,center.z+half.z}};
+    RayCollision hit=GetRayCollisionBox(label_ray,box);
+    if(hit.hit&&hit.distance<label_candidate_distance) {
+        label_candidate_distance=hit.distance;
+        label_candidate=label_english?en:it;
+        label_candidate_anchor=(Vector3){center.x,center.y+half.y,center.z};
+    }
+}
+
+static void draw_label_at(Camera3D camera, Vector3 anchor, const char *name)
+{
     const Vector2 pos = GetWorldToScreenEx(anchor, camera, 1280, 720);
-    const Vector2 base = GetWorldToScreenEx(
-        (Vector3){anchor.x,0,anchor.z},camera,1280,720);
-    if(!chrono_viewport3d_label_hover(label_pointer.x,label_pointer.y,
-                                     pos.x,pos.y,base.x,base.y)) return;
     label_this_frame=name;
     const int font_size = 17;
     const int text_width = MeasureText(name, font_size);
@@ -290,6 +317,22 @@ static void draw_building_label(
         name, left + 9, top + 4, font_size,
         (Color){246, 236, 204, 255}
     );
+}
+
+static void draw_sensitive_label(Camera3D camera)
+{
+    if(label_pointer_visible&&label_candidate&&!label_this_frame)
+        draw_label_at(camera,label_candidate_anchor,label_candidate);
+}
+
+static void draw_building_label(Camera3D camera, Vector3 anchor, const char *name)
+{
+    if(!label_pointer_visible || label_this_frame) return;
+    const Vector2 pos=GetWorldToScreenEx(anchor,camera,1280,720);
+    const Vector2 base=GetWorldToScreenEx((Vector3){anchor.x,0,anchor.z},camera,1280,720);
+    if(chrono_viewport3d_label_hover(label_pointer.x,label_pointer.y,
+                                    pos.x,pos.y,base.x,base.y))
+        draw_label_at(camera,anchor,name);
 }
 
 static void diorama_1985(
@@ -393,6 +436,8 @@ static void diorama_1985(
     }
 
     /* Animated display position; destination remains C11-authoritative. */
+    label_offer((Vector3){character_x,character_bob+0.9f,1.05f},
+                (Vector3){1.25f,1.8f,1.25f},"Character 1985","Personaggio 1985");
     DrawModelEx(
         *clerk,
         (Vector3){character_x, character_bob, 1.05f},
@@ -422,6 +467,7 @@ static void draw_1985_action_props(
 
     switch (action) {
     case CHRONO_ACTION_CHECK_HOROSCOPE: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Temporal horoscope","Oroscopo temporale");
         /* A ridiculous 1985 temporal horoscope apparatus. */
         const float height = 1.65f + 0.13f * presence;
         const Vector3 center = {x, height, z};
@@ -451,6 +497,7 @@ static void draw_1985_action_props(
     }
     case CHRONO_ACTION_SELECT_BRIDGE:
     case CHRONO_ACTION_SELECT_DUCK: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Project model","Modello progetto");
         /* A blueprint unfolds and displays the chosen miniature. */
         const float unfold = fminf(t / 0.28f, 1.0f);
         DrawCubeV(
@@ -487,6 +534,7 @@ static void draw_1985_action_props(
 
     case CHRONO_ACTION_APPROVE_BRIDGE:
     case CHRONO_ACTION_APPROVE_DUCK: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Approval and seal","Approvazione e sigillo");
         /* A heavy approval stamp comes down on the signed sheet. */
         const float strike = fminf(
             fmaxf((t - 0.24f) / 0.24f, 0.0f), 1.0f
@@ -519,6 +567,7 @@ static void draw_1985_action_props(
 
     case CHRONO_ACTION_VERIFY_PLAN:
     case CHRONO_ACTION_VERIFY_INTERVENTION: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Verification documents","Documenti di verifica");
         /* A checklist is inspected with a moving magnifying glass. */
         DrawCubeV(
             (Vector3){x, 1.27f, z},
@@ -557,6 +606,7 @@ static void draw_1985_action_props(
     }
 
     case CHRONO_ACTION_READ_MANUAL: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Manual","Manuale");
         /* An opened book with pages lifting one after another. */
         DrawCubeV(
             (Vector3){x - 0.25f, 1.36f, z},
@@ -584,6 +634,7 @@ static void draw_1985_action_props(
     }
 
     case CHRONO_ACTION_CALIBRATE_DUCK: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Calibration instrument","Strumento di taratura");
         /* Visible calibration instrument beside the 1985 character. */
         const float z = 1.35f;
         DrawSphereWires(
@@ -658,6 +709,8 @@ static void diorama_2025(
         (Vector3){12.0f, 0.50f, 10.0f},
         (Color){112, 153, 105, 255}
     );
+
+    label_offer((Vector3){x,0.085f,0},(Vector3){3.2f,0.16f,9.6f},"River","Fiume");
 
     /* Meandering river: triangulated surface, not a rectangular slab. */
     for (int i = 0; i < 16; ++i) {
@@ -761,6 +814,8 @@ static void diorama_2025(
     for (int side = 0; side < 2; ++side) {
         const float bank_x = side == 0 ? 5.92f : 10.08f;
         const float z = -0.65f;
+        label_offer((Vector3){bank_x,0.45f,z},(Vector3){1.5f,0.9f,1.5f},
+                    "Bridge ruins","Resti del ponte");
 
         DrawCubeV(
             (Vector3){bank_x, 0.24f, z},
@@ -790,6 +845,8 @@ static void diorama_2025(
     /* Only authoritative world events materialize these objects. */
     if (scene->world.bridge_exists) {
         const float rise = (1.0f - bridge_progress) * 1.2f;
+        label_offer((Vector3){x,0.65f-rise,-0.65f},(Vector3){5.15f,0.7f,1.75f},
+                    "Bridge","Ponte");
         DrawCubeV(
             (Vector3){x, 0.57f - rise, -0.65f},
             (Vector3){5.15f, 0.30f, 1.75f},
@@ -835,6 +892,7 @@ static void diorama_2025(
                 dx = 5.5f + 5.0f * sail;
             }
         }
+        label_offer((Vector3){dx,0.8f,dz},(Vector3){1.9f,1.6f,1.5f},"Duck","Papera");
         const Color plumage = running
             ? (Color){255, 229, 88, 255}
             : (Color){232, 184, 76, 255};
@@ -1082,6 +1140,8 @@ static void diorama_2025(
     }
 
     /* Locomotion turns the model; inspection retains its pitch. */
+    label_offer((Vector3){explorer_x,explorer_height+explorer_bob+0.9f,explorer_z},
+                (Vector3){1.25f,1.8f,1.25f},"Character 2025","Personaggio 2025");
     const bool turning = fabsf(explorer_yaw) > 0.01f;
     DrawModelEx(
         *explorer,
@@ -1116,6 +1176,7 @@ static void draw_2025_action_props(
         const float nod = 0.11f * sinf(t * 8.0f * PI);
         const Color feathers = {145, 158, 169, 255};
         const Vector3 perch = {west + 0.55f, 0.97f, 2.0f};
+        label_offer(perch,(Vector3){0.8f,0.8f,0.6f},"Pigeon","Piccione");
         DrawCubeV(
             (Vector3){perch.x, 0.64f, perch.z},
             (Vector3){0.55f, 0.22f, 0.42f}, steel
@@ -1161,6 +1222,7 @@ static void draw_2025_action_props(
             1.65f
         };
         if (t < 0.62f) {
+            label_offer(stone,(Vector3){0.3f,0.3f,0.3f},"Stone","Sasso");
             DrawSphere(
                 stone, 0.105f,
                 (Color){125, 132, 139, 255}
@@ -1186,6 +1248,7 @@ static void draw_2025_action_props(
         /* Three insistent knocks on the tower's old door. */
         const float knock = fmaxf(0.0f, sinf(t * 6.0f * PI));
         const Vector3 door = {11.70f, 1.05f, -0.48f};
+        label_offer(door,(Vector3){1.0f,1.9f,0.3f},"Tower door","Porta torre");
         DrawSphere(
             (Vector3){door.x, door.y + 0.36f,
                       door.z + 0.16f + 0.20f * knock},
@@ -1247,6 +1310,7 @@ static void draw_2025_action_props(
 
         /* The instrument appears only after reaching the bank. */
         if (!holding_meter) break;
+        label_offer(meter,(Vector3){0.5f,0.4f,0.4f},"River meter","Misuratore del fiume");
 
         /* Dark handheld instrument and illuminated display. */
         DrawCubeV(
@@ -1295,6 +1359,8 @@ static void draw_2025_action_props(
         const float dx = 5.5f;
         const float dz = -0.65f;
         const float side_z = dz + 0.75f;
+        label_offer((Vector3){dx-0.34f,0.43f,side_z},(Vector3){0.6f,0.5f,0.35f},
+                    "Duck control hatch","Sportello di controllo Papera");
         const float progress = fminf(fmaxf(
             (t - 0.18f) / 0.62f, 0.0f), 1.0f);
         const float ease = progress * progress *
@@ -1379,6 +1445,8 @@ static void draw_2025_action_props(
         const float dx = 5.5f;
         const float dz = -0.65f;
         const float panel_z = dz + 0.75f;
+        label_offer((Vector3){dx+0.30f,0.4f,panel_z},(Vector3){0.5f,0.4f,0.3f},
+                    "Duck control panel","Pannello Papera");
         const float activation = fminf(fmaxf(
             (t - 0.18f) / 0.24f, 0.0f), 1.0f);
         const float spin = fminf(fmaxf(
@@ -1448,6 +1516,8 @@ static void draw_2025_action_props(
     case CHRONO_ACTION_ENTER_TOWER: {
         /* The tower's entrance opens as the explorer approaches. */
         const float open = sinf(t * PI);
+        label_offer((Vector3){11.70f+0.48f*open,0.93f,-0.62f},
+                    (Vector3){0.9f,1.85f,0.25f},"Tower door","Porta torre");
         DrawCubeV(
             (Vector3){11.70f + 0.48f * open, 0.93f, -0.62f},
             (Vector3){0.90f, 1.85f, 0.14f},
@@ -1464,6 +1534,8 @@ static void draw_2025_action_props(
         DrawCubeV(
             (Vector3){11.55f, 0.32f, -0.78f},
             (Vector3){0.86f, 0.48f, 0.76f}, steel);
+        label_offer((Vector3){11.55f,0.8f+lift*1.2f,-0.78f},
+                    (Vector3){0.55f,0.75f,0.55f},"Time capsule","Capsula temporale");
         DrawCylinder(
             (Vector3){11.55f, 0.66f + lift * 1.20f, -0.78f},
             0.20f, 0.20f, 0.58f, 16, gold);
@@ -1606,6 +1678,11 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
             diorama_1985(a->municipality,a->archive,a->clerk,a->oak,a->bush,
                          cx,bob,yaw);
             /* Archive desk, design sheets and registered provenance seal. */
+            label_offer((Vector3){-5.3f,0.6f,2},(Vector3){1.7f,1.2f,0.8f},"Archive desk","Scrivania archivio");
+            if(s->design_identified&&!s->design_destroyed)
+                label_offer((Vector3){-5.3f,1.23f,2},(Vector3){1.4f,0.15f,0.7f},"Design","Progetto");
+            if(s->origin_recorded)
+                label_offer((Vector3){-4.8f,1.28f,2},(Vector3){0.3f,0.2f,0.3f},"Provenance seal","Sigillo di origine");
             DrawCube((Vector3){-5.3f,0.6f,2},1.7f,1.2f,0.8f,(Color){126,82,48,255});
             if (s->design_identified && !s->design_destroyed)
                 DrawCube((Vector3){-5.3f,1.23f,2},1.4f,0.04f,0.7f,
@@ -1631,10 +1708,13 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
                 inspection_pose(elapsed / 2.4f,
                     (Vector3){x-2.6f,0,1.05f}, target, &ex,&ez,&pitch);
             }
+            label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
+                        "Character 2025","Personaggio 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},
                         (Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
             /* Cronophone: brass chassis, twin acoustic horns, glass core,
              * and an exposed module socket that closes only after install. */
+            label_offer((Vector3){x,1.4f,1.7f},(Vector3){2.8f,2.8f,1.7f},"Cronophone","Cronofono");
             Color brass = {165,133,76,255}, iron = {48,55,59,255};
             Color core = s->cronophone_active ? (Color){102,235,213,255} : (Color){63,88,103,255};
             DrawCube((Vector3){x,0.18f,1.7f},2.4f,0.36f,1.6f,iron);
@@ -1647,6 +1727,7 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
             DrawCube((Vector3){x,1.15f,2.28f},0.85f,0.65f,0.08f,iron);
             if (s->module_borrowed) {
                 Vector3 module = s->module_installed ? (Vector3){x,1.15f,2.37f} : (Vector3){x-1.6f,0.5f,2.4f};
+                label_offer(module,(Vector3){0.8f,0.55f,0.4f},"Module","Modulo");
                 DrawCube(module,0.7f,0.48f,0.3f,s->debt_open ? ORANGE : SKYBLUE);
                 DrawCube((Vector3){module.x,module.y,module.z+0.17f},0.42f,0.12f,0.05f,core);
             }
@@ -1665,6 +1746,7 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
         Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
+    draw_sensitive_label(camera);
     draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
     draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive / Design":"Archivio / Progetto");
     draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
@@ -1714,12 +1796,16 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
             float ex=x-2.6f, ez=1.05f, pitch=0;
             if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M003_WAIT)
                 inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
+            label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
+                        "Character 2025","Personaggio 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
         }
         /* Public test rig / future record desk. Colors reflect confirmed engine flags. */
         DrawCube((Vector3){x,0.6f,1.7f},2.4f,1.2f,1.4f,(Color){126,82,48,255});
         if (!panel) {
             Color circuit=s->demonstration_cancelled?GRAY:s->people_safe?GREEN:s->safety_pending?GOLD:ORANGE;
+            label_offer((Vector3){x,1.25f,1.7f},(Vector3){2.4f,2.5f,1.4f},
+                        "Test equipment","Impianto di prova");
             DrawCylinder((Vector3){x,1.2f,1.7f},0.45f,0.45f,1.2f,16,circuit);
             DrawCylinderEx((Vector3){x-0.8f,2.1f,1.7f},(Vector3){x+0.8f,2.1f,1.7f},0.07f,0.07f,8,circuit);
             if (s->demonstration_secured) {
@@ -1727,13 +1813,17 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
                 DrawCube((Vector3){x+1,1.3f,1.7f},0.3f,0.2f,0.4f,SKYBLUE);
             }
             /* Witness moves outside the barrier only after the accepted intervention. */
+            label_offer((Vector3){x+2.3f,0.8f,s->demonstration_secured?3.5f:1.7f},
+                        (Vector3){1.1f,1.6f,1.1f},"Witness","Testimone");
             DrawModelEx(*a->clerk,(Vector3){x+2.3f,0,s->demonstration_secured?3.5f:1.7f},(Vector3){0,1,0},0,(Vector3){0.65f,0.65f,0.65f},WHITE);
             if (s->demonstration_certified) DrawSphere((Vector3){x+1,1.5f,1.7f},0.15f,GREEN);
         } else if (s->testimony_available) {
+            label_offer((Vector3){x,1.24f,1.7f},(Vector3){1.7f,0.3f,1.0f},"Testimony record","Registro testimonianza");
             DrawCube((Vector3){x,1.24f,1.7f},1.6f,0.12f,0.9f,s->record_checked?GREEN:RAYWHITE);
             if (s->provenance_validated) DrawCylinder((Vector3){x+0.5f,1.32f,1.7f},0.14f,0.14f,0.1f,8,GOLD);
         }
         if (s->warning_transmitted) {
+            label_offer((Vector3){x-1.6f,1.6f,1.7f},(Vector3){0.75f,0.5f,0.3f},"Warning message","Avvertimento");
             Color message=(!panel && s->warning_received)?GREEN:SKYBLUE;
             DrawCube((Vector3){x-1.6f,1.6f,1.7f},0.65f,0.4f,0.15f,message);
             if (playing && (action==CHRONO_M003_TRANSMIT_WARNING || action==CHRONO_M003_RECEIVE_WARNING))
@@ -1750,8 +1840,9 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
         Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
-    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Public test / 1985":"Prova pubblica / 1985");
-    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Witness / testimony":"Testimone / testimonianza");
+    draw_sensitive_label(camera);
+    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
+    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive":"Archivio");
     draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
     draw_building_label(camera,(Vector3){8,3.1f,1.7f},en?"Record / warning source":"Registro / fonte avvertimento");
     DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
@@ -1800,14 +1891,22 @@ static void m005_diorama(const ChronoM005Session *session, bool en, Font font, b
             float ex=x-2.6f, ez=1.05f, pitch=0;
             if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M005_WAIT)
                 inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
+            label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
+                        "Character 2025","Personaggio 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
         }
         DrawCube((Vector3){x,0.6f,1.7f},2.4f,1.2f,1.4f,BROWN);
         if (!panel) {
+            label_offer((Vector3){x,2,1.65f},(Vector3){1.8f,1.8f,0.5f},"Clock","Orologio");
+            if(s->independent_evidence_preserved)
+                label_offer((Vector3){x+1.5f,1.4f,1.7f},(Vector3){0.9f,0.3f,0.8f},"Independent evidence","Prova indipendente");
             DrawCylinderEx((Vector3){x,2,1.5f},(Vector3){x,2,1.8f},0.85f,0.85f,32,RAYWHITE);
             DrawCylinderEx((Vector3){x,2,1.85f},(Vector3){x+0.5f,2.4f,1.85f},0.04f,0.04f,8,RED);
             if(s->independent_evidence_preserved) DrawCube((Vector3){x+1.5f,1.4f,1.7f},0.8f,0.12f,0.7f,GOLD);
         } else {
+            label_offer((Vector3){x,1.3f,1.7f},(Vector3){1.7f,0.3f,1.0f},"Evidence archive","Archivio prove");
+            label_offer((Vector3){x-1,2,1.7f},(Vector3){0.6f,0.6f,0.6f},"Signal","Segnale");
+            label_offer((Vector3){x+1,2,1.7f},(Vector3){0.6f,0.6f,0.6f},"Response","Risposta");
             DrawCube((Vector3){x,1.3f,1.7f},1.6f,0.12f,0.9f,s->independent_evidence_available?GOLD:GRAY);
             DrawSphere((Vector3){x-1,2,1.7f},0.25f,s->real_order_reconstructed?GREEN:ORANGE);
             DrawSphere((Vector3){x+1,2,1.7f},0.25f,s->chronology_validated?GREEN:ORANGE);
@@ -1829,8 +1928,12 @@ static void m005_diorama(const ChronoM005Session *session, bool en, Font font, b
         Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
+    draw_sensitive_label(camera);
     draw_building_label(camera,(Vector3){-8,3.8f,1.7f},en?"Clock: -60 seconds":"Orologio: -60 secondi");
     draw_building_label(camera,(Vector3){8,3.8f,1.7f},en?"Signal -> response / evidence":"Segnale -> risposta / prova");
+    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
+    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive":"Archivio");
+    draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
     DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
                (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
     DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
@@ -1877,15 +1980,22 @@ static void m004_diorama(const ChronoM004Session *session, bool en, Font font, b
             float ex=x-2.6f, ez=1.05f, pitch=0;
             if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M004_WAIT)
                 inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
+            label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
+                        "Character 2025","Personaggio 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
         }
         /* Future outputs use propagated flags, never the pending selection. */
         DrawCube((Vector3){x,0.6f,1.7f},2.4f,1.2f,1.4f,BROWN);
         if (!panel) {
+            label_offer((Vector3){x,1.8f,1.7f},(Vector3){1.05f,1.3f,1.05f},"Distributor","Distributore");
+            label_offer((Vector3){x-0.8f,1.4f,1.7f},(Vector3){0.5f,0.35f,0.5f},"Beacon contact","Contatto faro");
+            label_offer((Vector3){x+0.8f,1.4f,1.7f},(Vector3){0.5f,0.35f,0.5f},"Register contact","Contatto registro");
             DrawCylinder((Vector3){x,1.8f,1.7f},0.5f,0.5f,1.2f,16,GOLD);
             for(int i=0;i<2;++i) DrawCube((Vector3){x-0.8f+i*1.6f,1.4f,1.7f},0.4f,0.2f,0.4f,
                 (s->configuration==CHRONO_M004_CONFIG_DUAL || s->configuration==(ChronoM004Config)(i+1))?GREEN:GRAY);
         } else {
+            label_offer((Vector3){x-1,2,1.7f},(Vector3){0.9f,2.0f,0.9f},"Beacon","Faro");
+            label_offer((Vector3){x+1,1.3f,1.7f},(Vector3){1.1f,0.3f,0.9f},"Register","Registro");
             DrawCylinder((Vector3){x-1,2,1.7f},0.4f,0.2f,2,16,s->beacon_active?GOLD:GRAY);
             if(s->beacon_active) DrawSphereWires((Vector3){x-1,3,1.7f},0.6f,8,16,GOLD);
             DrawCube((Vector3){x+1,1.3f,1.7f},1,0.15f,0.8f,s->register_active?RAYWHITE:GRAY);
@@ -1912,8 +2022,12 @@ static void m004_diorama(const ChronoM004Session *session, bool en, Font font, b
         Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
+    draw_sensitive_label(camera);
     draw_building_label(camera,(Vector3){-8,3.8f,1.7f},en?"Distributor / dual pulse":"Distributore / impulso doppio");
     draw_building_label(camera,(Vector3){8,3.8f,1.7f},en?"Beacon + register":"Faro + registro");
+    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
+    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive":"Archivio");
+    draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
     DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
                (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
     DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
@@ -2169,7 +2283,7 @@ int main(int argc, char **argv)
         if(mission003_active) labels_enabled=!mission003.menu&&!mission003.state.finished;
         if(mission004_active) labels_enabled=!mission004.menu&&!mission004.state.finished;
         if(mission005_active) labels_enabled=!mission005.menu&&!mission005.state.finished;
-        label_begin_frame(chrono_viewport3d(window_width,window_height),labels_enabled);
+        label_begin_frame(chrono_viewport3d(window_width,window_height),labels_enabled,english);
         if (frame_time_mode && (sample_width != window_width ||
                                sample_height != window_height ||
                                sample_render_width != GetRenderWidth() ||
@@ -2511,10 +2625,14 @@ int main(int argc, char **argv)
         const bool automatic_turn_end =
             !animating && state.action_points == 0;
 
+        const bool actions_hover=mouse_inside&&chrono_viewport3d_actions_button(mouse_x,mouse_y);
+        const bool actions_clicked=actions_hover&&IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
         if (!choosing_language && !choosing_difficulty &&
             !state.finished && !animating &&
-            IsKeyPressed(KEY_TAB)) {
+            (IsKeyPressed(KEY_TAB)||actions_clicked)) {
             menu_open = !menu_open;
+            TraceLog(LOG_INFO,"P2_MENU open=%d input=%s",(int)menu_open,
+                     actions_clicked?"pointer":"keyboard");
         }
 
         if (!choosing_language && !choosing_difficulty &&
@@ -2532,7 +2650,7 @@ int main(int argc, char **argv)
             if (IsKeyPressed(KEY_RIGHT) && selected_action < 13) {
                 selected_action += 13;
             }
-            const bool clicked_action = mouse_action >= 0 &&
+            const bool clicked_action = !actions_clicked && mouse_action >= 0 &&
                 IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
             if (clicked_action) selected_action = mouse_action;
             if (IsKeyPressed(KEY_ENTER) || clicked_action) {
@@ -2771,6 +2889,7 @@ int main(int argc, char **argv)
         });
 
         /* Screen-space labels anchored above the actual buildings. */
+        draw_sensitive_label(camera);
         draw_building_label(
             camera, (Vector3){-10.5f, 4.25f, -1.4f},
             english ? "TOWN HALL" : "MUNICIPIO"
@@ -2817,11 +2936,13 @@ int main(int argc, char **argv)
             (Vector2){805.0f, 95.0f}, 20.0f, 0.4f,
             (Color){158, 220, 246, 255}
         );
+        chrono_draw_actions_button(regular,english,menu_open,
+            !state.finished&&!animating,actions_hover);
         DrawTextEx(
             regular, english
-                ? "TAB menu - ARROWS select - ENTER act - SPACE end turn - ESC close"
-                : "TAB menu - FRECCE scegli - INVIO agisci - SPAZIO fine turno - ESC chiudi",
-            (Vector2){28.0f, 672.0f}, 17.0f, 0.3f, LIGHTGRAY
+                ? "ARROWS select - ENTER act - SPACE end turn - ESC close"
+                : "FRECCE scegli - INVIO agisci - SPAZIO fine turno - ESC chiudi",
+            (Vector2){202.0f, 672.0f}, 17.0f, 0.3f, LIGHTGRAY
         );
 
         DrawTextEx(regular, TextFormat(

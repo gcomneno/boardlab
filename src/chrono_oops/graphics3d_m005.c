@@ -1,5 +1,6 @@
 #include "graphics3d_m005.h"
 #include "viewport3d.h"
+#include "action_menu_button3d.h"
 #include "mission_objective3d.h"
 #include <math.h>
 #ifdef __EMSCRIPTEN__
@@ -53,7 +54,6 @@ bool chrono_m005_3d_frame(ChronoM005Session *s, bool en, bool hard,
     }
     s->animation_elapsed = fminf(2.4f, s->animation_elapsed + GetFrameTime());
     const bool animating = s->animation_elapsed < 2.4f;
-    if (IsKeyPressed(KEY_TAB)) s->menu = !s->menu;
     if (IsKeyPressed(KEY_DOWN)) s->selected = (s->selected + 1) % 15;
     if (IsKeyPressed(KEY_UP)) s->selected = (s->selected + 14) % 15;
     if (IsKeyPressed(KEY_LEFT) && s->selected >= 8) s->selected -= 8;
@@ -63,8 +63,12 @@ bool chrono_m005_3d_frame(ChronoM005Session *s, bool en, bool hard,
     Vector2 mouse = GetMousePosition();
     bool inside = chrono_viewport3d_pointer(
         chrono_viewport3d(GetScreenWidth(), GetScreenHeight()), mouse.x, mouse.y, &mx, &my);
+    const bool actions_hover=inside&&chrono_viewport3d_actions_button(mx,my);
+    const bool actions_clicked=actions_hover&&IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    if(!s->state.finished&&!animating&&(IsKeyPressed(KEY_TAB)||actions_clicked))
+        s->menu=!s->menu;
     bool click = false;
-    if (s->menu && inside && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+    if (s->menu && inside && !actions_clicked && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
         const int chosen=chrono_viewport3d_menu_action(mx,my,15,8);
         if (chosen>=0) {s->selected=chosen; click=true;}
     }
@@ -140,9 +144,10 @@ bool chrono_m005_3d_frame(ChronoM005Session *s, bool en, bool hard,
 #ifndef __EMSCRIPTEN__
     if(s->save_error || !s->store_enabled)
         text(font,s->save_error ? (en?"Progress save failed":"Salvataggio progresso fallito")
-            : (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)"),28,696,14,LIGHTGRAY);
+            : (en?"Progress storage unavailable (existing file preserved)":"Archivio progresso non disponibile (file esistente preservato)"),202,696,12,LIGHTGRAY);
 #endif
-    text(font,en?"TAB menu | Arrows select | ENTER act | SPACE end turn | R restart | ESC missions":"TAB menu | Frecce scegli | INVIO agisci | SPAZIO fine turno | R ricomincia | ESC missioni",28,672,17,LIGHTGRAY);
+    chrono_draw_actions_button(font,en,s->menu,!a->finished&&!animating,actions_hover);
+    text(font,en?"Arrows select | ENTER act | SPACE end turn | R restart | ESC missions":"Frecce scegli | INVIO agisci | SPAZIO fine turno | R ricomincia | ESC missioni",202,672,17,LIGHTGRAY);
     EndMode2D();
     EndScissorMode();
     EndDrawing();

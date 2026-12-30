@@ -159,6 +159,28 @@ try{
  }
  await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=none'),'label cleared');
  console.log('DIORAMA_LABEL_HOVER_TAP=PASS');
+ // Hover/tap both rendered character positions (known orthographic
+ // starting coordinates). These are separate from the building labels.
+ async function pointAt(x,y){
+  if(touch) await hit(x,y);
+  else {
+   const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);
+   await p.mouse.move(box.x+(box.width-1280*s)/2+x*s,box.y+(box.height-720*s)/2+y*s);
+  }
+ }
+ for(const [x,y,who] of [[362,270,'1985'],[716,412,'2025']]){
+  await pointAt(x,y);
+  await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=Character '+who),'character '+who);
+ }
+ await pointAt(40,110);
+ await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=none'),'character label cleared');
+ const beforeMenu=trace(1).length;
+ await hit(100,678);
+ await wait(()=>logs.some(l=>l.includes('P2_MENU open=1 input=pointer')),'open menu by footer button');
+ await hit(100,678);
+ await wait(()=>logs.some(l=>l.includes('P2_MENU open=0 input=pointer')),'close menu by footer button');
+ assert.equal(trace(1).length,beforeMenu);
+ console.log('CHARACTER_HOVER_AND_ACTION_BUTTON=PASS');
  // Actual Easy-mode UI: an executed WAIT is a decoy and charges one AP.
  // Using both AP also triggers the existing automatic turn-end path.
  const beforeDecoys=trace(1).length;
@@ -207,7 +229,7 @@ try{
   }
   if(touch&&m===4){await p.setViewportSize({width:844,height:390});await p.waitForTimeout(900);}
   await (touch?p:canvas).screenshot({path:path.join(out,'mission00'+m+'-objective.png')});
-  await key('Tab');
+  await hit(100,678);
   await (touch?p:canvas).screenshot({path:path.join(out,'mission00'+m+'-menu.png')});
   for(const id of route){
    if(id===-2){await key('r');await key('Tab');}

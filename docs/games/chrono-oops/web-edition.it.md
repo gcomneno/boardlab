@@ -131,6 +131,12 @@ rimangono invariate; i record REPLAY delle missioni estese non sono separati
 per difficoltà. I dettagli dello stato delle missioni sono nel menu azioni,
 lasciando essenziale la schermata principale.
 
+Il pulsante TAB/Azioni in basso apre e chiude lo stesso menu della
+scorciatoia da tastiera senza consumare un'azione. Le etichette compaiono
+al passaggio del mouse o tramite un breve tocco sugli oggetti e personaggi
+rilevanti; seguono le posizioni renderizzate, sono nascoste dai menu e non
+attivano azioni.
+
 Esaminare le evidenze del run esatto prima di dichiarare una release
 o chiudere qualunque attività di hosting. Fonti primarie per la toolchain:
 [raylib web](https://github.com/raysan5/raylib/wiki/Working-for-Web-(HTML5)),
