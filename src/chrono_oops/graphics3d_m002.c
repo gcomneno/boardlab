@@ -107,7 +107,7 @@ bool chrono_m002_3d_frame(ChronoM002Session *s, bool en, bool hard,
     DrawTextEx(heading,en ? "002 - Borrowing from Tomorrow" : "002 - Il prestito di domani",
                (Vector2){28,24},29,0.5f,RAYWHITE);
     text(font,chrono_mission_objective3d(2,en),28,60,18,GOLD);
-    text(font,TextFormat(en ? "Character %s | Turn: %u | Action: %u/2%s" : "Personaggio %s | Turno: %u | Azione: %u/2%s",
+    text(font,TextFormat(en ? "Marty %s | Turn: %u | Action: %u/2%s" : "Marty %s | Turno: %u | Azione: %u/2%s",
          a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->turn,
          chrono_turn_action_number(a->action_points),
          a->action_points==0 ? (en?" (spent)":" (esaurite)") : ""),28,610,20,RAYWHITE);
@@ -143,7 +143,7 @@ bool chrono_m002_3d_frame(ChronoM002Session *s, bool en, bool hard,
     const char *feedback = ready;
     if (s->result==CHRONO_M002_CAUSAL_PARADOX)
         feedback=en?"Design destruction refused: open debt requires its origin. State and AP unchanged.":"Distruzione rifiutata: il debito aperto richiede l'origine. Stato e PA invariati.";
-    else if (s->result==CHRONO_M002_WRONG_PLAYER) feedback=en?"Action belongs to the other character.":"Azione dell'altro personaggio.";
+    else if (s->result==CHRONO_M002_WRONG_PLAYER) feedback=en?"Action for Marty in the other timeline.":"Azione per Marty nell'altra epoca.";
     else if (s->result==CHRONO_M002_NO_ACTION_POINTS) feedback=en?"No AP: press SPACE to end turn.":"PA esauriti: SPAZIO per terminare il turno.";
     else if (s->result!=CHRONO_M002_OK) feedback=en?"Prerequisite missing, action already done or mission finished.":"Prerequisito mancante, azione gia' eseguita o missione conclusa.";
     else if (s->trace.changed) feedback=en?"1985 production -> historical origin exists -> 2025 debt settled.":"Produzione 1985 -> origine storica presente -> debito 2025 estinto.";

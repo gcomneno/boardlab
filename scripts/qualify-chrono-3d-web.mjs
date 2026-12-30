@@ -170,7 +170,7 @@ try{
  }
  for(const [x,y,who] of [[362,270,'1985'],[716,412,'2025']]){
   await pointAt(x,y);
-  await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=Character '+who),'character '+who);
+  await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=Marty '+who),'character '+who);
  }
  await pointAt(40,110);
  await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=none'),'character label cleared');

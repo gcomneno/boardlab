@@ -100,7 +100,7 @@ bool chrono_m004_3d_frame(ChronoM004Session *s, bool en, bool hard,
     if (draw_diorama) draw_diorama(s, en, font, true, diorama_context);
     DrawTextEx(heading,en ? "004 - Two Events, One Cause" : "004 - Due eventi, una causa",(Vector2){28,24},29,0.5f,RAYWHITE);
     text(font,chrono_mission_objective3d(4,en),28,60,18,GOLD);
-    text(font,TextFormat(en ? "Character %s | Turn: %u | Action: %u/2%s" : "Personaggio %s | Turno: %u | Azione: %u/2%s",
+    text(font,TextFormat(en ? "Marty %s | Turn: %u | Action: %u/2%s" : "Marty %s | Turno: %u | Azione: %u/2%s",
          a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->turn,
          chrono_turn_action_number(a->action_points),
          a->action_points==0 ? (en?" (spent)":" (esaurite)") : ""),28,610,20,RAYWHITE);
@@ -131,7 +131,7 @@ bool chrono_m004_3d_frame(ChronoM004Session *s, bool en, bool hard,
     }
     const char *ready = en?"Ready":"Pronto";
     const char *feedback = ready;
-    if (s->result != CHRONO_M004_OK) feedback=en?"Action refused: other character, missing prerequisite or no AP. State unchanged.":"Azione rifiutata: altro personaggio, prerequisito mancante o PA esauriti. Stato invariato.";
+    if (s->result != CHRONO_M004_OK) feedback=en?"Action refused: other timeline, missing prerequisite or no AP. State unchanged.":"Azione rifiutata: altra epoca, prerequisito mancante o PA esauriti. Stato invariato.";
     else if (a->propagation_pending) feedback=en?"Historical change accepted; future updates only at end of turn.":"Modifica storica accettata: futuro aggiornato solo a fine turno.";
     else if (s->trace.changed) feedback=en
         ? TextFormat("Distributor -> beacon %s + register %s; old checks invalidated.",a->beacon_active?"ON":"OFF",a->register_active?"ON":"OFF")

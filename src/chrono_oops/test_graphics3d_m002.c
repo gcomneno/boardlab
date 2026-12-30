@@ -40,10 +40,10 @@ void DrawTextEx(Font f,const char *s,Vector2 p,float size,float spacing,Color c)
     if(!strcmp(s,"READY")||!strcmp(s,"PRONTA")||!strcmp(s,"LOCKED")||
        !strcmp(s,"BLOCCATA")||!strcmp(s,"OTHER")||!strcmp(s,"ALTRO")||
        !strcmp(s,"PARADOX")||!strcmp(s,"PARADOSSO")) ++ready_hints;
-    if(!strcmp(s,"Character 1985 | Turn: 1 | Action: 1/2")) saw_first_action_en=true;
-    if(!strcmp(s,"Personaggio 1985 | Turno: 1 | Azione: 1/2")) saw_first_action_it=true;
-    if(!strcmp(s,"Personaggio 1985 | Turno: 1 | Azione: 2/2")) saw_second_action_it=true;
-    if(!strcmp(s,"Personaggio 1985 | Turno: 1 | Azione: 2/2 (esaurite)")) saw_spent_it=true;
+    if(!strcmp(s,"Marty 1985 | Turn: 1 | Action: 1/2")) saw_first_action_en=true;
+    if(!strcmp(s,"Marty 1985 | Turno: 1 | Azione: 1/2")) saw_first_action_it=true;
+    if(!strcmp(s,"Marty 1985 | Turno: 1 | Azione: 2/2")) saw_second_action_it=true;
+    if(!strcmp(s,"Marty 1985 | Turno: 1 | Azione: 2/2 (esaurite)")) saw_spent_it=true;
     if(strstr(s,"Objective:")) { saw_objective_en=true; ++objective_count; assert(p.y==60); }
     if(strstr(s,"Scopo:")) { saw_objective_it=true; ++objective_count; assert(p.y==60); }
     if(strstr(s,"Distruzione rifiutata")) saw_paradox=true;

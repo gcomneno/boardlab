@@ -437,7 +437,7 @@ static void diorama_1985(
 
     /* Animated display position; destination remains C11-authoritative. */
     label_offer((Vector3){character_x,character_bob+0.9f,1.05f},
-                (Vector3){1.25f,1.8f,1.25f},"Character 1985","Personaggio 1985");
+                (Vector3){1.25f,1.8f,1.25f},"Marty 1985","Marty 1985");
     DrawModelEx(
         *clerk,
         (Vector3){character_x, character_bob, 1.05f},
@@ -1141,7 +1141,7 @@ static void diorama_2025(
 
     /* Locomotion turns the model; inspection retains its pitch. */
     label_offer((Vector3){explorer_x,explorer_height+explorer_bob+0.9f,explorer_z},
-                (Vector3){1.25f,1.8f,1.25f},"Character 2025","Personaggio 2025");
+                (Vector3){1.25f,1.8f,1.25f},"Marty 2025","Marty 2025");
     const bool turning = fabsf(explorer_yaw) > 0.01f;
     DrawModelEx(
         *explorer,
@@ -1709,7 +1709,7 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
                     (Vector3){x-2.6f,0,1.05f}, target, &ex,&ez,&pitch);
             }
             label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
-                        "Character 2025","Personaggio 2025");
+                        "Marty 2025","Marty 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},
                         (Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
             /* Cronophone: brass chassis, twin acoustic horns, glass core,
@@ -1751,9 +1751,9 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
     draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive / Design":"Archivio / Progetto");
     draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
     draw_building_label(camera,(Vector3){8,3.1f,1.7f},en?"Cronophone":"Cronofono");
-    DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
+    DrawTextEx(font,en ? "1985 - Marty" : "1985 - Marty",
                (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
-    DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
+    DrawTextEx(font,en ? "2025 - Marty" : "2025 - Marty",
                (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
@@ -1797,7 +1797,7 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
             if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M003_WAIT)
                 inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
             label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
-                        "Character 2025","Personaggio 2025");
+                        "Marty 2025","Marty 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
         }
         /* Public test rig / future record desk. Colors reflect confirmed engine flags. */
@@ -1845,9 +1845,9 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
     draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive":"Archivio");
     draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
     draw_building_label(camera,(Vector3){8,3.1f,1.7f},en?"Record / warning source":"Registro / fonte avvertimento");
-    DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
+    DrawTextEx(font,en ? "1985 - Marty" : "1985 - Marty",
                (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
-    DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
+    DrawTextEx(font,en ? "2025 - Marty" : "2025 - Marty",
                (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
@@ -1892,7 +1892,7 @@ static void m005_diorama(const ChronoM005Session *session, bool en, Font font, b
             if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M005_WAIT)
                 inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
             label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
-                        "Character 2025","Personaggio 2025");
+                        "Marty 2025","Marty 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
         }
         DrawCube((Vector3){x,0.6f,1.7f},2.4f,1.2f,1.4f,BROWN);
@@ -1934,9 +1934,9 @@ static void m005_diorama(const ChronoM005Session *session, bool en, Font font, b
     draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
     draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive":"Archivio");
     draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
-    DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
+    DrawTextEx(font,en ? "1985 - Marty" : "1985 - Marty",
                (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
-    DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
+    DrawTextEx(font,en ? "2025 - Marty" : "2025 - Marty",
                (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
@@ -1981,7 +1981,7 @@ static void m004_diorama(const ChronoM004Session *session, bool en, Font font, b
             if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M004_WAIT)
                 inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
             label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
-                        "Character 2025","Personaggio 2025");
+                        "Marty 2025","Marty 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
         }
         /* Future outputs use propagated flags, never the pending selection. */
@@ -2028,9 +2028,9 @@ static void m004_diorama(const ChronoM004Session *session, bool en, Font font, b
     draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
     draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive":"Archivio");
     draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
-    DrawTextEx(font,en ? "1985 - Character A" : "1985 - Personaggio A",
+    DrawTextEx(font,en ? "1985 - Marty" : "1985 - Marty",
                (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
-    DrawTextEx(font,en ? "2025 - Character B" : "2025 - Personaggio B",
+    DrawTextEx(font,en ? "2025 - Marty" : "2025 - Marty",
                (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
@@ -2722,7 +2722,7 @@ int main(int argc, char **argv)
                         : status == CHRONO_3D_ACTION_DONE
                             ? (english ? "Already completed" : "Azione gia' completata")
                             : status == CHRONO_3D_ACTION_OTHER_PLAYER
-                                ? (english ? "Other character's action" : "Azione dell'altro personaggio")
+                                ? (english ? "Action for Marty in the other timeline" : "Azione per Marty nell'altra epoca")
                                 : (english ? "Action blocked" : "Azione bloccata");
                 }
             }
@@ -2779,7 +2779,7 @@ int main(int argc, char **argv)
                     : (english ? "Action accepted" : "Azione eseguita");
                 break;
             case CHRONO_WRONG_PLAYER:
-                feedback = english ? "Wrong character" : "Personaggio errato";
+                feedback = english ? "Wrong timeline for Marty" : "Epoca errata per Marty";
                 break;
             case CHRONO_NO_ACTION_POINTS:
                 feedback = english
@@ -2945,8 +2945,8 @@ int main(int argc, char **argv)
 
         DrawTextEx(regular, TextFormat(
             english
-                ? "Character %s | Turn: %u | Action: %u/2%s"
-                : "Personaggio %s | Turno: %u | Azione: %u/2%s",
+                ? "Marty %s | Turn: %u | Action: %u/2%s"
+                : "Marty %s | Turno: %u | Azione: %u/2%s",
             scene.active_player == CHRONO_PLAYER_A ? "1985" : "2025",
             scene.turn,
             chrono_turn_action_number(scene.action_points),

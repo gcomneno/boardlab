@@ -106,7 +106,7 @@ bool chrono_m003_3d_frame(ChronoM003Session *s, bool en, bool hard,
     DrawTextEx(heading,en ? "003 - The Message That Should Never Have Arrived" : "003 - Il messaggio che non doveva arrivare",
                (Vector2){28,24},29,0.5f,RAYWHITE);
     text(font,chrono_mission_objective3d(3,en),28,60,18,GOLD);
-    text(font,TextFormat(en ? "Character %s | Turn: %u | Action: %u/2%s" : "Personaggio %s | Turno: %u | Azione: %u/2%s",
+    text(font,TextFormat(en ? "Marty %s | Turn: %u | Action: %u/2%s" : "Marty %s | Turno: %u | Azione: %u/2%s",
          a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->turn,
          chrono_turn_action_number(a->action_points),
          a->action_points==0 ? (en?" (spent)":" (esaurite)") : ""),28,610,20,RAYWHITE);
@@ -143,7 +143,7 @@ bool chrono_m003_3d_frame(ChronoM003Session *s, bool en, bool hard,
     const char *feedback = ready;
     if (s->result==CHRONO_M003_CAUSAL_PARADOX)
         feedback=en?"Cancellation refused: erases the witness testimony behind the 2025 record. State / AP unchanged.":"Cancellazione rifiutata: elimina la testimonianza fonte del registro 2025. Stato e PA invariati.";
-    else if (s->result==CHRONO_M003_WRONG_PLAYER) feedback=en?"Action belongs to the other character.":"Azione dell'altro personaggio.";
+    else if (s->result==CHRONO_M003_WRONG_PLAYER) feedback=en?"Action for Marty in the other timeline.":"Azione per Marty nell'altra epoca.";
     else if (s->result==CHRONO_M003_NO_ACTION_POINTS) feedback=en?"No AP: SPACE ends turn.":"PA esauriti: SPAZIO termina il turno.";
     else if (s->result!=CHRONO_M003_OK) feedback=en?"Prerequisite missing, action already done or mission finished.":"Prerequisito mancante, azione gia' eseguita o missione conclusa.";
     else if (a->safety_pending) feedback=en?"Circuit isolated, people moved: safety propagates at end of turn.":"Circuito isolato, persone allontanate: sicurezza propagata a fine turno.";
