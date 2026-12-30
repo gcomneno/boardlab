@@ -87,6 +87,23 @@ static inline int chrono_viewport3d_mission_back(float x, float y)
         y>=CHRONO_MISSION_BACK_Y && y<CHRONO_MISSION_BACK_Y+CHRONO_MISSION_BACK_HEIGHT;
 }
 
+/* Logical screen-space hit target for a labelled 3D prop. The vertical
+ * projection spans its top and base, with modest padding for its sides. */
+static inline int chrono_viewport3d_label_hover(float x,float y,
+                                                float top_x,float top_y,
+                                                float base_x,float base_y)
+{
+    float h=base_y>top_y?base_y-top_y:top_y-base_y;
+    float half_width=28.0f+h*0.4f;
+    if(half_width<42) half_width=42;
+    if(half_width>88) half_width=88;
+    float left=(top_x<base_x?top_x:base_x)-half_width;
+    float right=(top_x>base_x?top_x:base_x)+half_width;
+    float top=(top_y<base_y?top_y:base_y)-15;
+    float bottom=(top_y>base_y?top_y:base_y)+15;
+    return x>=left&&x<=right&&y>=top&&y<=bottom;
+}
+
 /* Presentation-only order. Stable across a mission, language, and restart;
  * each action ID occurs once. M001 already has a curated mixed catalogue. */
 static inline int chrono_mission_menu_action_id(int mission, int slot)

@@ -231,11 +231,51 @@ static void end_selector_draw(void)
     EndDrawing();
 }
 
+/* The pointer is transformed once per frame to the same viewport as
+ * the projected objects. Touch taps retain their location briefly. */
+static Vector2 label_pointer;
+static bool label_pointer_visible;
+static const char *label_this_frame;
+static const char *label_previous_frame;
+
+static void label_begin_frame(ChronoViewport3D viewport, bool enabled)
+{
+    if(label_this_frame!=label_previous_frame) {
+        TraceLog(LOG_INFO,"P2_HOVER label=%s",label_this_frame?label_this_frame:"none");
+        label_previous_frame=label_this_frame;
+    }
+    label_this_frame=NULL;
+    Vector2 mouse=GetMousePosition();
+    float x,y;
+    const bool inside=chrono_viewport3d_pointer(viewport,mouse.x,mouse.y,&x,&y);
+#ifdef __EMSCRIPTEN__
+    if(chrono_web_touch_mode()) {
+        static float remaining;
+        remaining=fmaxf(0,remaining-GetFrameTime());
+        if(!enabled) remaining=0;
+        else if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            remaining=inside?2.0f:0;
+            label_pointer=(Vector2){x,y};
+        }
+        label_pointer_visible=enabled&&remaining>0;
+        return;
+    }
+#endif
+    label_pointer=(Vector2){x,y};
+    label_pointer_visible=enabled&&inside;
+}
+
 static void draw_building_label(
     Camera3D camera, Vector3 anchor, const char *name
 )
 {
+    if(!label_pointer_visible || label_this_frame) return;
     const Vector2 pos = GetWorldToScreenEx(anchor, camera, 1280, 720);
+    const Vector2 base = GetWorldToScreenEx(
+        (Vector3){anchor.x,0,anchor.z},camera,1280,720);
+    if(!chrono_viewport3d_label_hover(label_pointer.x,label_pointer.y,
+                                     pos.x,pos.y,base.x,base.y)) return;
+    label_this_frame=name;
     const int font_size = 17;
     const int text_width = MeasureText(name, font_size);
     const int width = text_width + 18;
@@ -2123,6 +2163,13 @@ int main(int argc, char **argv)
 #endif
         const int window_width = GetScreenWidth();
         const int window_height = GetScreenHeight();
+        bool labels_enabled=!(choosing_mission||choosing_language||choosing_difficulty||
+                              menu_open||hall_visible||initials_pending||state.finished);
+        if(mission002_active) labels_enabled=!mission002.menu&&!mission002.state.finished;
+        if(mission003_active) labels_enabled=!mission003.menu&&!mission003.state.finished;
+        if(mission004_active) labels_enabled=!mission004.menu&&!mission004.state.finished;
+        if(mission005_active) labels_enabled=!mission005.menu&&!mission005.state.finished;
+        label_begin_frame(chrono_viewport3d(window_width,window_height),labels_enabled);
         if (frame_time_mode && (sample_width != window_width ||
                                sample_height != window_height ||
                                sample_render_width != GetRenderWidth() ||

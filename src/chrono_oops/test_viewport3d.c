@@ -83,6 +83,10 @@ int main(void)
         assert(chrono_mission_menu_action_id(m,-1)==-1);
         assert(chrono_mission_menu_slot(m,-1)==-1);
     }
+    assert(chrono_viewport3d_label_hover(380,210,390,140,390,290));
+    assert(!chrono_viewport3d_label_hover(40,110,390,140,390,290));
+    assert(!chrono_viewport3d_label_hover(390,330,390,140,390,290));
+    assert(chrono_viewport3d_label_hover(800,315,800,308,800,320));
     assert(chrono_turn_action_number(2)==1);
     assert(chrono_turn_action_number(1)==2);
     assert(chrono_turn_action_number(0)==2);

@@ -144,6 +144,21 @@ try{
  await p.waitForTimeout(500);
  console.log('SETUP_BACK_ESCAPE_AND_POINTER=PASS');
  await (touch?p:canvas).screenshot({path:path.join(out,'mission001-start.png')});
+ // Default scene has no permanent object labels. Hover/tap the town hall
+ // within its projected top/base area, then clear by moving/tapping away.
+ if(touch) await hit(380,210);
+ else {
+  const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);
+  await p.mouse.move(box.x+(box.width-1280*s)/2+380*s,box.y+(box.height-720*s)/2+210*s);
+ }
+ await wait(()=>logs.some(l=>l.includes('P2_HOVER label=TOWN HALL')),'town hall hover/tap');
+ if(touch) await hit(40,110);
+ else {
+  const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);
+  await p.mouse.move(box.x+(box.width-1280*s)/2+40*s,box.y+(box.height-720*s)/2+110*s);
+ }
+ await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=none'),'label cleared');
+ console.log('DIORAMA_LABEL_HOVER_TAP=PASS');
  // Actual Easy-mode UI: an executed WAIT is a decoy and charges one AP.
  // Using both AP also triggers the existing automatic turn-end path.
  const beforeDecoys=trace(1).length;
