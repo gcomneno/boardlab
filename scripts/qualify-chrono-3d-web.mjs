@@ -26,6 +26,13 @@ const routes={
 };
 // 26-entry shuffled catalog. UI selects by actual menu row.
 const menu1=[23,3,8,11,2,24,12,14,7,5,20,15,10,22,1,16,6,13,19,25,9,17,4,18,0,21];
+// Fixed presentation order, independent of the action enum / native route.
+const menus={
+ 2:[7,1,11,4,0,9,5,12,3,8,2,10,6],
+ 3:[6,10,2,13,5,0,8,4,11,1,7,12,3,9],
+ 4:[10,5,14,2,8,0,12,4,7,13,1,9,6,11,3],
+ 5:[6,12,3,0,10,5,14,8,1,11,4,13,7,2,9],
+};
 const mime={'.html':'text/html','.js':'application/javascript','.wasm':'application/wasm','.data':'application/octet-stream'};
 const server=createServer((req,res)=>{
  const u=new URL(req.url,'http://127.0.0.1');
@@ -69,6 +76,11 @@ try{
    await p.waitForTimeout(300);
   }
  async function hit(x,y){const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);const px=box.x+(box.width-1280*s)/2+x*s,py=box.y+(box.height-720*s)/2+y*s;if(touch){await p.touchscreen.tap(px,py);await p.waitForTimeout(180);return;}await p.mouse.move(px,py);await p.mouse.down();await p.waitForTimeout(140);await p.mouse.up();}
+ async function hitMission(m,id){
+  const menu=menus[m], slot=menu.indexOf(id),rows=Math.ceil(menu.length/2);
+  assert.notEqual(slot,-1);
+  await hit(167+Math.floor(slot/rows)*485+100,180+slot%rows*29+12);
+ }
  async function start(page=p){await page.goto(url);await page.locator('#storage[data-state="ready"]').waitFor({timeout:30000});await wait(()=>logs.some(l=>l.includes('Framebuffer object created successfully')),'WebGL startup');await page.waitForTimeout(700);assert.equal(await page.locator('#error').isVisible(),false);if(!touch)await page.locator('#canvas').click({position:{x:12,y:12}});}
  function native(m,route){const r=spawnSync(oracle,[String(m),...route.map(String)],{env:{PATH:process.env.PATH,XDG_DATA_HOME:nativeDir,HOME:nativeDir},encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim().split('\n').filter(l=>m===1?l.startsWith('P2_'):l.startsWith('WEB_TRACE'));}
  async function expectedAt(m,expected,i){await wait(()=>trace(m).length>i,'trace '+expected[i]);assert.equal(trace(m)[i],expected[i]);}
@@ -78,7 +90,7 @@ try{
   for(const id of routes[1]){
    const expect=async()=>{await wait(()=>trace(1).length>offset+i,'Mission 001 '+ref[i]);assert.equal(trace(1)[offset+i],ref[i]);i++;};
    if(id===-1){
-    if(ref[i].includes('turn=5 '))await key(' ');
+    if(ref[i].includes('turn=5 '))await hit(310,678);
     await expect();await p.waitForTimeout(1200);continue;
    }
    if(!menuOpen){await key('Tab');menuOpen=true;}
@@ -112,8 +124,80 @@ try{
   assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[1280,720]);
   for(const button of await p.locator('#touch-panel button:visible').all()){const r=await button.boundingBox();assert.ok(r.width>=44&&r.height>=44);}
  }else assert.equal(await p.locator('#touch-panel').isVisible(),false);
- await key('e');await key('1');await key('1');await p.waitForTimeout(500);
+ // ESC closes the language dialog, M001 opens difficulty, clickable Back
+ // closes difficulty, ESC from the selector opens language again.
+ await key('Escape');
+ await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=mission from=language input=escape')),'language Escape');
+ await key('1');
+ await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=difficulty from=mission input=select')),'difficulty opened');
+ await hit(900,485);
+ await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=mission from=difficulty input=pointer')),'difficulty Back');
+ await key('Escape');
+ await wait(()=>logs.some(l=>l.includes('P2_SETUP dialog=language from=mission input=escape')),'selector Escape');
+ await hit(400,410); // English card
+ await wait(()=>logs.some(l=>l.includes('P2_SELECTOR language=en')),'language pointer');
+ await (touch?p:canvas).screenshot({path:path.join(out,'mission-selector.png')});
+ await hit(400,195); // M001 card
+ await wait(()=>logs.some(l=>l.includes('P2_SELECTOR mission=1 input=pointer')),'mission pointer');
+ await hit(400,350); // Easy difficulty card
+ await wait(()=>logs.some(l=>l.includes('P2_SELECTOR mission=1 difficulty=easy')),'difficulty pointer');
+ await p.waitForTimeout(500);
+ console.log('SETUP_BACK_ESCAPE_AND_POINTER=PASS');
  await (touch?p:canvas).screenshot({path:path.join(out,'mission001-start.png')});
+ // Default scene has no permanent object labels. Hover/tap the town hall
+ // within its projected top/base area, then clear by moving/tapping away.
+ if(touch) await hit(380,210);
+ else {
+  const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);
+  await p.mouse.move(box.x+(box.width-1280*s)/2+380*s,box.y+(box.height-720*s)/2+210*s);
+ }
+ await wait(()=>logs.some(l=>l.includes('P2_HOVER label=TOWN HALL')),'town hall hover/tap');
+ if(touch) await hit(40,110);
+ else {
+  const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);
+  await p.mouse.move(box.x+(box.width-1280*s)/2+40*s,box.y+(box.height-720*s)/2+110*s);
+ }
+ await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=none'),'label cleared');
+ console.log('DIORAMA_LABEL_HOVER_TAP=PASS');
+ // Hover/tap both rendered character positions (known orthographic
+ // starting coordinates). These are separate from the building labels.
+ async function pointAt(x,y){
+  if(touch) await hit(x,y);
+  else {
+   const box=await canvas.boundingBox(),s=Math.min(box.width/1280,box.height/720);
+   await p.mouse.move(box.x+(box.width-1280*s)/2+x*s,box.y+(box.height-720*s)/2+y*s);
+  }
+ }
+ for(const [x,y,who] of [[362,270,'1985'],[716,412,'2025']]){
+  await pointAt(x,y);
+  await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=Marty '+who),'character '+who);
+ }
+ await pointAt(40,110);
+ await wait(()=>logs.findLast(l=>l.includes('P2_HOVER'))?.includes('label=none'),'character label cleared');
+ const beforeMenu=trace(1).length;
+ await hit(100,678);
+ await wait(()=>logs.some(l=>l.includes('P2_MENU open=1 input=pointer')),'open menu by footer button');
+ await hit(100,678);
+ await wait(()=>logs.some(l=>l.includes('P2_MENU open=0 input=pointer')),'close menu by footer button');
+ assert.equal(trace(1).length,beforeMenu);
+ console.log('CHARACTER_HOVER_AND_ACTION_BUTTON=PASS');
+ // Actual Easy-mode UI: an executed WAIT is a decoy and charges one AP.
+ // Using both AP also triggers the existing automatic turn-end path.
+ const beforeDecoys=trace(1).length;
+ const waitIndex=menu1.indexOf(0);
+ assert.notEqual(waitIndex,-1);
+ for(let n=0;n<2;n++){
+  await key('Tab');
+  await hit(167+Math.floor(waitIndex/13)*485+100,180+waitIndex%13*29+12);
+  await wait(()=>trace(1).length>=beforeDecoys+2*(n+1),'easy decoy charged');
+  assert.match(trace(1)[beforeDecoys+2*n],new RegExp('ap='+String(2-n)+' action=0 status='));
+  assert.match(trace(1)[beforeDecoys+2*n+1],new RegExp('action=0 result=0 ap_after='+String(1-n)+' '));
+  await p.waitForTimeout(3250);
+ }
+ await wait(()=>trace(1).length>=beforeDecoys+5,'automatic turn after easy decoys');
+ assert.match(trace(1)[beforeDecoys+4],/^P2_CAUSAL /);
+ await hit(510,678);await key('1');await key('1');
+ console.log('EASY_DECOY_AP_AND_TURN_AND_EXIT_BUTTON=PASS');
  // Start with a rejected other-character action; it must not consume AP.
  let ref=await playMission001(),i=0;
  // Actual Hall of Fame entry through three initials + Enter.
@@ -126,7 +210,12 @@ try{
  console.log('MISSION_001_COMPLETE_PARITY',ref.length);
  for(let m=2;m<=5;m++){
   const route=routes[m];ref=native(m,route);i=0;
-  await key(String(m));await expectedAt(m,ref,i++);
+  await hit(400,165+(m-1)*78+30);
+  await wait(()=>logs.some(l=>l.includes('P2_SELECTOR mission='+m+' input=pointer')),'mission card '+m);
+  const hard=m%2===1;
+  await hit(400,hard?410:350);
+  await wait(()=>logs.some(l=>l.includes('P2_SELECTOR mission='+m+' difficulty='+(hard?'hard':'easy'))),'mission difficulty '+m);
+  await expectedAt(m,ref,i++);
   if(touch&&m===2){
    await p.setViewportSize({width:390,height:844});await p.waitForTimeout(900);
    assert.deepEqual(await canvas.evaluate(c=>[c.width,c.height]),[1280,720]);
@@ -139,10 +228,13 @@ try{
    await p.screenshot({path:path.join(out,'small-landscape.png')});
   }
   if(touch&&m===4){await p.setViewportSize({width:844,height:390});await p.waitForTimeout(900);}
+  await (touch?p:canvas).screenshot({path:path.join(out,'mission00'+m+'-objective.png')});
+  await hit(100,678);
+  await (touch?p:canvas).screenshot({path:path.join(out,'mission00'+m+'-menu.png')});
   for(const id of route){
-   if(id===-2){await key('r');}
+   if(id===-2){await key('r');await key('Tab');}
    else if(id===-1){await key(' ');}
-   else{const cols=m<4?7:8,dy=m<4?29:26;await hit(38+Math.floor(id/cols)*610+100,426+(id%cols)*dy+8);}
+   else await hitMission(m,id);
    await expectedAt(m,ref,i++);
    if(id>=0 || ref[i-1].endsWith('changed=1')){await p.waitForTimeout(3400);}
   }
@@ -170,14 +262,14 @@ try{
  await p.reload();await status.and(p.locator('[data-state="ready"]')).waitFor({timeout:30000});
  assert.deepEqual(await durable(),saved);await p.waitForTimeout(1000);
  if(touch){
-  await key('i');await key('4');
+  await key('i');await key('4');await key('1');
   assert.equal(await p.locator('#error').isVisible(),false);
   assert.deepEqual(errors,[]);assert.deepEqual(failures,[]);
   fs.writeFileSync(path.join(out,'durable.json'),JSON.stringify(saved,null,2));
   fs.writeFileSync(path.join(out,'browser.log'),logs.join('\n')+'\n');
   console.log('TOUCH_ALL_MISSIONS_PARITY=PASS TOUCH_HALL_REPLAY_RELOAD=PASS TOUCH_PORTRAIT_LANDSCAPE=PASS TOUCH_SECOND_TAB=PASS');
  }else{
- await canvas.click({position:{x:12,y:12}});await key('i');await key('4');
+ await canvas.click({position:{x:12,y:12}});await key('i');await key('4');await key('1');
  await p.waitForTimeout(400);await (touch?p:canvas).screenshot({path:path.join(out,'reopened-replay.png')});
  // Verify responsive pointer projection and re-opened run starts at turn 1.
  await p.setViewportSize({width:980,height:680});await p.waitForTimeout(700);
@@ -210,12 +302,13 @@ try{
  await injectAbort();
  const failRoute=routes[4].slice(2);
  const failRef=native(4,failRoute);
+ await key('Tab');
  const prior=trace(4).length-1; // already opened from selector after reload
  assert.equal(trace(4)[prior],failRef[0]);
  for(let j=0;j<failRoute.length;j++){
   const id=failRoute[j];
   if(id===-1)await key(' ');
-  else await hit(38+Math.floor(id/8)*610+100,426+(id%8)*26+8);
+  else await hitMission(4,id);
   await wait(()=>trace(4).length>prior+j+1,'failure route '+j);
   assert.equal(trace(4)[prior+j+1],failRef[j+1]);
   if(id>=0 || failRef[j+1].endsWith('changed=1'))await p.waitForTimeout(3400);

@@ -9,6 +9,11 @@ native `chrono-oops-v1.4.0` tag
 `7cd6bcf461e89b9fa97dcf6bb9778997161efb34` differs only in CMake,
 documentation and 2D test changes in ChronoOops sources, not 3D game rules.
 
+
+## P1 playtest refinement (#195)
+
+All five missions now display a persistent goal in IT/EN. Mission 001 is the HUD reference: the other missions open with the taller diorama, lower state/status lines and a central action overlay on demand (Tab). Executed Mission 001 decoys use the same one-AP engine path in Easy and Hard; blocked actions still spend nothing. Historical Hall entries are preserved; Easy-mode scores from the prior free-decoy rule may not be directly comparable. Physical iPhone usability is a separate follow-up; this change does not qualify mobile devices.
+
 ## Architecture / limitations
 
 The identical deterministic C11 engines and five existing raylib/diorama
@@ -100,6 +105,27 @@ functions. The harness covers Hall entry, REPLAY wins, same-origin reload,
 second-tab storage fencing, failed IndexedDB write and unavailable
 storage, responsive canvas and browser errors. New browser work does not
 replace native regression CI or the separate Windows/SDL investigation.
+
+The second playtest refinement shares Mission 001's full 1280x720 orthographic
+camera, background, temporal captions and central action-menu styling in
+Missions 002–005. Each mission keeps its own props and status indicators.
+The objective appears once at the top; the lower line reports actual
+feedback. Extended mission action lists use stable mixed presentation orders,
+independent of the action identifiers, core rules and save format.
+
+The mission selector and both setup screens accept mouse/touch and their
+keyboard shortcuts. All five missions offer Easy (action availability
+indicators) and Hard (no action availability indicators). Mission rules,
+history and persistence remain unchanged; extended-mission replay records
+are not separated by difficulty. Their mission-status details are inside
+the action menu, leaving the main HUD concise.
+
+The TAB/Actions footer button opens and closes the same action menu as the
+keyboard shortcut without consuming an action. SPACE/End turn and ESC/Exit
+are clickable footer controls with the same keyboard behavior. Arrow/Enter
+hints are shown only inside the action menu. Labels are shown on hover
+or a brief touch tap over relevant scene objects and characters; labels
+use rendered positions, are hidden by menus and do not trigger actions.
 
 Review the exact run evidence before declaring a release or closing any
 production hosting work. Primary toolchain guidance:

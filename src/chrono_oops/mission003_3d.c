@@ -103,7 +103,7 @@ void chrono_m003_3d_restart(ChronoM003Session *s)
     s->observed = false;
     s->animation_elapsed = 2.4f;
     s->selected = 0;
-    s->menu = true;
+    s->menu = false; /* Show the objective and diorama before the menu. */
     s->result = CHRONO_M003_OK;
     WEB_TRACE(s, "restart", -1, 0);
 }

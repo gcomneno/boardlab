@@ -9,6 +9,11 @@ o questo documento non implicano una pubblicazione. Il riferimento gameplay
 `7cd6bcf461e89b9fa97dcf6bb9778997161efb34` differisce, tra i sorgenti
 ChronoOops, solo in CMake, documentazione e test 2D, non nelle regole 3D.
 
+
+## Revisione P1 del playtest (#195)
+
+Le cinque missioni espongono sempre lo scopo in IT/EN. La missione 001 è il riferimento del layout: le altre aprono con un diorama più alto, stato e turno in basso e menu centrale su richiesta (Tab). I diversivi eseguiti nella missione 001 seguono lo stesso percorso del motore da un PA in Facile e Difficile; le azioni bloccate non consumano PA. Le classifiche storiche sono conservate; i precedenti punteggi Facile con diversivi gratuiti non sono necessariamente confrontabili. L'usabilità su iPhone fisico è una verifica separata: questo intervento non qualifica i dispositivi mobili.
+
 ## Architettura e limiti
 
 Gli stessi motori deterministici C11 e i cinque frontend 3D esistenti di
@@ -108,6 +113,31 @@ ricaricamento della stessa origine, esclusione della seconda scheda,
 scrittura IndexedDB fallita e storage indisponibile, canvas ridimensionato
 ed errori del browser. Il lavoro web non sostituisce la CI delle
 regressioni native o l'indagine Windows/SDL separata.
+
+La seconda revisione dopo il collaudo condivide con la Missione 001 la
+camera ortografica a pieno schermo 1280x720, lo sfondo, le intestazioni
+temporali e lo stile del menu azioni centrale nelle Missioni 002–005.
+Ogni missione mantiene i propri oggetti e indicatori di stato.
+Lo scopo appare una sola volta in alto; la riga inferiore riporta il
+feedback effettivo. Gli elenchi azioni delle missioni estese adottano
+ordini di presentazione mescolati e stabili, indipendenti dagli
+identificativi delle azioni, dalle regole del motore e dai salvataggi.
+
+Il selettore missioni ed entrambe le schermate di configurazione accettano
+mouse/touch e le rispettive scorciatoie da tastiera. Tutte le cinque missioni
+offrono Facile (indicatori di disponibilità delle azioni) e Difficile
+(senza indicatori di disponibilità). Regole, cronologia e persistenza
+rimangono invariate; i record REPLAY delle missioni estese non sono separati
+per difficoltà. I dettagli dello stato delle missioni sono nel menu azioni,
+lasciando essenziale la schermata principale.
+
+Il pulsante TAB/Azioni in basso apre e chiude lo stesso menu della
+scorciatoia da tastiera senza consumare un'azione. SPAZIO/Fine turno ed
+ESC/Esci sono pulsanti cliccabili con lo stesso comportamento della tastiera.
+Le indicazioni Frecce/Invio compaiono solo nel menu azioni. Le etichette compaiono
+al passaggio del mouse o tramite un breve tocco sugli oggetti e personaggi
+rilevanti; seguono le posizioni renderizzate, sono nascoste dai menu e non
+attivano azioni.
 
 Esaminare le evidenze del run esatto prima di dichiarare una release
 o chiudere qualunque attività di hosting. Fonti primarie per la toolchain:

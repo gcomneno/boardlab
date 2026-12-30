@@ -1,4 +1,5 @@
 #include "action_menu3d.h"
+#include "action_menu_button3d.h"
 #include "graphics3d_m002.h"
 #include "graphics3d_m003.h"
 #include "graphics3d_m004.h"
@@ -12,6 +13,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "viewport3d.h"
+#include "mission_objective3d.h"
 #include "raylib.h"
 #include "rlgl.h"
 #include "raymath.h"
@@ -24,6 +26,10 @@
 
 
 
+
+/* Hover targets use the rendered object's actual pose/size; no gameplay
+ * state is changed by pointing at a sensitive prop. */
+static void label_offer(Vector3 center, Vector3 size, const char *en, const char *it);
 
 static void archive_walk_pose(float elapsed, float start, float destination,
                               float *x, float *bob, float *yaw)
@@ -99,6 +105,7 @@ static void draw_plan_pages(float elapsed, float base_x)
     const float envelope = sinf(t * PI);
 
     /* A folder opens and three pages turn in sequence. */
+    label_offer((Vector3){base_x,1.35f,1.45f},(Vector3){0.9f,0.7f,0.7f},"Plans / documents","Progetti / documenti");
     DrawCubeV(
         (Vector3){base_x, 1.02f + envelope * 0.25f, 1.45f},
         (Vector3){0.82f, 0.065f, 0.57f},
@@ -180,11 +187,122 @@ static void village_lamp(float x, float z)
     DrawSphere((Vector3){x, 2.27f, z}, 0.045f, brass);
 }
 
-static void draw_building_label(
-    Camera3D camera, Vector3 anchor, const char *name
-)
+static Camera3D chrono_diorama_camera(void)
+{
+    return (Camera3D){
+        .position = {18.0f, 25.0f, 32.0f},
+        .target = {0.0f, 0.0f, 0.0f},
+        .up = {0.0f, 1.0f, 0.0f},
+        .fovy = 25.0f,
+        .projection = CAMERA_ORTHOGRAPHIC
+    };
+}
+
+static void draw_selector_card(Font regular, Font heading, Rectangle rect,
+                               const char *key, const char *label, bool hover)
+{
+    const Color edge = hover ? (Color){222,190,126,255} : (Color){92,120,145,255};
+    const Color fill = hover ? (Color){52,76,99,255} : (Color){27,42,58,255};
+    DrawRectangleRounded(rect,0.12f,8,edge);
+    DrawRectangleRounded((Rectangle){rect.x+1,rect.y+1,rect.width-2,rect.height-2},0.12f,8,fill);
+    DrawRectangleRounded((Rectangle){rect.x+14,rect.y+7,48,rect.height-14},
+                         0.18f,8,(Color){45,59,76,255});
+    const float key_width = MeasureTextEx(heading,key,20,0.3f).x;
+    DrawTextEx(heading,key,(Vector2){rect.x+38-key_width/2,rect.y+(rect.height-20)/2},
+               20,0.3f,GOLD);
+    DrawTextEx(regular,label,(Vector2){rect.x+80,rect.y+(rect.height-25)/2},25,0.3f,RAYWHITE);
+    DrawTextEx(heading,">",(Vector2){rect.x+rect.width-36,rect.y+(rect.height-22)/2},
+               22,0.3f,hover?GOLD:LIGHTGRAY);
+}
+
+static void draw_menu_back(Font font, Rectangle rect, const char *label, bool hover)
+{
+    DrawRectangleRounded(rect,0.15f,8,hover?(Color){76,103,127,255}:(Color){56,83,108,255});
+    DrawTextEx(font,label,(Vector2){rect.x+14,rect.y+(rect.height-19)/2},19,0.3f,RAYWHITE);
+}
+
+static void begin_selector_draw(ChronoViewport3D v)
+{
+    BeginDrawing();
+    ClearBackground(BLACK);
+    BeginScissorMode((int)ceilf(v.x),(int)ceilf(v.y),(int)floorf(v.width),(int)floorf(v.height));
+    BeginMode2D((Camera2D){.offset={v.x,v.y},.zoom=v.scale});
+    DrawRectangle(0,0,1280,720,(Color){24,36,49,255});
+}
+
+static void end_selector_draw(void)
+{
+    EndMode2D();
+    EndScissorMode();
+    EndDrawing();
+}
+
+/* The pointer is transformed once per frame to the same viewport as
+ * the projected objects. Touch taps retain their location briefly. */
+static Vector2 label_pointer;
+static bool label_pointer_visible;
+static const char *label_this_frame;
+static const char *label_previous_frame;
+static const char *label_candidate;
+static Vector3 label_candidate_anchor;
+static float label_candidate_distance;
+static bool label_ray_ready;
+static Ray label_ray;
+static bool label_english;
+
+static void label_begin_frame(ChronoViewport3D viewport, bool enabled, bool english)
+{
+    if(label_this_frame!=label_previous_frame) {
+        TraceLog(LOG_INFO,"P2_HOVER label=%s",label_this_frame?label_this_frame:"none");
+        label_previous_frame=label_this_frame;
+    }
+    label_this_frame=NULL;
+    label_candidate=NULL;
+    label_candidate_distance=1.0e9f;
+    label_ray_ready=false;
+    label_english=english;
+    Vector2 mouse=GetMousePosition();
+    float x,y;
+    const bool inside=chrono_viewport3d_pointer(viewport,mouse.x,mouse.y,&x,&y);
+#ifdef __EMSCRIPTEN__
+    if(chrono_web_touch_mode()) {
+        static float remaining;
+        remaining=fmaxf(0,remaining-GetFrameTime());
+        if(!enabled) remaining=0;
+        else if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            remaining=inside?2.0f:0;
+            label_pointer=(Vector2){x,y};
+        }
+        label_pointer_visible=enabled&&remaining>0;
+        return;
+    }
+#endif
+    label_pointer=(Vector2){x,y};
+    label_pointer_visible=enabled&&inside;
+}
+
+static void label_offer(Vector3 center, Vector3 size, const char *en, const char *it)
+{
+    if(!label_pointer_visible) return;
+    if(!label_ray_ready) {
+        label_ray=GetScreenToWorldRayEx(label_pointer,chrono_diorama_camera(),1280,720);
+        label_ray_ready=true;
+    }
+    const Vector3 half={size.x/2,size.y/2,size.z/2};
+    const BoundingBox box={{center.x-half.x,center.y-half.y,center.z-half.z},
+                           {center.x+half.x,center.y+half.y,center.z+half.z}};
+    RayCollision hit=GetRayCollisionBox(label_ray,box);
+    if(hit.hit&&hit.distance<label_candidate_distance) {
+        label_candidate_distance=hit.distance;
+        label_candidate=label_english?en:it;
+        label_candidate_anchor=(Vector3){center.x,center.y+half.y,center.z};
+    }
+}
+
+static void draw_label_at(Camera3D camera, Vector3 anchor, const char *name)
 {
     const Vector2 pos = GetWorldToScreenEx(anchor, camera, 1280, 720);
+    label_this_frame=name;
     const int font_size = 17;
     const int text_width = MeasureText(name, font_size);
     const int width = text_width + 18;
@@ -199,6 +317,22 @@ static void draw_building_label(
         name, left + 9, top + 4, font_size,
         (Color){246, 236, 204, 255}
     );
+}
+
+static void draw_sensitive_label(Camera3D camera)
+{
+    if(label_pointer_visible&&label_candidate&&!label_this_frame)
+        draw_label_at(camera,label_candidate_anchor,label_candidate);
+}
+
+static void draw_building_label(Camera3D camera, Vector3 anchor, const char *name)
+{
+    if(!label_pointer_visible || label_this_frame) return;
+    const Vector2 pos=GetWorldToScreenEx(anchor,camera,1280,720);
+    const Vector2 base=GetWorldToScreenEx((Vector3){anchor.x,0,anchor.z},camera,1280,720);
+    if(chrono_viewport3d_label_hover(label_pointer.x,label_pointer.y,
+                                    pos.x,pos.y,base.x,base.y))
+        draw_label_at(camera,anchor,name);
 }
 
 static void diorama_1985(
@@ -302,6 +436,8 @@ static void diorama_1985(
     }
 
     /* Animated display position; destination remains C11-authoritative. */
+    label_offer((Vector3){character_x,character_bob+0.9f,1.05f},
+                (Vector3){1.25f,1.8f,1.25f},"Marty 1985","Marty 1985");
     DrawModelEx(
         *clerk,
         (Vector3){character_x, character_bob, 1.05f},
@@ -331,6 +467,7 @@ static void draw_1985_action_props(
 
     switch (action) {
     case CHRONO_ACTION_CHECK_HOROSCOPE: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Temporal horoscope","Oroscopo temporale");
         /* A ridiculous 1985 temporal horoscope apparatus. */
         const float height = 1.65f + 0.13f * presence;
         const Vector3 center = {x, height, z};
@@ -360,6 +497,7 @@ static void draw_1985_action_props(
     }
     case CHRONO_ACTION_SELECT_BRIDGE:
     case CHRONO_ACTION_SELECT_DUCK: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Project model","Modello progetto");
         /* A blueprint unfolds and displays the chosen miniature. */
         const float unfold = fminf(t / 0.28f, 1.0f);
         DrawCubeV(
@@ -396,6 +534,7 @@ static void draw_1985_action_props(
 
     case CHRONO_ACTION_APPROVE_BRIDGE:
     case CHRONO_ACTION_APPROVE_DUCK: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Approval and seal","Approvazione e sigillo");
         /* A heavy approval stamp comes down on the signed sheet. */
         const float strike = fminf(
             fmaxf((t - 0.24f) / 0.24f, 0.0f), 1.0f
@@ -428,6 +567,7 @@ static void draw_1985_action_props(
 
     case CHRONO_ACTION_VERIFY_PLAN:
     case CHRONO_ACTION_VERIFY_INTERVENTION: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Verification documents","Documenti di verifica");
         /* A checklist is inspected with a moving magnifying glass. */
         DrawCubeV(
             (Vector3){x, 1.27f, z},
@@ -466,6 +606,7 @@ static void draw_1985_action_props(
     }
 
     case CHRONO_ACTION_READ_MANUAL: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Manual","Manuale");
         /* An opened book with pages lifting one after another. */
         DrawCubeV(
             (Vector3){x - 0.25f, 1.36f, z},
@@ -493,6 +634,7 @@ static void draw_1985_action_props(
     }
 
     case CHRONO_ACTION_CALIBRATE_DUCK: {
+        label_offer((Vector3){x,1.5f,z},(Vector3){1.1f,1.0f,0.9f},"Calibration instrument","Strumento di taratura");
         /* Visible calibration instrument beside the 1985 character. */
         const float z = 1.35f;
         DrawSphereWires(
@@ -567,6 +709,8 @@ static void diorama_2025(
         (Vector3){12.0f, 0.50f, 10.0f},
         (Color){112, 153, 105, 255}
     );
+
+    label_offer((Vector3){x,0.085f,0},(Vector3){3.2f,0.16f,9.6f},"River","Fiume");
 
     /* Meandering river: triangulated surface, not a rectangular slab. */
     for (int i = 0; i < 16; ++i) {
@@ -670,6 +814,8 @@ static void diorama_2025(
     for (int side = 0; side < 2; ++side) {
         const float bank_x = side == 0 ? 5.92f : 10.08f;
         const float z = -0.65f;
+        label_offer((Vector3){bank_x,0.45f,z},(Vector3){1.5f,0.9f,1.5f},
+                    "Bridge ruins","Resti del ponte");
 
         DrawCubeV(
             (Vector3){bank_x, 0.24f, z},
@@ -699,6 +845,8 @@ static void diorama_2025(
     /* Only authoritative world events materialize these objects. */
     if (scene->world.bridge_exists) {
         const float rise = (1.0f - bridge_progress) * 1.2f;
+        label_offer((Vector3){x,0.65f-rise,-0.65f},(Vector3){5.15f,0.7f,1.75f},
+                    "Bridge","Ponte");
         DrawCubeV(
             (Vector3){x, 0.57f - rise, -0.65f},
             (Vector3){5.15f, 0.30f, 1.75f},
@@ -744,6 +892,7 @@ static void diorama_2025(
                 dx = 5.5f + 5.0f * sail;
             }
         }
+        label_offer((Vector3){dx,0.8f,dz},(Vector3){1.9f,1.6f,1.5f},"Duck","Papera");
         const Color plumage = running
             ? (Color){255, 229, 88, 255}
             : (Color){232, 184, 76, 255};
@@ -991,6 +1140,8 @@ static void diorama_2025(
     }
 
     /* Locomotion turns the model; inspection retains its pitch. */
+    label_offer((Vector3){explorer_x,explorer_height+explorer_bob+0.9f,explorer_z},
+                (Vector3){1.25f,1.8f,1.25f},"Marty 2025","Marty 2025");
     const bool turning = fabsf(explorer_yaw) > 0.01f;
     DrawModelEx(
         *explorer,
@@ -1025,6 +1176,7 @@ static void draw_2025_action_props(
         const float nod = 0.11f * sinf(t * 8.0f * PI);
         const Color feathers = {145, 158, 169, 255};
         const Vector3 perch = {west + 0.55f, 0.97f, 2.0f};
+        label_offer(perch,(Vector3){0.8f,0.8f,0.6f},"Pigeon","Piccione");
         DrawCubeV(
             (Vector3){perch.x, 0.64f, perch.z},
             (Vector3){0.55f, 0.22f, 0.42f}, steel
@@ -1070,6 +1222,7 @@ static void draw_2025_action_props(
             1.65f
         };
         if (t < 0.62f) {
+            label_offer(stone,(Vector3){0.3f,0.3f,0.3f},"Stone","Sasso");
             DrawSphere(
                 stone, 0.105f,
                 (Color){125, 132, 139, 255}
@@ -1095,6 +1248,7 @@ static void draw_2025_action_props(
         /* Three insistent knocks on the tower's old door. */
         const float knock = fmaxf(0.0f, sinf(t * 6.0f * PI));
         const Vector3 door = {11.70f, 1.05f, -0.48f};
+        label_offer(door,(Vector3){1.0f,1.9f,0.3f},"Tower door","Porta torre");
         DrawSphere(
             (Vector3){door.x, door.y + 0.36f,
                       door.z + 0.16f + 0.20f * knock},
@@ -1156,6 +1310,7 @@ static void draw_2025_action_props(
 
         /* The instrument appears only after reaching the bank. */
         if (!holding_meter) break;
+        label_offer(meter,(Vector3){0.5f,0.4f,0.4f},"River meter","Misuratore del fiume");
 
         /* Dark handheld instrument and illuminated display. */
         DrawCubeV(
@@ -1204,6 +1359,8 @@ static void draw_2025_action_props(
         const float dx = 5.5f;
         const float dz = -0.65f;
         const float side_z = dz + 0.75f;
+        label_offer((Vector3){dx-0.34f,0.43f,side_z},(Vector3){0.6f,0.5f,0.35f},
+                    "Duck control hatch","Sportello di controllo Papera");
         const float progress = fminf(fmaxf(
             (t - 0.18f) / 0.62f, 0.0f), 1.0f);
         const float ease = progress * progress *
@@ -1288,6 +1445,8 @@ static void draw_2025_action_props(
         const float dx = 5.5f;
         const float dz = -0.65f;
         const float panel_z = dz + 0.75f;
+        label_offer((Vector3){dx+0.30f,0.4f,panel_z},(Vector3){0.5f,0.4f,0.3f},
+                    "Duck control panel","Pannello Papera");
         const float activation = fminf(fmaxf(
             (t - 0.18f) / 0.24f, 0.0f), 1.0f);
         const float spin = fminf(fmaxf(
@@ -1357,6 +1516,8 @@ static void draw_2025_action_props(
     case CHRONO_ACTION_ENTER_TOWER: {
         /* The tower's entrance opens as the explorer approaches. */
         const float open = sinf(t * PI);
+        label_offer((Vector3){11.70f+0.48f*open,0.93f,-0.62f},
+                    (Vector3){0.9f,1.85f,0.25f},"Tower door","Porta torre");
         DrawCubeV(
             (Vector3){11.70f + 0.48f * open, 0.93f, -0.62f},
             (Vector3){0.90f, 1.85f, 0.14f},
@@ -1373,6 +1534,8 @@ static void draw_2025_action_props(
         DrawCubeV(
             (Vector3){11.55f, 0.32f, -0.78f},
             (Vector3){0.86f, 0.48f, 0.76f}, steel);
+        label_offer((Vector3){11.55f,0.8f+lift*1.2f,-0.78f},
+                    (Vector3){0.55f,0.75f,0.55f},"Time capsule","Capsula temporale");
         DrawCylinder(
             (Vector3){11.55f, 0.66f + lift * 1.20f, -0.78f},
             0.20f, 0.20f, 0.58f, 16, gold);
@@ -1480,18 +1643,6 @@ typedef struct {
     bool lit;
 } M002DioramaAssets;
 
-static void m002_sign(Font font, Camera3D camera, Vector3 anchor,
-                      int panel, const char *label)
-{
-    Vector2 p = GetWorldToScreenEx(anchor, camera, 640, 260);
-    (void)font;
-    float width = (float)MeasureText(label, 17);
-    p.x += panel * 640 - width / 2;
-    p.y += 70;
-    DrawRectangle((int)p.x-7, (int)p.y-3, (int)width+14, 23,
-                  (Color){27,40,54,235});
-    DrawText(label, (int)p.x, (int)p.y, 17, (Color){246,236,204,255});
-}
 
 static void m002_diorama(const ChronoM002Session *session, bool en, Font font, bool overlay, void *ctx)
 {
@@ -1500,16 +1651,15 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
     const float elapsed = session->animation_elapsed;
     const ChronoM002Action action = session->animation_action;
     M002DioramaAssets *a = ctx;
-    Camera3D cameras[2];
+    Camera3D camera = chrono_diorama_camera();
     for (int panel=0; panel<2; ++panel) {
         float x = panel ? 8 : -8;
-        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
-            .up={0,1,0}, .fovy=12, .projection=CAMERA_ORTHOGRAPHIC};
-        cameras[panel] = camera;
         if (overlay) continue;
         BeginMode3D(camera);
-        rlViewport(panel*640,0,640,260);
-        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,-6,6,0.01,1000));
+        const double half_height = camera.fovy / 2.0;
+        rlSetMatrixProjection(MatrixOrtho(
+            -half_height * 1280.0 / 720.0, half_height * 1280.0 / 720.0,
+            -half_height, half_height, 0.01, 1000.0));
         if (a->lit) BeginShaderMode(a->lighting);
         if (!panel) {
             float cx = s->archive_consulted ? -5.5f : -10.5f;
@@ -1528,6 +1678,11 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
             diorama_1985(a->municipality,a->archive,a->clerk,a->oak,a->bush,
                          cx,bob,yaw);
             /* Archive desk, design sheets and registered provenance seal. */
+            label_offer((Vector3){-5.3f,0.6f,2},(Vector3){1.7f,1.2f,0.8f},"Archive desk","Scrivania archivio");
+            if(s->design_identified&&!s->design_destroyed)
+                label_offer((Vector3){-5.3f,1.23f,2},(Vector3){1.4f,0.15f,0.7f},"Design","Progetto");
+            if(s->origin_recorded)
+                label_offer((Vector3){-4.8f,1.28f,2},(Vector3){0.3f,0.2f,0.3f},"Provenance seal","Sigillo di origine");
             DrawCube((Vector3){-5.3f,0.6f,2},1.7f,1.2f,0.8f,(Color){126,82,48,255});
             if (s->design_identified && !s->design_destroyed)
                 DrawCube((Vector3){-5.3f,1.23f,2},1.4f,0.04f,0.7f,
@@ -1553,10 +1708,13 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
                 inspection_pose(elapsed / 2.4f,
                     (Vector3){x-2.6f,0,1.05f}, target, &ex,&ez,&pitch);
             }
+            label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
+                        "Marty 2025","Marty 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},
                         (Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
             /* Cronophone: brass chassis, twin acoustic horns, glass core,
              * and an exposed module socket that closes only after install. */
+            label_offer((Vector3){x,1.4f,1.7f},(Vector3){2.8f,2.8f,1.7f},"Cronophone","Cronofono");
             Color brass = {165,133,76,255}, iron = {48,55,59,255};
             Color core = s->cronophone_active ? (Color){102,235,213,255} : (Color){63,88,103,255};
             DrawCube((Vector3){x,0.18f,1.7f},2.4f,0.36f,1.6f,iron);
@@ -1569,6 +1727,7 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
             DrawCube((Vector3){x,1.15f,2.28f},0.85f,0.65f,0.08f,iron);
             if (s->module_borrowed) {
                 Vector3 module = s->module_installed ? (Vector3){x,1.15f,2.37f} : (Vector3){x-1.6f,0.5f,2.4f};
+                label_offer(module,(Vector3){0.8f,0.55f,0.4f},"Module","Modulo");
                 DrawCube(module,0.7f,0.48f,0.3f,s->debt_open ? ORANGE : SKYBLUE);
                 DrawCube((Vector3){module.x,module.y,module.z+0.17f},0.42f,0.12f,0.05f,core);
             }
@@ -1584,32 +1743,21 @@ static void m002_diorama(const ChronoM002Session *session, bool en, Font font, b
         const int panel = session->animation_player == CHRONO_PLAYER_B;
         const float cx = panel ? 5.4f : s->archive_consulted ? -5.5f : -10.5f;
         Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
-        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, 260);
-        pos.x += panel * 640;
-        pos.y += 70;
+        Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
-    m002_sign(font,cameras[0],(Vector3){-10.5f,4.2f,-1.4f},0,en?"Town hall":"Municipio");
-    m002_sign(font,cameras[0],(Vector3){-5.5f,3.6f,-1.4f},0,en?"Archive / Design":"Archivio / Progetto");
-    m002_sign(font,cameras[1],(Vector3){11.75f,5.4f,-1.5f},1,en?"Research tower":"Torre di ricerca");
-    m002_sign(font,cameras[1],(Vector3){8,3.1f,1.7f},1,en?"Cronophone":"Cronofono");
-    DrawTextEx(font,"1985 / A",(Vector2){28,78},20,0.3f,
-               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
-    DrawTextEx(font,"2025 / B",(Vector2){668,78},20,0.3f,
-               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+    draw_sensitive_label(camera);
+    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
+    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive / Design":"Archivio / Progetto");
+    draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
+    draw_building_label(camera,(Vector3){8,3.1f,1.7f},en?"Cronophone":"Cronofono");
+    DrawTextEx(font,en ? "1985 - Marty" : "1985 - Marty",
+               (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
+    DrawTextEx(font,en ? "2025 - Marty" : "2025 - Marty",
+               (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
 /* Mission 003 signs use the loaded font in the final HUD viewport. */
-static void m003_sign(Font font, Camera3D camera, Vector3 anchor,
-                      int panel, const char *label)
-{
-    Vector2 pos=GetWorldToScreenEx(anchor,camera,640,260);
-    float width=MeasureTextEx(font,label,17,0.3f).x;
-    pos.x+=panel*640-width/2;
-    pos.y+=70;
-    DrawRectangle((int)pos.x-7,(int)pos.y-3,(int)width+14,23,(Color){27,40,54,235});
-    DrawTextEx(font,label,pos,17,0.3f,(Color){246,236,204,255});
-}
 
 static void m003_diorama(const ChronoM003Session *session, bool en, Font font, bool overlay, void *ctx)
 {
@@ -1618,16 +1766,15 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
     const float elapsed = session->animation_elapsed;
     const ChronoM003Action action = session->animation_action;
     M002DioramaAssets *a = ctx;
-    Camera3D cameras[2];
+    Camera3D camera = chrono_diorama_camera();
     for (int panel=0; panel<2; ++panel) {
         float x = panel ? 8 : -8;
-        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
-            .up={0,1,0}, .fovy=12, .projection=CAMERA_ORTHOGRAPHIC};
-        cameras[panel] = camera;
         if (overlay) continue;
         BeginMode3D(camera);
-        rlViewport(panel*640,0,640,260);
-        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,-6,6,0.01,1000));
+        const double half_height = camera.fovy / 2.0;
+        rlSetMatrixProjection(MatrixOrtho(
+            -half_height * 1280.0 / 720.0, half_height * 1280.0 / 720.0,
+            -half_height, half_height, 0.01, 1000.0));
         if (a->lit) BeginShaderMode(a->lighting);
         if (!panel) {
             float cx = s->equipment_inspected ? -5.5f : -10.5f;
@@ -1649,12 +1796,16 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
             float ex=x-2.6f, ez=1.05f, pitch=0;
             if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M003_WAIT)
                 inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
+            label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
+                        "Marty 2025","Marty 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
         }
         /* Public test rig / future record desk. Colors reflect confirmed engine flags. */
         DrawCube((Vector3){x,0.6f,1.7f},2.4f,1.2f,1.4f,(Color){126,82,48,255});
         if (!panel) {
             Color circuit=s->demonstration_cancelled?GRAY:s->people_safe?GREEN:s->safety_pending?GOLD:ORANGE;
+            label_offer((Vector3){x,1.25f,1.7f},(Vector3){2.4f,2.5f,1.4f},
+                        "Test equipment","Impianto di prova");
             DrawCylinder((Vector3){x,1.2f,1.7f},0.45f,0.45f,1.2f,16,circuit);
             DrawCylinderEx((Vector3){x-0.8f,2.1f,1.7f},(Vector3){x+0.8f,2.1f,1.7f},0.07f,0.07f,8,circuit);
             if (s->demonstration_secured) {
@@ -1662,13 +1813,17 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
                 DrawCube((Vector3){x+1,1.3f,1.7f},0.3f,0.2f,0.4f,SKYBLUE);
             }
             /* Witness moves outside the barrier only after the accepted intervention. */
+            label_offer((Vector3){x+2.3f,0.8f,s->demonstration_secured?3.5f:1.7f},
+                        (Vector3){1.1f,1.6f,1.1f},"Witness","Testimone");
             DrawModelEx(*a->clerk,(Vector3){x+2.3f,0,s->demonstration_secured?3.5f:1.7f},(Vector3){0,1,0},0,(Vector3){0.65f,0.65f,0.65f},WHITE);
             if (s->demonstration_certified) DrawSphere((Vector3){x+1,1.5f,1.7f},0.15f,GREEN);
         } else if (s->testimony_available) {
+            label_offer((Vector3){x,1.24f,1.7f},(Vector3){1.7f,0.3f,1.0f},"Testimony record","Registro testimonianza");
             DrawCube((Vector3){x,1.24f,1.7f},1.6f,0.12f,0.9f,s->record_checked?GREEN:RAYWHITE);
             if (s->provenance_validated) DrawCylinder((Vector3){x+0.5f,1.32f,1.7f},0.14f,0.14f,0.1f,8,GOLD);
         }
         if (s->warning_transmitted) {
+            label_offer((Vector3){x-1.6f,1.6f,1.7f},(Vector3){0.75f,0.5f,0.3f},"Warning message","Avvertimento");
             Color message=(!panel && s->warning_received)?GREEN:SKYBLUE;
             DrawCube((Vector3){x-1.6f,1.6f,1.7f},0.65f,0.4f,0.15f,message);
             if (playing && (action==CHRONO_M003_TRANSMIT_WARNING || action==CHRONO_M003_RECEIVE_WARNING))
@@ -1682,19 +1837,18 @@ static void m003_diorama(const ChronoM003Session *session, bool en, Font font, b
         const int panel = session->animation_player == CHRONO_PLAYER_B;
         const float cx = panel ? 5.4f : s->equipment_inspected ? -5.5f : -10.5f;
         Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
-        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, 260);
-        pos.x += panel * 640;
-        pos.y += 70;
+        Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
-    m003_sign(font,cameras[0],(Vector3){-10.5f,4.2f,-1.4f},0,en?"Public test / 1985":"Prova pubblica / 1985");
-    m003_sign(font,cameras[0],(Vector3){-5.5f,3.6f,-1.4f},0,en?"Witness / testimony":"Testimone / testimonianza");
-    m003_sign(font,cameras[1],(Vector3){11.75f,5.4f,-1.5f},1,en?"Research tower":"Torre di ricerca");
-    m003_sign(font,cameras[1],(Vector3){8,3.1f,1.7f},1,en?"Record / warning source":"Registro / fonte avvertimento");
-    DrawTextEx(font,"1985 / A",(Vector2){28,78},20,0.3f,
-               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
-    DrawTextEx(font,"2025 / B",(Vector2){668,78},20,0.3f,
-               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+    draw_sensitive_label(camera);
+    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
+    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive":"Archivio");
+    draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
+    draw_building_label(camera,(Vector3){8,3.1f,1.7f},en?"Record / warning source":"Registro / fonte avvertimento");
+    DrawTextEx(font,en ? "1985 - Marty" : "1985 - Marty",
+               (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
+    DrawTextEx(font,en ? "2025 - Marty" : "2025 - Marty",
+               (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
 /* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
@@ -1707,16 +1861,15 @@ static void m005_diorama(const ChronoM005Session *session, bool en, Font font, b
     const float elapsed = session->animation_elapsed;
     const ChronoM005Action action = session->animation_action;
     M002DioramaAssets *a = ctx;
-    Camera3D cameras[2];
+    Camera3D camera = chrono_diorama_camera();
     for (int panel=0; panel<2; ++panel) {
         float x = panel ? 8 : -8;
-        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
-            .up={0,1,0}, .fovy=12, .projection=CAMERA_ORTHOGRAPHIC};
-        cameras[panel] = camera;
         if (overlay) continue;
         BeginMode3D(camera);
-        rlViewport(panel*640,0,640,260);
-        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,-6,6,0.01,1000));
+        const double half_height = camera.fovy / 2.0;
+        rlSetMatrixProjection(MatrixOrtho(
+            -half_height * 1280.0 / 720.0, half_height * 1280.0 / 720.0,
+            -half_height, half_height, 0.01, 1000.0));
         if (a->lit) BeginShaderMode(a->lighting);
         if (!panel) {
             float cx = s->clock_inspected ? -5.5f : -10.5f;
@@ -1738,14 +1891,22 @@ static void m005_diorama(const ChronoM005Session *session, bool en, Font font, b
             float ex=x-2.6f, ez=1.05f, pitch=0;
             if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M005_WAIT)
                 inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
+            label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
+                        "Marty 2025","Marty 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
         }
         DrawCube((Vector3){x,0.6f,1.7f},2.4f,1.2f,1.4f,BROWN);
         if (!panel) {
+            label_offer((Vector3){x,2,1.65f},(Vector3){1.8f,1.8f,0.5f},"Clock","Orologio");
+            if(s->independent_evidence_preserved)
+                label_offer((Vector3){x+1.5f,1.4f,1.7f},(Vector3){0.9f,0.3f,0.8f},"Independent evidence","Prova indipendente");
             DrawCylinderEx((Vector3){x,2,1.5f},(Vector3){x,2,1.8f},0.85f,0.85f,32,RAYWHITE);
             DrawCylinderEx((Vector3){x,2,1.85f},(Vector3){x+0.5f,2.4f,1.85f},0.04f,0.04f,8,RED);
             if(s->independent_evidence_preserved) DrawCube((Vector3){x+1.5f,1.4f,1.7f},0.8f,0.12f,0.7f,GOLD);
         } else {
+            label_offer((Vector3){x,1.3f,1.7f},(Vector3){1.7f,0.3f,1.0f},"Evidence archive","Archivio prove");
+            label_offer((Vector3){x-1,2,1.7f},(Vector3){0.6f,0.6f,0.6f},"Signal","Segnale");
+            label_offer((Vector3){x+1,2,1.7f},(Vector3){0.6f,0.6f,0.6f},"Response","Risposta");
             DrawCube((Vector3){x,1.3f,1.7f},1.6f,0.12f,0.9f,s->independent_evidence_available?GOLD:GRAY);
             DrawSphere((Vector3){x-1,2,1.7f},0.25f,s->real_order_reconstructed?GREEN:ORANGE);
             DrawSphere((Vector3){x+1,2,1.7f},0.25f,s->chronology_validated?GREEN:ORANGE);
@@ -1764,17 +1925,19 @@ static void m005_diorama(const ChronoM005Session *session, bool en, Font font, b
         const int panel = session->animation_player == CHRONO_PLAYER_B;
         const float cx = panel ? 5.4f : s->clock_inspected ? -5.5f : -10.5f;
         Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
-        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, 260);
-        pos.x += panel * 640;
-        pos.y += 70;
+        Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
-    m003_sign(font,cameras[0],(Vector3){-8,3.8f,1.7f},0,en?"Clock: -60 seconds":"Orologio: -60 secondi");
-    m003_sign(font,cameras[1],(Vector3){8,3.8f,1.7f},1,en?"Signal -> response / evidence":"Segnale -> risposta / prova");
-    DrawTextEx(font,"1985 / A",(Vector2){28,78},20,0.3f,
-               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
-    DrawTextEx(font,"2025 / B",(Vector2){668,78},20,0.3f,
-               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+    draw_sensitive_label(camera);
+    draw_building_label(camera,(Vector3){-8,3.8f,1.7f},en?"Clock: -60 seconds":"Orologio: -60 secondi");
+    draw_building_label(camera,(Vector3){8,3.8f,1.7f},en?"Signal -> response / evidence":"Segnale -> risposta / prova");
+    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
+    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive":"Archivio");
+    draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
+    DrawTextEx(font,en ? "1985 - Marty" : "1985 - Marty",
+               (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
+    DrawTextEx(font,en ? "2025 - Marty" : "2025 - Marty",
+               (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
 /* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
@@ -1787,16 +1950,15 @@ static void m004_diorama(const ChronoM004Session *session, bool en, Font font, b
     const float elapsed = session->animation_elapsed;
     const ChronoM004Action action = session->animation_action;
     M002DioramaAssets *a = ctx;
-    Camera3D cameras[2];
+    Camera3D camera = chrono_diorama_camera();
     for (int panel=0; panel<2; ++panel) {
         float x = panel ? 8 : -8;
-        Camera3D camera = {.position={x+18,25,32}, .target={x,0,0},
-            .up={0,1,0}, .fovy=12, .projection=CAMERA_ORTHOGRAPHIC};
-        cameras[panel] = camera;
         if (overlay) continue;
         BeginMode3D(camera);
-        rlViewport(panel*640,0,640,260);
-        rlSetMatrixProjection(MatrixOrtho(-6.0*640/260,6.0*640/260,-6,6,0.01,1000));
+        const double half_height = camera.fovy / 2.0;
+        rlSetMatrixProjection(MatrixOrtho(
+            -half_height * 1280.0 / 720.0, half_height * 1280.0 / 720.0,
+            -half_height, half_height, 0.01, 1000.0));
         if (a->lit) BeginShaderMode(a->lighting);
         if (!panel) {
             float cx = s->distributor_inspected ? -5.5f : -10.5f;
@@ -1818,15 +1980,22 @@ static void m004_diorama(const ChronoM004Session *session, bool en, Font font, b
             float ex=x-2.6f, ez=1.05f, pitch=0;
             if (playing && session->animation_player==CHRONO_PLAYER_B && action!=CHRONO_M004_WAIT)
                 inspection_pose(elapsed/2.4f,(Vector3){ex,0,ez},(Vector3){x,0,3},&ex,&ez,&pitch);
+            label_offer((Vector3){ex,0.9f,ez},(Vector3){1.25f,1.8f,1.25f},
+                        "Marty 2025","Marty 2025");
             DrawModelEx(*a->explorer,(Vector3){ex,0,ez},(Vector3){1,0,0},pitch,(Vector3){0.75f,0.75f,0.75f},WHITE);
         }
         /* Future outputs use propagated flags, never the pending selection. */
         DrawCube((Vector3){x,0.6f,1.7f},2.4f,1.2f,1.4f,BROWN);
         if (!panel) {
+            label_offer((Vector3){x,1.8f,1.7f},(Vector3){1.05f,1.3f,1.05f},"Distributor","Distributore");
+            label_offer((Vector3){x-0.8f,1.4f,1.7f},(Vector3){0.5f,0.35f,0.5f},"Beacon contact","Contatto faro");
+            label_offer((Vector3){x+0.8f,1.4f,1.7f},(Vector3){0.5f,0.35f,0.5f},"Register contact","Contatto registro");
             DrawCylinder((Vector3){x,1.8f,1.7f},0.5f,0.5f,1.2f,16,GOLD);
             for(int i=0;i<2;++i) DrawCube((Vector3){x-0.8f+i*1.6f,1.4f,1.7f},0.4f,0.2f,0.4f,
                 (s->configuration==CHRONO_M004_CONFIG_DUAL || s->configuration==(ChronoM004Config)(i+1))?GREEN:GRAY);
         } else {
+            label_offer((Vector3){x-1,2,1.7f},(Vector3){0.9f,2.0f,0.9f},"Beacon","Faro");
+            label_offer((Vector3){x+1,1.3f,1.7f},(Vector3){1.1f,0.3f,0.9f},"Register","Registro");
             DrawCylinder((Vector3){x-1,2,1.7f},0.4f,0.2f,2,16,s->beacon_active?GOLD:GRAY);
             if(s->beacon_active) DrawSphereWires((Vector3){x-1,3,1.7f},0.6f,8,16,GOLD);
             DrawCube((Vector3){x+1,1.3f,1.7f},1,0.15f,0.8f,s->register_active?RAYWHITE:GRAY);
@@ -1850,17 +2019,19 @@ static void m004_diorama(const ChronoM004Session *session, bool en, Font font, b
         const int panel = session->animation_player == CHRONO_PLAYER_B;
         const float cx = panel ? 5.4f : s->distributor_inspected ? -5.5f : -10.5f;
         Vector3 above = {cx, 2.0f + 0.12f * sinf(elapsed / 2.4f * 3.0f * PI), 1.05f};
-        Vector2 pos = GetWorldToScreenEx(above, cameras[panel], 640, 260);
-        pos.x += panel * 640;
-        pos.y += 70;
+        Vector2 pos = GetWorldToScreenEx(above, camera, 1280, 720);
         draw_wait_bubble(font, pos);
     }
-    m003_sign(font,cameras[0],(Vector3){-8,3.8f,1.7f},0,en?"Distributor / dual pulse":"Distributore / impulso doppio");
-    m003_sign(font,cameras[1],(Vector3){8,3.8f,1.7f},1,en?"Beacon + register":"Faro + registro");
-    DrawTextEx(font,"1985 / A",(Vector2){28,78},20,0.3f,
-               s->active_player==CHRONO_PLAYER_A ? GOLD : RAYWHITE);
-    DrawTextEx(font,"2025 / B",(Vector2){668,78},20,0.3f,
-               s->active_player==CHRONO_PLAYER_B ? GOLD : RAYWHITE);
+    draw_sensitive_label(camera);
+    draw_building_label(camera,(Vector3){-8,3.8f,1.7f},en?"Distributor / dual pulse":"Distributore / impulso doppio");
+    draw_building_label(camera,(Vector3){8,3.8f,1.7f},en?"Beacon + register":"Faro + registro");
+    draw_building_label(camera,(Vector3){-10.5f,4.2f,-1.4f},en?"Town hall":"Municipio");
+    draw_building_label(camera,(Vector3){-5.5f,3.6f,-1.4f},en?"Archive":"Archivio");
+    draw_building_label(camera,(Vector3){11.75f,5.4f,-1.5f},en?"Research tower":"Torre di ricerca");
+    DrawTextEx(font,en ? "1985 - Marty" : "1985 - Marty",
+               (Vector2){65,95},20,0.4f,(Color){246,218,159,255});
+    DrawTextEx(font,en ? "2025 - Marty" : "2025 - Marty",
+               (Vector2){805,95},20,0.4f,(Color){158,220,246,255});
 }
 
 /* Wall-clock frame samples: includes swap, event polling and the 60 FPS wait.
@@ -2053,17 +2224,11 @@ int main(int argc, char **argv)
 
     SetTargetFPS(60);
 
-    Camera3D camera = {
-        .position = {18.0f, 25.0f, 32.0f},
-        .target = {0.0f, 0.0f, 0.0f},
-        .up = {0.0f, 1.0f, 0.0f},
-        .fovy = 25.0f,
-        .projection = CAMERA_ORTHOGRAPHIC
-    };
+    Camera3D camera = chrono_diorama_camera();
 
     const char *feedback = "Pronto";
     RenderTexture2D mission_canvas = LoadRenderTexture(1280, 720);
-    RenderTexture2D mission_scene = LoadRenderTexture(1280, 260);
+    RenderTexture2D mission_scene = LoadRenderTexture(1280, CHRONO_DIORAMA_HEIGHT);
     M002DioramaAssets m002_assets = {&municipality,&archive,&clerk,&tower,
         &explorer,&kenney_oak,&kenney_bush,lighting,lighting_ready};
     chrono_m002_3d_renderer(m002_diorama, &m002_assets);
@@ -2082,7 +2247,8 @@ int main(int argc, char **argv)
     ChronoM002Session mission002;
     bool menu_open = false;
     bool choosing_language = !screenshot_mode;
-    bool choosing_difficulty = !screenshot_mode;
+    bool choosing_difficulty = false;
+    int pending_mission = 1;
     bool english = false;
     bool hard_mode = false;
     unsigned decoys_used = 0;
@@ -2111,6 +2277,13 @@ int main(int argc, char **argv)
 #endif
         const int window_width = GetScreenWidth();
         const int window_height = GetScreenHeight();
+        bool labels_enabled=!(choosing_mission||choosing_language||choosing_difficulty||
+                              menu_open||hall_visible||initials_pending||state.finished);
+        if(mission002_active) labels_enabled=!mission002.menu&&!mission002.state.finished;
+        if(mission003_active) labels_enabled=!mission003.menu&&!mission003.state.finished;
+        if(mission004_active) labels_enabled=!mission004.menu&&!mission004.state.finished;
+        if(mission005_active) labels_enabled=!mission005.menu&&!mission005.state.finished;
+        label_begin_frame(chrono_viewport3d(window_width,window_height),labels_enabled,english);
         if (frame_time_mode && (sample_width != window_width ||
                                sample_height != window_height ||
                                sample_render_width != GetRenderWidth() ||
@@ -2125,106 +2298,195 @@ int main(int argc, char **argv)
         }
         const double frame_start = frame_time_mode ? GetTime() : 0.0;
         if (mission004_active) {
-            if (chrono_m004_3d_frame(&mission004, english, regular, heading, mission_canvas, mission_scene)) {
+            if (chrono_m004_3d_frame(&mission004, english, hard_mode, regular, heading, mission_canvas, mission_scene)) {
                 mission004_active=false; choosing_mission=true;
             }
             continue;
         }
         if (mission005_active) {
-            if (chrono_m005_3d_frame(&mission005, english, regular, heading, mission_canvas, mission_scene)) {
+            if (chrono_m005_3d_frame(&mission005, english, hard_mode, regular, heading, mission_canvas, mission_scene)) {
                 mission005_active=false; choosing_mission=true;
             }
             continue;
         }
         if (mission003_active) {
-            if (chrono_m003_3d_frame(&mission003, english, regular, heading, mission_canvas, mission_scene)) {
+            if (chrono_m003_3d_frame(&mission003, english, hard_mode, regular, heading, mission_canvas, mission_scene)) {
                 mission003_active=false; choosing_mission=true;
             }
             continue;
         }
         if (mission002_active) {
-            if (chrono_m002_3d_frame(&mission002, english, regular, heading, mission_canvas, mission_scene)) {
+            if (chrono_m002_3d_frame(&mission002, english, hard_mode, regular, heading, mission_canvas, mission_scene)) {
                 mission002_active = false;
                 choosing_mission = true;
             }
             continue;
         }
-        if (choosing_mission && !choosing_language) {
-            if (IsKeyPressed(KEY_ESCAPE)) {
+        const ChronoViewport3D viewport =
+            chrono_viewport3d(window_width, window_height);
+        Vector2 mouse = GetMousePosition();
+        float mouse_x, mouse_y;
+        const bool mouse_inside = chrono_viewport3d_pointer(
+            viewport, mouse.x, mouse.y, &mouse_x, &mouse_y);
+
+        /* Setup is a real screen, not layers of game HUD. Pointer and keys
+         * enter exactly the same choices; a transition consumes that frame. */
+        const bool pointer_click = mouse_inside && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+        if (choosing_language || choosing_difficulty) {
+            const bool language = choosing_language;
+            const int option = mouse_inside ? chrono_viewport3d_setup_option(mouse_x,mouse_y) : 0;
+            const bool back_hover = mouse_inside && chrono_viewport3d_setup_back(mouse_x,mouse_y);
+            const bool back_key = IsKeyPressed(KEY_ESCAPE);
+            if (back_key || (pointer_click && back_hover)) {
+                TraceLog(LOG_INFO,"P2_SETUP dialog=mission from=%s input=%s",
+                    language?"language":"difficulty",back_key?"escape":"pointer");
+                choosing_language=false;
+                choosing_difficulty=false;
+                choosing_mission=true;
+                menu_open=false;
+                hall_visible=false;
+                selected_action=0;
+                chrono_m002_3d_present(mission_canvas);
+                continue;
+            }
+            int choice=pointer_click?option:0;
+            if (language) {
+                if (IsKeyPressed(KEY_I)) choice=1;
+                if (IsKeyPressed(KEY_E)) choice=2;
+                if (choice) {
+                    english=choice==2;
+                    choosing_language=false;
+                    choosing_mission=true;
+                    feedback=english?"Ready":"Pronto";
+                    TraceLog(LOG_INFO,"P2_SELECTOR language=%s",english?"en":"it");
+                    chrono_m002_3d_present(mission_canvas);
+                    continue;
+                }
+            } else {
+                if (IsKeyPressed(KEY_ONE)||IsKeyPressed(KEY_KP_1)) choice=1;
+                if (IsKeyPressed(KEY_TWO)||IsKeyPressed(KEY_KP_2)) choice=2;
+                if (choice) {
+                    hard_mode=choice==2;
+                    choosing_difficulty=false;
+                    choosing_mission=false;
+                    TraceLog(LOG_INFO,"P2_SELECTOR mission=%d difficulty=%s",
+                             pending_mission,hard_mode?"hard":"easy");
+                    switch (pending_mission) {
+                    case 2: chrono_m002_3d_open(&mission002); mission002_active=true; break;
+                    case 3: chrono_m003_3d_open(&mission003); mission003_active=true; break;
+                    case 4: chrono_m004_3d_open(&mission004); mission004_active=true; break;
+                    case 5: chrono_m005_3d_open(&mission005); mission005_active=true; break;
+                    default: break;
+                    }
+                    chrono_m002_3d_present(mission_canvas);
+                    continue;
+                }
+            }
+            begin_selector_draw(viewport);
+            DrawTextEx(heading,"ChronoOops!",(Vector2){200,145},42,0.5f,RAYWHITE);
+            DrawTextEx(regular,language?"Lingua / Language":english?"Choose difficulty":"Scegli la difficolta'",
+                       (Vector2){200,218},30,0.3f,RAYWHITE);
+            DrawTextEx(regular,language?"Scegli la lingua / Select your language":
+                       english?"Same mission rules. Choose your level of assistance.":
+                               "Stesse regole. Scegli il livello di assistenza.",
+                       (Vector2){200,270},20,0.3f,LIGHTGRAY);
+            for (int i=0;i<2;++i) {
+                Rectangle rect={CHRONO_SETUP_OPTION_X,
+                    CHRONO_SETUP_OPTION_Y+i*CHRONO_SETUP_OPTION_STEP,
+                    CHRONO_SETUP_OPTION_WIDTH,CHRONO_SETUP_OPTION_HEIGHT};
+                const char *key=language?(i?"E":"I"):(i?"2":"1");
+                const char *label=language?(i?"English":"Italiano"):
+                    i?(english?"HARD - no action hints":"DIFFICILE - nessun suggerimento"):
+                      (english?"EASY - action hints":"FACILE - suggerimenti sulle azioni");
+                draw_selector_card(regular,heading,rect,key,label,option==i+1);
+            }
+            draw_menu_back(regular,(Rectangle){CHRONO_SETUP_BACK_X,CHRONO_SETUP_BACK_Y,
+                CHRONO_SETUP_BACK_WIDTH,CHRONO_SETUP_BACK_HEIGHT},
+                language?"ESC - Indietro / Back":english?"ESC - Back":"ESC - Indietro",back_hover);
+            end_selector_draw();
+            continue;
+        }
+        if (choosing_mission) {
+            const int hover=mouse_inside?chrono_viewport3d_mission_card(mouse_x,mouse_y):0;
+            const bool back_hover=mouse_inside&&chrono_viewport3d_mission_back(mouse_x,mouse_y);
+            const bool back_key=IsKeyPressed(KEY_ESCAPE);
+            if (back_key || (pointer_click&&back_hover)) {
 #ifdef __EMSCRIPTEN__
-                choosing_language = true;
-                choosing_difficulty = true;
+                choosing_language=true;
+                menu_open=false;
+                TraceLog(LOG_INFO,"P2_SETUP dialog=language from=mission input=%s",
+                         back_key?"escape":"pointer");
                 chrono_m002_3d_present(mission_canvas);
                 continue;
 #else
                 break;
 #endif
             }
-            if (IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_KP_1)) {
-                choosing_mission = false;
+            int choice=pointer_click?hover:0;
+            if(IsKeyPressed(KEY_ONE)||IsKeyPressed(KEY_KP_1)) choice=1;
+            if(IsKeyPressed(KEY_TWO)||IsKeyPressed(KEY_KP_2)) choice=2;
+            if(IsKeyPressed(KEY_THREE)||IsKeyPressed(KEY_KP_3)) choice=3;
+            if(IsKeyPressed(KEY_FOUR)||IsKeyPressed(KEY_KP_4)) choice=4;
+            if(IsKeyPressed(KEY_FIVE)||IsKeyPressed(KEY_KP_5)) choice=5;
+            if(choice) {
+                pending_mission=choice;
+                choosing_mission=false;
+                choosing_difficulty=true;
+                menu_open=false;
+                selected_action=0;
+                TraceLog(LOG_INFO,"P2_SETUP dialog=difficulty from=mission input=select");
+                TraceLog(LOG_INFO,"P2_SELECTOR mission=%d input=%s",choice,
+                         pointer_click&&hover==choice?"pointer":"keyboard");
+                if(choice==1) {
+                    chrono_init(&state);
+                    if(!chrono_3d_scene_from_state(&state,&scene)) break;
+                    result_processed=false; initials_pending=false;
+                    hall_visible=false; hall_session.saved=false;
+                    decoys_used=0; active_effects=(Chrono3DEffects){0};
+                    bridge_elapsed=1.2f; character_elapsed=2.4f;
+                    character_action=CHRONO_ACTION_WAIT;
+                    character_player=CHRONO_PLAYER_A;
+                    previous_location_b=CHRONO_LOCATION_WEST_BANK;
+                    feedback=english?"Ready":"Pronto";
+                }
+                chrono_m002_3d_present(mission_canvas);
+                continue;
+            }
+            const char *titles[2][5]={
+                {"La capsula temporale","Il prestito di domani","Il messaggio che non doveva arrivare",
+                 "Due eventi, una causa","Il minuto mai esistito"},
+                {"The Time Capsule","Borrowing from Tomorrow","The Message That Should Never Have Arrived",
+                 "Two Events, One Cause","The Minute That Never Existed"}
+            };
+            begin_selector_draw(viewport);
+            DrawTextEx(regular,"BOARDLANDS  /  CHRONOOOPS",(Vector2){180,38},16,0.5f,GOLD);
+            DrawTextEx(heading,english?"Choose your mission":"Scegli la missione",
+                       (Vector2){180,65},40,0.3f,RAYWHITE);
+            DrawTextEx(regular,english?"1985  /  2025  -  Two eras. Five objectives.":
+                                     "1985  /  2025  -  Due epoche. Cinque obiettivi.",
+                       (Vector2){180,117},20,0.3f,LIGHTGRAY);
+            for(int i=0;i<5;++i){
+                Rectangle rect={CHRONO_MISSION_CARD_X,
+                    CHRONO_MISSION_CARD_Y+i*CHRONO_MISSION_CARD_STEP,
+                    CHRONO_MISSION_CARD_WIDTH,CHRONO_MISSION_CARD_HEIGHT};
+                draw_selector_card(regular,heading,rect,TextFormat("%d",i+1),titles[english][i],hover==i+1);
+            }
+            DrawTextEx(regular,english?"Click / tap a mission or press 1-5":"Clicca / tocca una missione o premi 1-5",
+                       (Vector2){180,634},18,0.3f,LIGHTGRAY);
+            draw_menu_back(regular,(Rectangle){CHRONO_MISSION_BACK_X,CHRONO_MISSION_BACK_Y,
+                CHRONO_MISSION_BACK_WIDTH,CHRONO_MISSION_BACK_HEIGHT},
 #ifdef __EMSCRIPTEN__
-                /* A new Mission 001 starts clean even after returning from
-                 * a completed/abandoned game; saved Hall scores are retained. */
-                chrono_init(&state);
-                if (!chrono_3d_scene_from_state(&state, &scene)) break;
-                choosing_difficulty = true;
-                result_processed = false; initials_pending = false;
-                hall_visible = false; hall_session.saved = false;
-                decoys_used = 0; menu_open = false; selected_action = 0;
-                active_effects = (Chrono3DEffects){0};
-                bridge_elapsed = 1.2f; character_elapsed = 2.4f;
-                character_action = CHRONO_ACTION_WAIT;
-                character_player = CHRONO_PLAYER_A;
-                previous_location_b = CHRONO_LOCATION_WEST_BANK;
-                feedback = english ? "Ready" : "Pronto";
+                english?"ESC - Change language":"ESC - Cambia lingua",
+#else
+                english?"ESC - Exit":"ESC - Esci",
 #endif
-                chrono_m002_3d_present(mission_canvas);
-                continue;
-            }
-            if (IsKeyPressed(KEY_TWO) || IsKeyPressed(KEY_KP_2)) {
-                /* Reload shared progress after another mission saved it. */
-                chrono_m002_3d_open(&mission002);
-                mission002_active = true;
-                chrono_m002_3d_present(mission_canvas);
-                continue;
-            }
-            if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3)) {
-                chrono_m003_3d_open(&mission003);
-                mission003_active=true;
-                chrono_m002_3d_present(mission_canvas);
-                continue;
-            }
-            if (IsKeyPressed(KEY_FOUR) || IsKeyPressed(KEY_KP_4)) {
-                chrono_m004_3d_open(&mission004);
-                mission004_active=true;
-                chrono_m002_3d_present(mission_canvas);
-                continue;
-            }
-            if (IsKeyPressed(KEY_FIVE) || IsKeyPressed(KEY_KP_5)) {
-                chrono_m005_3d_open(&mission005);
-                mission005_active=true;
-                chrono_m002_3d_present(mission_canvas);
-                continue;
-            }
-            BeginTextureMode(mission_canvas);
-            ClearBackground((Color){19,29,43,255});
-            DrawTextEx(heading, english ? "Choose mission" : "Scegli missione",
-                       (Vector2){180,170}, 36, 0.3f, RAYWHITE);
-            DrawTextEx(regular, english ? "1 - Mission 001: the time capsule" : "1 - Missione 001: la capsula temporale",
-                       (Vector2){180,280}, 28, 0.3f, GOLD);
-            DrawTextEx(regular, english ? "2 - Mission 002: Borrowing from Tomorrow" : "2 - Missione 002: Il prestito di domani",
-                       (Vector2){180,360}, 28, 0.3f, SKYBLUE);
-            DrawTextEx(regular, english ? "3 - Mission 003: The message" : "3 - Missione 003: Il messaggio",
-                       (Vector2){180,420},28,0.3f,GREEN);
-            DrawTextEx(regular, english ? "1 / 2 / 3 / 4 / 5: choose | ESC: exit" : "1 / 2 / 3 / 4 / 5: scegli | ESC: esci",
-                       (Vector2){180,630}, 22, 0.3f, LIGHTGRAY);
-            DrawTextEx(regular, english ? "4 - Two Events, One Cause" : "4 - Due eventi, una causa",(Vector2){180,490},28,0.3f,GOLD);
-            DrawTextEx(regular, english ? "5 - The Minute That Never Existed" : "5 - Il minuto mai esistito",(Vector2){180,560},28,0.3f,SKYBLUE);
-            EndTextureMode();
-            chrono_m002_3d_present(mission_canvas);
+                back_hover);
+            end_selector_draw();
             continue;
         }
-        if (IsKeyPressed(KEY_ESCAPE)) {
+        const bool exit_hover=mouse_inside&&chrono_viewport3d_exit_button(mouse_x,mouse_y);
+        const bool exit_clicked=pointer_click&&exit_hover&&!initials_pending;
+        if (IsKeyPressed(KEY_ESCAPE) || exit_clicked) {
             if (
 #ifdef __EMSCRIPTEN__
                 /* Browser cannot meaningfully close its tab from this key.
@@ -2235,6 +2497,9 @@ int main(int argc, char **argv)
 #endif
             ) {
                 choosing_mission = true;
+                choosing_difficulty = false;
+                menu_open = false;
+                hall_visible = false;
                 chrono_m002_3d_present(mission_canvas);
                 continue;
             }
@@ -2242,12 +2507,6 @@ int main(int argc, char **argv)
             break;
 #endif
         }
-        const ChronoViewport3D viewport =
-            chrono_viewport3d(window_width, window_height);
-        Vector2 mouse = GetMousePosition();
-        float mouse_x, mouse_y;
-        const bool mouse_inside = chrono_viewport3d_pointer(
-            viewport, mouse.x, mouse.y, &mouse_x, &mouse_y);
         const int mouse_action = mouse_inside
             ? chrono_viewport3d_action(mouse_x, mouse_y) : -1;
         if (state.finished && !result_processed) {
@@ -2314,7 +2573,7 @@ int main(int argc, char **argv)
             }
             choosing_mission = true;
             choosing_language = true;
-            choosing_difficulty = true;
+            choosing_difficulty = false;
             english = false;
             hard_mode = false;
             decoys_used = 0;
@@ -2334,27 +2593,6 @@ int main(int argc, char **argv)
             character_player = CHRONO_PLAYER_A;
             previous_location_b = CHRONO_LOCATION_WEST_BANK;
             feedback = "Pronto";
-        }
-
-        if (choosing_language) {
-            if (IsKeyPressed(KEY_I)) {
-                english = false;
-                choosing_language = false;
-                feedback = english ? "Ready" : "Pronto";
-            } else if (IsKeyPressed(KEY_E)) {
-                english = true;
-                choosing_language = false;
-                feedback = english ? "Ready" : "Pronto";
-            }
-        } else if (choosing_difficulty) {
-            if (IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_KP_1)) {
-                hard_mode = false;
-                choosing_difficulty = false;
-            } else if (IsKeyPressed(KEY_TWO) ||
-                       IsKeyPressed(KEY_KP_2)) {
-                hard_mode = true;
-                choosing_difficulty = false;
-            }
         }
 
         if (!choosing_language && !choosing_difficulty &&
@@ -2389,10 +2627,16 @@ int main(int argc, char **argv)
         const bool automatic_turn_end =
             !animating && state.action_points == 0;
 
+        const bool actions_hover=mouse_inside&&chrono_viewport3d_actions_button(mouse_x,mouse_y);
+        const bool actions_clicked=actions_hover&&pointer_click;
+        const bool space_hover=mouse_inside&&chrono_viewport3d_space_button(mouse_x,mouse_y);
+        const bool space_clicked=space_hover&&pointer_click;
         if (!choosing_language && !choosing_difficulty &&
             !state.finished && !animating &&
-            IsKeyPressed(KEY_TAB)) {
+            (IsKeyPressed(KEY_TAB)||actions_clicked)) {
             menu_open = !menu_open;
+            TraceLog(LOG_INFO,"P2_MENU open=%d input=%s",(int)menu_open,
+                     actions_clicked?"pointer":"keyboard");
         }
 
         if (!choosing_language && !choosing_difficulty &&
@@ -2410,7 +2654,7 @@ int main(int argc, char **argv)
             if (IsKeyPressed(KEY_RIGHT) && selected_action < 13) {
                 selected_action += 13;
             }
-            const bool clicked_action = mouse_action >= 0 &&
+            const bool clicked_action = !actions_clicked && !space_clicked && mouse_action >= 0 &&
                 IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
             if (clicked_action) selected_action = mouse_action;
             if (IsKeyPressed(KEY_ENTER) || clicked_action) {
@@ -2431,18 +2675,9 @@ int main(int argc, char **argv)
                     (int)action, (int)status
                 );
 
-                if (status == CHRONO_3D_ACTION_AVAILABLE &&
-                    !hard_mode && is_decoy) {
-                    /* Easy mode: a harmless decoy, without spending a point. */
-                    decoys_used++;
-                    character_action = action;
-                    character_player = state.active_player;
-                    character_elapsed = 0.0f;
-                    feedback = english
-    ? "Absurd detour: no Action points spent"
-    : "Diversivo assurdo: nessun Punto azione consumato";
-                    menu_open = false;
-                } else if (status == CHRONO_3D_ACTION_AVAILABLE) {
+                /* An executed decoy uses the same engine AP path in both
+                 * modes. Invalid/blocked actions still spend nothing. */
+                if (status == CHRONO_3D_ACTION_AVAILABLE) {
                     previous_location_b = state.location_b;
                     input_result = chrono_3d_apply(&state, action);
                     TraceLog(
@@ -2487,7 +2722,7 @@ int main(int argc, char **argv)
                         : status == CHRONO_3D_ACTION_DONE
                             ? (english ? "Already completed" : "Azione gia' completata")
                             : status == CHRONO_3D_ACTION_OTHER_PLAYER
-                                ? (english ? "Other character's action" : "Azione dell'altro personaggio")
+                                ? (english ? "Action for Marty in the other timeline" : "Azione per Marty nell'altra epoca")
                                 : (english ? "Action blocked" : "Azione bloccata");
                 }
             }
@@ -2495,7 +2730,7 @@ int main(int argc, char **argv)
 
         if (!choosing_language && !choosing_difficulty &&
             !state.finished && !animating &&
-            (automatic_turn_end || IsKeyPressed(KEY_SPACE))) {
+            (automatic_turn_end || IsKeyPressed(KEY_SPACE) || space_clicked)) {
             ChronoTrace trace = {0};
             input_result = chrono_3d_end_turn(&state, &trace);
             submitted = true;
@@ -2544,7 +2779,7 @@ int main(int argc, char **argv)
                     : (english ? "Action accepted" : "Azione eseguita");
                 break;
             case CHRONO_WRONG_PLAYER:
-                feedback = english ? "Wrong character" : "Personaggio errato";
+                feedback = english ? "Wrong timeline for Marty" : "Epoca errata per Marty";
                 break;
             case CHRONO_NO_ACTION_POINTS:
                 feedback = english
@@ -2658,6 +2893,7 @@ int main(int argc, char **argv)
         });
 
         /* Screen-space labels anchored above the actual buildings. */
+        draw_sensitive_label(camera);
         draw_building_label(
             camera, (Vector3){-10.5f, 4.25f, -1.4f},
             english ? "TOWN HALL" : "MUNICIPIO"
@@ -2691,6 +2927,9 @@ int main(int argc, char **argv)
             heading, english ? "ChronoOops! / Temporal Diorama" : "ChronoOops! / Diorama temporale",
             (Vector2){28.0f, 24.0f}, 29.0f, 0.5f, RAYWHITE
         );
+        if (!choosing_language && !choosing_difficulty && !choosing_mission)
+            DrawTextEx(regular, chrono_mission_objective3d(1, english),
+                       (Vector2){28.0f, 60.0f}, 18.0f, 0.3f, GOLD);
         DrawTextEx(
             regular, english ? "1985 - Municipality / Archive" : "1985 - Municipio / Archivio",
             (Vector2){65.0f, 95.0f}, 20.0f, 0.4f,
@@ -2701,35 +2940,25 @@ int main(int argc, char **argv)
             (Vector2){805.0f, 95.0f}, 20.0f, 0.4f,
             (Color){158, 220, 246, 255}
         );
-        DrawTextEx(
-            regular, english
-                ? "TAB menu - ARROWS select - ENTER act - SPACE end turn - ESC close"
-                : "TAB menu - FRECCE scegli - INVIO agisci - SPAZIO fine turno - ESC chiudi",
-            (Vector2){28.0f, 672.0f}, 17.0f, 0.3f, LIGHTGRAY
-        );
+        chrono_draw_footer(regular,english,menu_open,!state.finished&&!animating,
+                           !initials_pending,actions_hover,space_hover,exit_hover);
 
         DrawTextEx(regular, TextFormat(
             english
-                ? "Turn %u | Character %s | Action points: %u/2"
-                : "Turno %u | Personaggio %s | Punti azione: %u/2",
-            scene.turn,
+                ? "Marty %s | Turn: %u | Action: %u/2%s"
+                : "Marty %s | Turno: %u | Azione: %u/2%s",
             scene.active_player == CHRONO_PLAYER_A ? "1985" : "2025",
-            scene.action_points
+            scene.turn,
+            chrono_turn_action_number(scene.action_points),
+            scene.action_points == 0 ? (english ? " (spent)" : " (esaurite)") : ""
         ), (Vector2){28.0f, 610.0f}, 20.0f, 0.4f, RAYWHITE);
 
         DrawTextEx(
-            regular,
-            english
-                ? "TAB: Action menu | ENTER: Apply selected action"
-                : "TAB: Menu azioni | INVIO: Esegui azione selezionata",
-            (Vector2){28.0f, 635.0f}, 18.0f, 0.3f, RAYWHITE
-        );
-        DrawTextEx(
             regular, feedback,
-            (Vector2){830.0f, 635.0f}, 18.0f, 0.3f, YELLOW
+            (Vector2){830.0f, 610.0f}, 18.0f, 0.3f, YELLOW
         );
 
-        if (menu_open && !animating) {
+        if (menu_open && !animating && !choosing_language && !choosing_difficulty && !choosing_mission) {
             const Chrono3DActionEntry *actions = chrono_3d_actions();
             DrawRectangle(150, 125, 980, 460,
                           (Color){20, 30, 44, 246});
@@ -2742,11 +2971,10 @@ int main(int argc, char **argv)
                 23.0f, 0.3f, RAYWHITE
             );
 
+            chrono_draw_menu_keys(regular,english);
             for (int i = 0; i < CHRONO_3D_ACTION_COUNT; ++i) {
-                int column = i / 13;
-                int row = i % 13;
-                float x = 172.0f + (float)column * 485.0f;
-                float y = 184.0f + (float)row * 29.0f;
+                float x = chrono_menu_left(i, 13) + 5.0f;
+                float y = chrono_menu_top(i, 13) + 4.0f;
 
                 Chrono3DActionStatus action_status =
                     chrono_3d_action_status(&state, actions[i].id);
@@ -2788,59 +3016,6 @@ int main(int argc, char **argv)
             }
         }
 
-        if (choosing_difficulty) {
-            DrawRectangle(
-                200, 165, 880, 365, (Color){19, 29, 43, 251}
-            );
-            DrawRectangleLines(
-                200, 165, 880, 365, (Color){157, 185, 211, 255}
-            );
-            DrawTextEx(
-                heading, "ChronoOops!",
-                (Vector2){250.0f, 202.0f},
-                39.0f, 0.5f, RAYWHITE
-            );
-            DrawTextEx(
-                regular, english ? "Choose difficulty" : "Scegli la difficolta'",
-                (Vector2){250.0f, 265.0f},
-                27.0f, 0.3f, RAYWHITE
-            );
-            DrawTextEx(
-                regular, english ? "1 - EASY: blocked actions indicated" : "1 - FACILE: azioni bloccate segnalate",
-                (Vector2){250.0f, 337.0f},
-                21.0f, 0.3f, (Color){174, 237, 175, 255}
-            );
-            DrawTextEx(
-                regular, english ? "2 - HARD: no assistance" : "2 - DIFFICILE: nessun aiuto",
-                (Vector2){250.0f, 389.0f},
-                21.0f, 0.3f, (Color){255, 198, 133, 255}
-            );
-            DrawTextEx(
-                regular, english ? "8 turns - 2 Action points per turn" : "8 turni - 2 Punti azione per turno",
-                (Vector2){250.0f, 459.0f},
-                18.0f, 0.3f, (Color){179, 194, 210, 255}
-            );
-        }
-
-        if (choosing_language) {
-            DrawRectangle(200, 165, 880, 365,
-                          (Color){19, 29, 43, 251});
-            DrawRectangleLines(200, 165, 880, 365,
-                               (Color){157, 185, 211, 255});
-            DrawTextEx(heading, "ChronoOops!",
-                       (Vector2){250.0f, 202.0f},
-                       39.0f, 0.5f, RAYWHITE);
-            DrawTextEx(regular, "Lingua / Language",
-                       (Vector2){250.0f, 270.0f},
-                       27.0f, 0.3f, RAYWHITE);
-            DrawTextEx(regular, "I - Italiano",
-                       (Vector2){250.0f, 345.0f},
-                       23.0f, 0.3f, RAYWHITE);
-            DrawTextEx(regular, "E - English",
-                       (Vector2){250.0f, 405.0f},
-                       23.0f, 0.3f, RAYWHITE);
-        }
-
         if (state.finished && !choosing_language &&
             !choosing_difficulty && !animating) {
             const bool won = state.victory;
@@ -2875,16 +3050,15 @@ int main(int argc, char **argv)
                 22.0f, 0.3f, RAYWHITE
             );
 
-            DrawTextEx(
-                regular,
-                won
-                    ? (english ? "The timeline can finally breathe again."
-                               : "La linea temporale puo' finalmente respirare.")
-                    : (english ? "Time moves on. The pigeon is doing fine."
-                               : "Il tempo passa. Il piccione sta benissimo."),
-                (Vector2){225.0f, 342.0f},
-                20.0f, 0.3f, LIGHTGRAY
-            );
+            if (won) {
+                DrawTextEx(
+                    regular,
+                    english ? "The timeline can finally breathe again."
+                            : "La linea temporale puo' finalmente respirare.",
+                    (Vector2){225.0f, 342.0f},
+                    20.0f, 0.3f, LIGHTGRAY
+                );
+            }
 
             DrawTextEx(
                 regular,
