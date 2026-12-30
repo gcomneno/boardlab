@@ -16,6 +16,7 @@ static int width=1280, height=720;
 static bool saw_paradox, saw_settled, saw_victory, saw_english, saw_italian;
 static bool saw_objective_en, saw_objective_it;
 static unsigned objective_count;
+static bool saw_first_action_en, saw_first_action_it, saw_second_action_it, saw_spent_it;
 static bool ending, in_texture, in_hud;
 
 bool IsKeyPressed(int key) { return pressed==key; }
@@ -32,6 +33,10 @@ void DrawTextEx(Font f,const char *s,Vector2 p,float size,float spacing,Color c)
 {
     (void)f; (void)p; (void)size; (void)spacing; (void)c;
     assert(!in_texture && in_hud);
+    if(!strcmp(s,"Character 1985 | Turn: 1 | Action: 1/2")) saw_first_action_en=true;
+    if(!strcmp(s,"Personaggio 1985 | Turno: 1 | Azione: 1/2")) saw_first_action_it=true;
+    if(!strcmp(s,"Personaggio 1985 | Turno: 1 | Azione: 2/2")) saw_second_action_it=true;
+    if(!strcmp(s,"Personaggio 1985 | Turno: 1 | Azione: 2/2 (esaurite)")) saw_spent_it=true;
     if(strstr(s,"Objective:")) { saw_objective_en=true; ++objective_count; assert(p.y==60); }
     if(strstr(s,"Scopo:")) { saw_objective_it=true; ++objective_count; assert(p.y==60); }
     if(strstr(s,"Distruzione rifiutata")) saw_paradox=true;
@@ -140,6 +145,7 @@ int main(void)
     assert(chrono_m002_3d_frame(&s,false,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
     assert(ending); /* ESC must poll input before returning to the selector. */
     assert(saw_english && saw_italian && saw_objective_en && saw_objective_it);
+    assert(saw_first_action_en && saw_first_action_it && saw_second_action_it && saw_spent_it);
     puts("3D M002 frontend: mouse/letterbox, keyboard, full win, feedback IT/EN, REPLAY, ESC OK");
     return 0;
 }

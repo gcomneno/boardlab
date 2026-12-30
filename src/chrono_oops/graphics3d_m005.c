@@ -86,8 +86,10 @@ bool chrono_m005_3d_frame(ChronoM005Session *s, bool en,
     if (draw_diorama) draw_diorama(s, en, font, true, diorama_context);
     DrawTextEx(heading,en ? "005 - The Minute That Never Existed" : "005 - Il minuto mai esistito",(Vector2){28,24},29,0.5f,RAYWHITE);
     text(font,chrono_mission_objective3d(5,en),28,60,18,GOLD);
-    text(font,TextFormat(en ? "Turn %u | Character %s | Action points: %u/2" : "Turno %u | Personaggio %s | Punti azione: %u/2",
-         a->turn,a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->action_points),28,610,20,RAYWHITE);
+    text(font,TextFormat(en ? "Character %s | Turn: %u | Action: %u/2%s" : "Personaggio %s | Turno: %u | Azione: %u/2%s",
+         a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->turn,
+         chrono_turn_action_number(a->action_points),
+         a->action_points==0 ? (en?" (spent)":" (esaurite)") : ""),28,610,20,RAYWHITE);
     const ChronoReplayMission *progress=chrono_replay_get(&s->replay.progress,5);
     text(font,TextFormat(en?"REPLAY | Wins: %u | Best turn: %u":"REPLAY | Vittorie: %u | Miglior turno: %u",
         progress->victories,progress->best_turn),760,610,17,GOLD);

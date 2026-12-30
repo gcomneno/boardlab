@@ -65,6 +65,9 @@ int main(void)
         assert(chrono_mission_menu_action_id(m,-1)==-1);
         assert(chrono_mission_menu_slot(m,-1)==-1);
     }
+    assert(chrono_turn_action_number(2)==1);
+    assert(chrono_turn_action_number(1)==2);
+    assert(chrono_turn_action_number(0)==2);
     check(1280, 720);
     check(800, 600);
     check(1200, 500);

@@ -36,6 +36,13 @@ enum {
     CHRONO_SETUP_BACK_WIDTH=230, CHRONO_SETUP_BACK_HEIGHT=44
 };
 
+/* Display the next/current action ordinal, not the number of AP left.
+ * Both actions already spent are indicated separately by the HUD. */
+static inline unsigned chrono_turn_action_number(unsigned remaining)
+{
+    return remaining >= 2 ? 1u : 2u;
+}
+
 static inline int chrono_viewport3d_setup_back(float x, float y)
 {
     return x >= CHRONO_SETUP_BACK_X &&

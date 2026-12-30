@@ -93,8 +93,10 @@ bool chrono_m002_3d_frame(ChronoM002Session *s, bool en,
     DrawTextEx(heading,en ? "002 - Borrowing from Tomorrow" : "002 - Il prestito di domani",
                (Vector2){28,24},29,0.5f,RAYWHITE);
     text(font,chrono_mission_objective3d(2,en),28,60,18,GOLD);
-    text(font,TextFormat(en ? "Turn %u | Character %s | Action points: %u/2" : "Turno %u | Personaggio %s | Punti azione: %u/2",
-         a->turn,a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->action_points),28,610,20,RAYWHITE);
+    text(font,TextFormat(en ? "Character %s | Turn: %u | Action: %u/2%s" : "Personaggio %s | Turno: %u | Azione: %u/2%s",
+         a->active_player==CHRONO_PLAYER_A?"1985":"2025",a->turn,
+         chrono_turn_action_number(a->action_points),
+         a->action_points==0 ? (en?" (spent)":" (esaurite)") : ""),28,610,20,RAYWHITE);
     DrawRectangle(28,542,1224,62,(Color){27,40,54,255});
     text(font,TextFormat(en ? "Origin: %s | Production: %s" : "Origine: %s | Produzione: %s",
          a->historical_origin_exists ? "OK" : "--", a->production_pending ? (en?"PENDING":"IN ATTESA") : a->production_approved?"OK":"--"),38,547,19,RAYWHITE);

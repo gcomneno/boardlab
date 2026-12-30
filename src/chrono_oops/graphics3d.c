@@ -2711,23 +2711,17 @@ int main(int argc, char **argv)
 
         DrawTextEx(regular, TextFormat(
             english
-                ? "Turn %u | Character %s | Action points: %u/2"
-                : "Turno %u | Personaggio %s | Punti azione: %u/2",
-            scene.turn,
+                ? "Character %s | Turn: %u | Action: %u/2%s"
+                : "Personaggio %s | Turno: %u | Azione: %u/2%s",
             scene.active_player == CHRONO_PLAYER_A ? "1985" : "2025",
-            scene.action_points
+            scene.turn,
+            chrono_turn_action_number(scene.action_points),
+            scene.action_points == 0 ? (english ? " (spent)" : " (esaurite)") : ""
         ), (Vector2){28.0f, 610.0f}, 20.0f, 0.4f, RAYWHITE);
 
         DrawTextEx(
-            regular,
-            english
-                ? "TAB: Action menu | ENTER: Apply selected action"
-                : "TAB: Menu azioni | INVIO: Esegui azione selezionata",
-            (Vector2){28.0f, 635.0f}, 18.0f, 0.3f, RAYWHITE
-        );
-        DrawTextEx(
             regular, feedback,
-            (Vector2){830.0f, 635.0f}, 18.0f, 0.3f, YELLOW
+            (Vector2){830.0f, 610.0f}, 18.0f, 0.3f, YELLOW
         );
 
         if (menu_open && !animating && !choosing_language && !choosing_difficulty && !choosing_mission) {
