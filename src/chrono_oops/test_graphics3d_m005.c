@@ -3,6 +3,7 @@
  */
 #include "graphics3d_m005.h"
 #include <assert.h>
+#include "viewport3d.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -13,6 +14,7 @@ static bool clicked;
 static Vector2 pointer;
 static int width=1280, height=720;
 static bool saw_paradox, saw_settled, saw_victory, saw_english, saw_italian;
+static bool saw_objective_en, saw_objective_it;
 static bool ending, in_texture, in_hud;
 
 bool IsKeyPressed(int key) { return pressed==key; }
@@ -29,6 +31,8 @@ void DrawTextEx(Font f,const char *s,Vector2 p,float size,float spacing,Color c)
 {
     (void)f; (void)p; (void)size; (void)spacing; (void)c;
     assert(!in_texture && in_hud);
+    if(strstr(s,"Objective:")) saw_objective_en=true;
+    if(strstr(s,"Scopo:")) saw_objective_it=true;
     if(strstr(s,"Azione rifiutata")) saw_paradox=true;
     if(strstr(s,"Prova conservata ->")) saw_settled=true;
     if(strstr(s,"MISSIONE COMPLETATA")) saw_victory=true;
@@ -72,6 +76,9 @@ void DrawLine3D(Vector3 a,Vector3 b,Color c) {(void)a;(void)b;(void)c;}
 void DrawRectangle(int x,int y,int w,int h,Color c)
 {(void)x;(void)y;(void)w;(void)h;(void)c;}
 
+void DrawRectangleLines(int x,int y,int w,int h,Color c)
+{(void)x;(void)y;(void)w;(void)h;(void)c;}
+
 static void frame(ChronoM005Session *s,int key,bool en)
 {
     pressed=key; ending=false;
@@ -80,6 +87,7 @@ static void frame(ChronoM005Session *s,int key,bool en)
 }
 static void action(ChronoM005Session *s,int index)
 {
+    if(!s->menu) frame(s,KEY_TAB,false);
     while(s->selected!=index) frame(s,KEY_DOWN,false);
     frame(s,KEY_ENTER,false);
     assert(s->result==CHRONO_M005_OK);
@@ -95,8 +103,9 @@ int main(void)
     assert(chrono_3d_replay_record(&s.replay,1,100,true,7,CHRONO_REPLAY_TIDE_REGISTER)==CHRONO_REPLAY_RECORDED);
     /* A click outside the logical viewport must not execute an action. */
     width=1600; height=1000; clicked=true; pointer=(Vector2){0,0};
-    frame(&s,0,true); assert(s.state.action_points==2);
-    pointer=(Vector2){100,50+457*1.25f};
+    frame(&s,0,true); assert(s.state.action_points==2 && !s.menu);
+    frame(&s,KEY_TAB,false); assert(s.menu);
+    pointer=(Vector2){(CHRONO_MENU_LEFT+10)*1.25f,50+(CHRONO_MENU_TOP+CHRONO_MENU_ROW+10)*1.25f};
     frame(&s,0,false); clicked=false;
     assert(s.state.clock_inspected && s.state.action_points==1);
     frame_time=0.1f;
@@ -130,7 +139,7 @@ int main(void)
     assert(s.replay.progress.missions[4].victories==1);
     frame(&s,KEY_R,false);
     assert(s.state.turn==1 && s.state.action_points==2 && !s.state.clock_inspected);
-    assert(s.selected==0 && s.menu);
+    assert(s.selected==0 && !s.menu);
     assert(s.replay.progress.missions[4].victories==1);
     /* Recover from the misleading intervention through the actual frontend. */
     action(&s,1); action(&s,2); frame(&s,KEY_SPACE,false);
@@ -154,12 +163,13 @@ int main(void)
     assert(s.replay.progress.missions[4].victories==2);
     frame(&s,KEY_R,false);
     assert(remove(path)==0);
+    frame(&s,KEY_TAB,false); assert(s.menu);
     frame(&s,KEY_TAB,false); assert(!s.menu);
     frame(&s,KEY_ENTER,false); assert(s.state.action_points==2);
     pressed=KEY_ESCAPE; ending=false;
     assert(chrono_m005_3d_frame(&s,false,(Font){0},(Font){0},(RenderTexture2D){0},(RenderTexture2D){0}));
     assert(ending); /* ESC must poll input before returning to the selector. */
-    assert(saw_english && saw_italian);
+    assert(saw_english && saw_italian && saw_objective_en && saw_objective_it);
     puts("3D M005 frontend: mouse/letterbox, keyboard, nominal/recovery wins, causal feedback IT/EN, persisted REPLAY, timeout, ESC OK");
     return 0;
 }

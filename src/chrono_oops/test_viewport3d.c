@@ -23,6 +23,19 @@ static void check(int w, int h)
         assert(chrono_viewport3d_action(x, y) == i);
     }
     assert(chrono_viewport3d_action(640, 100) == -1);
+    for (int count=13; count<=15; ++count) {
+        int rows=(count+1)/2;
+        for(int i=0;i<count;++i) {
+            float ax=chrono_menu_left(i,rows)+10;
+            float ay=chrono_menu_top(i,rows)+10;
+            assert(chrono_viewport3d_pointer(v,v.x+ax*v.scale,v.y+ay*v.scale,&x,&y));
+            assert(chrono_viewport3d_menu_action(x,y,count,rows)==i);
+        }
+        assert(chrono_viewport3d_menu_action(640,100,count,rows)==-1);
+        assert(chrono_viewport3d_menu_action(chrono_menu_left(count,rows)+10,
+            chrono_menu_top(count,rows)+10,count,rows)==-1);
+    }
+
 }
 
 int main(void)

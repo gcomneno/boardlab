@@ -26,14 +26,38 @@ static inline int chrono_viewport3d_pointer(
         x < v.x + v.width && y < v.y + v.height;
 }
 
-static inline int chrono_viewport3d_action(float x, float y)
+/* Mission 001 is the canonical central menu; shorter lists keep the
+ * same row/column coordinates but use their own balanced row count. */
+enum {
+    CHRONO_MENU_LEFT=167, CHRONO_MENU_TOP=180,
+    CHRONO_MENU_COLUMN=485, CHRONO_MENU_ROW=29, CHRONO_MENU_WIDTH=464,
+    CHRONO_DIORAMA_TOP=88, CHRONO_DIORAMA_HEIGHT=452
+};
+
+static inline float chrono_menu_left(int index, int rows)
 {
-    for (int i = 0; i < 26; ++i) {
-        float left = 167.0f + (float)(i / 13) * 485.0f;
-        float top = 180.0f + (float)(i % 13) * 29.0f;
-        if (x >= left && x < left + 464.0f &&
-            y >= top && y < top + 29.0f) return i;
+    return CHRONO_MENU_LEFT + (float)(index / rows) * CHRONO_MENU_COLUMN;
+}
+
+static inline float chrono_menu_top(int index, int rows)
+{
+    return CHRONO_MENU_TOP + (float)(index % rows) * CHRONO_MENU_ROW;
+}
+
+static inline int chrono_viewport3d_menu_action(float x, float y, int count, int rows)
+{
+    if (rows <= 0) return -1;
+    for (int i = 0; i < count; ++i) {
+        float left = chrono_menu_left(i, rows);
+        float top = chrono_menu_top(i, rows);
+        if (x >= left && x < left + CHRONO_MENU_WIDTH &&
+            y >= top && y < top + CHRONO_MENU_ROW) return i;
     }
     return -1;
+}
+
+static inline int chrono_viewport3d_action(float x, float y)
+{
+    return chrono_viewport3d_menu_action(x, y, 26, 13);
 }
 #endif

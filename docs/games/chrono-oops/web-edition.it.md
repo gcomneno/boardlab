@@ -9,6 +9,11 @@ o questo documento non implicano una pubblicazione. Il riferimento gameplay
 `7cd6bcf461e89b9fa97dcf6bb9778997161efb34` differisce, tra i sorgenti
 ChronoOops, solo in CMake, documentazione e test 2D, non nelle regole 3D.
 
+
+## Revisione P1 del playtest (#195)
+
+Le cinque missioni espongono sempre lo scopo in IT/EN. La missione 001 è il riferimento del layout: le altre aprono con un diorama più alto, stato e turno in basso e menu centrale su richiesta (Tab). I diversivi eseguiti nella missione 001 seguono lo stesso percorso del motore da un PA in Facile e Difficile; le azioni bloccate non consumano PA. Le classifiche storiche sono conservate; i precedenti punteggi Facile con diversivi gratuiti non sono necessariamente confrontabili. L'usabilità su iPhone fisico è una verifica separata: questo intervento non qualifica i dispositivi mobili.
+
 ## Architettura e limiti
 
 Gli stessi motori deterministici C11 e i cinque frontend 3D esistenti di

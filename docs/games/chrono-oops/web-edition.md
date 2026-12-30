@@ -9,6 +9,11 @@ native `chrono-oops-v1.4.0` tag
 `7cd6bcf461e89b9fa97dcf6bb9778997161efb34` differs only in CMake,
 documentation and 2D test changes in ChronoOops sources, not 3D game rules.
 
+
+## P1 playtest refinement (#195)
+
+All five missions now display a persistent goal in IT/EN. Mission 001 is the HUD reference: the other missions open with the taller diorama, lower state/status lines and a central action overlay on demand (Tab). Executed Mission 001 decoys use the same one-AP engine path in Easy and Hard; blocked actions still spend nothing. Historical Hall entries are preserved; Easy-mode scores from the prior free-decoy rule may not be directly comparable. Physical iPhone usability is a separate follow-up; this change does not qualify mobile devices.
+
 ## Architecture / limitations
 
 The identical deterministic C11 engines and five existing raylib/diorama

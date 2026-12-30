@@ -114,6 +114,23 @@ try{
  }else assert.equal(await p.locator('#touch-panel').isVisible(),false);
  await key('e');await key('1');await key('1');await p.waitForTimeout(500);
  await (touch?p:canvas).screenshot({path:path.join(out,'mission001-start.png')});
+ // Actual Easy-mode UI: an executed WAIT is a decoy and charges one AP.
+ // Using both AP also triggers the existing automatic turn-end path.
+ const beforeDecoys=trace(1).length;
+ const waitIndex=menu1.indexOf(0);
+ assert.notEqual(waitIndex,-1);
+ for(let n=0;n<2;n++){
+  await key('Tab');
+  await hit(167+Math.floor(waitIndex/13)*485+100,180+waitIndex%13*29+12);
+  await wait(()=>trace(1).length>=beforeDecoys+2*(n+1),'easy decoy charged');
+  assert.match(trace(1)[beforeDecoys+2*n],new RegExp('ap='+String(2-n)+' action=0 status='));
+  assert.match(trace(1)[beforeDecoys+2*n+1],new RegExp('action=0 result=0 ap_after='+String(1-n)+' '));
+  await p.waitForTimeout(3250);
+ }
+ await wait(()=>trace(1).length>=beforeDecoys+5,'automatic turn after easy decoys');
+ assert.match(trace(1)[beforeDecoys+4],/^P2_CAUSAL /);
+ await key('Escape');await key('1');await key('1');
+ console.log('EASY_DECOY_AP_AND_TURN=PASS');
  // Start with a rejected other-character action; it must not consume AP.
  let ref=await playMission001(),i=0;
  // Actual Hall of Fame entry through three initials + Enter.
@@ -139,10 +156,13 @@ try{
    await p.screenshot({path:path.join(out,'small-landscape.png')});
   }
   if(touch&&m===4){await p.setViewportSize({width:844,height:390});await p.waitForTimeout(900);}
+  await (touch?p:canvas).screenshot({path:path.join(out,'mission00'+m+'-objective.png')});
+  await key('Tab');
+  await (touch?p:canvas).screenshot({path:path.join(out,'mission00'+m+'-menu.png')});
   for(const id of route){
-   if(id===-2){await key('r');}
+   if(id===-2){await key('r');await key('Tab');}
    else if(id===-1){await key(' ');}
-   else{const cols=m<4?7:8,dy=m<4?29:26;await hit(38+Math.floor(id/cols)*610+100,426+(id%cols)*dy+8);}
+   else{const rows=m<4?7:8;await hit(167+Math.floor(id/rows)*485+100,180+(id%rows)*29+12);}
    await expectedAt(m,ref,i++);
    if(id>=0 || ref[i-1].endsWith('changed=1')){await p.waitForTimeout(3400);}
   }
@@ -210,12 +230,13 @@ try{
  await injectAbort();
  const failRoute=routes[4].slice(2);
  const failRef=native(4,failRoute);
+ await key('Tab');
  const prior=trace(4).length-1; // already opened from selector after reload
  assert.equal(trace(4)[prior],failRef[0]);
  for(let j=0;j<failRoute.length;j++){
   const id=failRoute[j];
   if(id===-1)await key(' ');
-  else await hit(38+Math.floor(id/8)*610+100,426+(id%8)*26+8);
+  else await hit(167+Math.floor(id/8)*485+100,180+(id%8)*29+12);
   await wait(()=>trace(4).length>prior+j+1,'failure route '+j);
   assert.equal(trace(4)[prior+j+1],failRef[j+1]);
   if(id>=0 || failRef[j+1].endsWith('changed=1'))await p.waitForTimeout(3400);
