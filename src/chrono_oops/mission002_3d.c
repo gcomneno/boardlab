@@ -124,6 +124,7 @@ void chrono_m002_3d_action(ChronoM002Session *s, ChronoM002Action action)
     s->result = chrono_m002_apply(&s->state, action);
     WEB_TRACE(s, "action", action, 0);
     if (s->result == CHRONO_M002_OK) {
+        s->menu = false; /* Uncover the diorama during the accepted action. */
         s->animation_action = action;
         s->animation_player = player;
         s->animation_elapsed = 0;

@@ -108,6 +108,7 @@ static void action(ChronoM004Session *s,int index)
     while(chrono_mission_menu_action_id(4,s->selected)!=index) frame(s,KEY_DOWN,false);
     frame(s,KEY_ENTER,false);
     assert(s->result==CHRONO_M004_OK);
+    assert(!s->menu);
 }
 int main(void)
 {
@@ -136,6 +137,7 @@ int main(void)
     pointer=(Vector2){(chrono_menu_left(10,8)+10)*1.25f,50+(chrono_menu_top(10,8)+10)*1.25f};
     frame(&s,0,false); clicked=false;
     assert(s.state.distributor_inspected && s.state.action_points==1);
+    assert(!s.menu); /* Reveal the animation after an accepted action. */
     frame_time=0.1f;
     ChronoM004State during=s.state;
     frame(&s,KEY_ENTER,false); frame(&s,KEY_SPACE,false);
@@ -144,12 +146,15 @@ int main(void)
     action(&s,2); frame(&s,KEY_SPACE,false);
     action(&s,3); action(&s,4); frame(&s,KEY_SPACE,false);
     ChronoM004State before=s.state;
+    if(!s.menu) frame(&s,KEY_TAB,false);
     s.selected=chrono_mission_menu_slot(4,14); frame(&s,KEY_ENTER,false);
     assert(saw_paradox && !memcmp(&before,&s.state,sizeof(before)));
+    assert(s.menu); /* Rejected actions keep the menu available. */
     action(&s,7); action(&s,8);
     assert(s.state.propagation_pending && !s.state.beacon_active);
+    frame(&s,KEY_TAB,false); assert(s.menu);
     frame(&s,KEY_SPACE,false); assert(saw_settled);
-    assert(s.causal_animation && s.animation_elapsed==0);
+    assert(!s.menu && s.causal_animation && s.animation_elapsed==0);
     assert(s.state.beacon_active && s.state.register_active && s.trace.beacon_after && s.trace.register_after);
     action(&s,9); action(&s,10); frame(&s,KEY_SPACE,false);
     action(&s,11); action(&s,12); frame(&s,KEY_SPACE,false);

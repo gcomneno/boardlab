@@ -108,6 +108,7 @@ static void action(ChronoM003Session *s,int index)
     while(chrono_mission_menu_action_id(3,s->selected)!=index) frame(s,KEY_DOWN,false);
     frame(s,KEY_ENTER,false);
     assert(s->result==CHRONO_M003_OK);
+    assert(!s->menu);
 }
 int main(void)
 {
@@ -133,6 +134,7 @@ int main(void)
     pointer=(Vector2){(chrono_menu_left(9,7)+10)*1.25f,50+(chrono_menu_top(9,7)+10)*1.25f};
     frame(&s,0,false); clicked=false;
     assert(s.state.equipment_inspected && s.state.action_points==1);
+    assert(!s.menu); /* Reveal the animation after an accepted action. */
     /* Execution and turn changes wait for the accepted presentation. */
     frame_time=0.1f;
     ChronoM003State during=s.state;
@@ -144,9 +146,11 @@ int main(void)
     action(&s,2); frame(&s,KEY_SPACE,false);
     action(&s,3); action(&s,4); frame(&s,KEY_SPACE,false);
     ChronoM003State before=s.state;
+    if(!s.menu) frame(&s,KEY_TAB,false);
     while(chrono_mission_menu_action_id(3,s.selected)!=6) frame(&s,KEY_DOWN,false);
     frame(&s,KEY_ENTER,false);
     assert(saw_paradox && !memcmp(&before,&s.state,sizeof(before)));
+    assert(s.menu); /* Rejected actions keep the menu available. */
     action(&s,5); action(&s,7);
     assert(s.state.safety_pending && !s.state.people_safe);
     frame(&s,KEY_SPACE,false); assert(saw_settled);
