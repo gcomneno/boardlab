@@ -1,4 +1,4 @@
-ChronoOops! 3D Web Edition — qualification candidate / Candidato da collaudare
+ChronoOops! 3D Web Edition 1.0.1
 ==========================================================================
 
 EN: Extract the ZIP, open a terminal in the extracted directory, run:
@@ -19,7 +19,8 @@ to web progress. No account, server backend, remote connection or telemetry.
 Touch: use Setup for language/mission/difficulty; Play for actions, arrows,
 OK, End, R, Esc, Hall and ABC initials. Canvas taps also work. Rotate to
 landscape for larger game text. Chromium mobile emulation is qualified;
-physical iOS/Android devices are not qualified.
+the animation retest passed on one physical iPhone; this is not
+a comprehensive iOS/Android certification.
 
 IT: Estrai lo ZIP, apri un terminale nella cartella estratta, esegui:
     python3 -m http.server 8000 --bind 127.0.0.1
@@ -40,6 +41,7 @@ inaccessibili. Nessun account, backend, connessione remota o telemetria.
 Touch: Setup per lingua/missione/difficoltà; Play per azioni, frecce, OK,
 fine turno, R, Esc, Hall e iniziali ABC. Funzionano anche i tap sul canvas.
 Ruota in orizzontale per ingrandire il testo. Qualificata l’emulazione mobile
-Chromium, non i dispositivi fisici iOS/Android.
+Chromium. Il retest delle animazioni su un iPhone fisico è passato;
+non è una certificazione completa dei dispositivi iOS/Android.
 
 Licenses / Licenze: licenses/; model assets from BoardLands and Kenney CC0.
