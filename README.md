@@ -4,6 +4,10 @@
 
 [![ChronoOops! 3D, a BoardLands game](docs/assets/chrono-oops-cover.webp)](https://gcomneno.github.io/boardlands/chrono-oops/)
 
+Other public games:
+
+[<img src="docs/assets/tre-sigilli-cover.webp" width="220" alt="Tre Sigilli">](https://gcomneno.itch.io/tre-sigilli) [<img src="docs/assets/dado-goal-cover.webp" width="220" alt="Dado Goal!">](https://gcomneno.itch.io/dado-goal) [<img src="docs/assets/arca-di-darwin-cover.webp" width="220" alt="L’Arca di Darwin">](https://gcomneno.itch.io/larca-di-darwin)
+
 BoardLands is an open-source laboratory for studying game engines,
 search algorithms, and artificial intelligence applied to board games.
 
