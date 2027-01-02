@@ -2,6 +2,8 @@
 
 [English](README.md) | [Italiano](README.it.md)
 
+[![ChronoOops! 3D, un gioco di BoardLands](docs/assets/chrono-oops-cover.webp)](https://gcomneno.github.io/boardlands/chrono-oops/)
+
 BoardLands è un laboratorio open source per lo studio di motori di gioco,
 algoritmi di ricerca e intelligenza artificiale applicata ai giochi da tavolo.
 
